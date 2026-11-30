@@ -113,7 +113,7 @@ function resolveHairStyle(rawHair: string): CharacterHairStyle {
  */
 function resolveEquippedInstrument(rawInstrument: string): EquippedInstrumentId {
   const normalized = rawInstrument.trim().toLowerCase().replace(/\s+/g, '');
-  if (!normalized || normalized === '없음' || normalized === 'none') {
+  if (!normalized || normalized === '없음' || normalized === 'none' || normalized === 'なし') {
     return 'none';
   }
   if (normalized.includes('shaku_2') || normalized.includes('尺(2)') || normalized.includes('샤쿠2') || normalized === '尺2') {
@@ -137,16 +137,32 @@ function resolveEquippedInstrument(rawInstrument: string): EquippedInstrumentId 
   if (normalized.includes('oki') || normalized.includes('沖') || normalized.includes('오키')) {
     return 'oki';
   }
-  if (normalized.includes('shime') || normalized.includes('締め') || normalized === '〆' || normalized.includes('시메')) {
+  if (
+    normalized.includes('shime') ||
+    normalized.includes('締め') ||
+    normalized === '〆' ||
+    normalized.includes('小太鼓') ||
+    normalized.includes('시메')
+  ) {
     return 'shime';
   }
   if (normalized.includes('hira') || normalized.includes('平') || normalized.includes('평태고')) {
     return 'hira';
   }
-  if (normalized.includes('odaiko') || normalized === '大' || normalized.includes('대태고')) {
+  if (
+    normalized.includes('odaiko') ||
+    normalized.includes('大太鼓') ||
+    normalized === '大' ||
+    normalized.includes('대태고')
+  ) {
     return 'odaiko';
   }
-  if (normalized.includes('chu') || normalized === '中' || normalized.includes('중태고')) {
+  if (
+    normalized.includes('chu') ||
+    normalized.includes('中太鼓') ||
+    normalized === '中' ||
+    normalized.includes('중태고')
+  ) {
     return 'chu';
   }
   if (normalized.includes('taru') || normalized.includes('たる') || normalized.includes('타루')) {
@@ -177,12 +193,13 @@ function resolveEquippedInstrument(rawInstrument: string): EquippedInstrumentId 
 }
 
 /**
- * 시트의 연주가능곡 셀("축제 한마당, 대지의 울림" 또는 "song_matsuri, song_daichi")을
+ * 시트의 연주가능곡 셀("響宴、千秋" 또는 "song_kyoen, song_senshu")을
  * songs.json의 곡 ID 목록으로 변환하는 함수
  */
 function resolvePlayableSongs(rawSongs: string, songs: SongConfig[]): string[] {
+  // 일본어 쉼표(、)와 영문 쉼표(,), 슬래시(/), 구분 기호(|, ·)를 모두 분리자로 인식
   const tokens = rawSongs
-    .split(/[,/|·]+/)
+    .split(/[,、/|·]+/)
     .map((token) => token.trim())
     .filter((token) => token.length > 0);
 
@@ -190,18 +207,27 @@ function resolvePlayableSongs(rawSongs: string, songs: SongConfig[]): string[] {
 
   for (const token of tokens) {
     const lowerToken = token.toLowerCase();
-    const found = songs.find((song) => {
+    // 1차: ID 또는 제목과 정확히 일치하는 곡 우선 탐색 (예: "駆" 같은 1글자 곡명의 오매칭 방지)
+    let found = songs.find((song) => {
       const lowerId = song.id.toLowerCase();
       const lowerTitle = song.title.toLowerCase();
       const shortTitle = lowerTitle.split(' (')[0].trim();
-      const firstWord = shortTitle.split(/\s+/)[0] ?? '';
-      return (
-        lowerId === lowerToken ||
-        lowerTitle.includes(lowerToken) ||
-        lowerToken.includes(shortTitle) ||
-        (firstWord.length >= 2 && lowerToken.includes(firstWord))
-      );
+      return lowerId === lowerToken || lowerTitle === lowerToken || shortTitle === lowerToken;
     });
+
+    // 2차: 정확 일치가 없을 때만 2글자 이상 토큰에 대해 부분 일치 허용
+    if (!found && lowerToken.length >= 2) {
+      found = songs.find((song) => {
+        const lowerTitle = song.title.toLowerCase();
+        const shortTitle = lowerTitle.split(' (')[0].trim();
+        const firstWord = shortTitle.split(/\s+/)[0] ?? '';
+        return (
+          lowerTitle.includes(lowerToken) ||
+          lowerToken.includes(shortTitle) ||
+          (firstWord.length >= 2 && lowerToken.includes(firstWord))
+        );
+      });
+    }
 
     if (found && !matchedIds.includes(found.id)) {
       matchedIds.push(found.id);
@@ -343,11 +369,13 @@ export function parseFaceCode(
  * - 한국어 헤더(닉네임, 소속단체, 담당역할 등)와 영문 헤더를 모두 자동 인식합니다.
  * @param csvText - 구글 시트 CSV 원본 텍스트
  * @param songs - 곡 제목/ID 매칭용 전체 곡 목록
+ * @param maxMembers - 최대 반영할 멤버 수(미지정 시 전체 반영)
  * @returns 파싱된 서클 멤버 목록
  */
 export function parseMembersCsv(
   csvText: string,
-  songs: SongConfig[]
+  songs: SongConfig[],
+  maxMembers?: number
 ): MemberConfig[] {
   const rows = parseCsvRows(csvText).filter((row) =>
     row.some((cell) => cell.length > 0)
@@ -382,6 +410,9 @@ export function parseMembersCsv(
   const parsedMembers: MemberConfig[] = [];
 
   for (let rowIndex = 1; rowIndex < rows.length; rowIndex++) {
+    // 지정된 최대 인원(예: 13행 爽까지 12명)에 도달하면 중단
+    if (maxMembers !== undefined && parsedMembers.length >= maxMembers) break;
+
     const row = rows[rowIndex];
     const nickname = (row[nicknameCol] ?? '').trim();
     // 닉네임이 비어 있는 빈 행은 안전하게 건너뜀
@@ -389,7 +420,11 @@ export function parseMembersCsv(
 
     const groupId = resolveGroupId(row[groupCol] ?? '');
     const group = getTaikoGroupById(groupId);
-    const equippedInstrument = resolveEquippedInstrument(row[instrumentCol] ?? '');
+    // 장비악기 칸이 비어 있을 때는 담당역할 -> 좋아하는타이코 순으로 자동 보완 (명시적 '없음'은 유지)
+    const rawInstrumentCell = (row[instrumentCol] ?? '').trim();
+    const resolvedInstrumentSource =
+      rawInstrumentCell || (row[roleCol] ?? '').trim() || (row[favTaikoCol] ?? '').trim();
+    const equippedInstrument = resolveEquippedInstrument(resolvedInstrumentSource);
     const hair = resolveHairStyle(row[hairCol] ?? '');
     const face = parseFaceCode(row[faceCol] ?? '', nickname, group.species);
     const playableSongs = resolvePlayableSongs(row[songsCol] ?? '', songs);
@@ -438,12 +473,14 @@ export function parseMembersCsv(
  * @param csvUrl - 환경변수(VITE_MEMBERS_CSV_URL)에 설정된 구글 시트 멤버 탭 CSV URL
  * @param fallbackMembers - 연결 실패 시 대신 사용할 기본 멤버 목록
  * @param songs - 연주 가능 곡 매칭용 전체 곡 목록
+ * @param maxMembers - 최대 반영할 멤버 수(미지정 시 전체 반영)
  * @returns { members, source } 멤버 목록과 데이터 출처('local' | 'sheet')
  */
 export async function loadMembersFromSheet(
   csvUrl: string | undefined,
   fallbackMembers: MemberConfig[],
-  songs: SongConfig[]
+  songs: SongConfig[],
+  maxMembers?: number
 ): Promise<{ members: MemberConfig[]; source: MembersSource }> {
   const trimmedUrl = csvUrl?.trim();
   if (!trimmedUrl) {
@@ -477,7 +514,7 @@ export async function loadMembersFromSheet(
       );
     }
 
-    const sheetMembers = parseMembersCsv(csvText, songs);
+    const sheetMembers = parseMembersCsv(csvText, songs, maxMembers);
     if (sheetMembers.length === 0) {
       return { members: fallbackMembers, source: 'local' };
     }

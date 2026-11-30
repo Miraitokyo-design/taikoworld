@@ -62,8 +62,8 @@ interface PlayerProps {
 const MOVE_SPEED = 3.8;
 /** 목적지에 도착했다고 판정할 거리 임계값 (m) */
 const ARRIVAL_THRESHOLD = 0.12;
-/** 쿼터뷰 카메라가 플레이어로부터 떨어져 있는 상대 위치 [x, y, z] */
-const CAMERA_OFFSET = new Vector3(0, 8.2, 9.2);
+/** 쿼터뷰 카메라가 플레이어로부터 떨어져 있는 상대 위치 [x, y, z] (15m 하늘섬 비율에 맞춘 여유 시야) */
+const CAMERA_OFFSET = new Vector3(0, 9.6, 11.4);
 
 /**
  * 게스트 캐릭터의 이동(조이스틱 + WASD + 클릭), 2D 충돌, 악기 근접 감지, 카메라 제어를 처리하는 컴포넌트
@@ -323,9 +323,10 @@ export function Player({
       onNearbyInstrumentChange(foundNearby);
     }
 
-    // 6-2) 근처 지역 단체 아지트(interactRadius 이내) 감지 — 바뀔 때만 콜백 호출
+    // 6-2) 근처 지역 단체 아지트(interactRadius 이내) 감지 — 바뀔 때만 콜백 호출 (준비 중 아지트는 제외)
     let foundHideout: GroupHideoutConfig | null = null;
     for (const hideout of space.hideouts ?? []) {
+      if (hideout.comingSoon) continue;
       const dist = getDistance2D(px, pz, hideout.position[0], hideout.position[2]);
       if (dist <= hideout.interactRadius) {
         foundHideout = hideout;

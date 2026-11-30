@@ -305,6 +305,8 @@ export interface ThemePropConfig {
   position: [number, number, number];
   /** 소품을 통과하지 않도록 자동 추가되는 2D 원형 장애물 반경 (m) */
   obstacleRadius: number;
+  /** 이벤트 존 주변에 귀여운 파티 의자·테이블 링을 함께 배치할지 여부 */
+  showPartyFurniture?: boolean;
 }
 
 /**

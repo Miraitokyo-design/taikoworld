@@ -25,6 +25,8 @@ import { GroupHideout } from './GroupHideout';
 import { DestinationMarker } from './DestinationMarker';
 import { ThemeProps } from './ThemeProps';
 import { ThemeWeather } from './ThemeWeather';
+import { VolumetricLightBeams } from './VolumetricLightBeams';
+import { WorldPostProcessing } from './WorldPostProcessing';
 
 interface SceneProps {
   /** 현재 표시할 공간 설정 (시즌 소품 장애물 포함) */
@@ -83,6 +85,8 @@ interface SceneProps {
   onSelectHideout: (hideout: GroupHideoutConfig) => void;
   /** 북 타격 시 3D 북을 살짝 울리게 하는 공유 ref */
   taikoHitPulseRef: MutableRefObject<number>;
+  /** 빛 번짐(Bloom) · 거리 보케(DoF) · 볼륨 빛기둥 활성화 여부 */
+  enableVisualEffects: boolean;
 }
 
 /**
@@ -117,6 +121,7 @@ export function Scene({
   onSelectMember,
   onSelectHideout,
   taikoHitPulseRef,
+  enableVisualEffects,
 }: SceneProps) {
   // PC 키보드(WASD / 방향키) 입력 상태 추적
   const pressedKeysRef = useKeyboardInput();
@@ -131,6 +136,18 @@ export function Scene({
     () => members.map((member) => member.id).join('|'),
     [members]
   );
+
+  // 각 존의 중앙 상징 오브젝트 좌표(왼편 대타이코 + 오른편 시즌 오브제) 목록
+  const ensembleFocusPoints = useMemo<Array<[number, number]>>(() => {
+    const points: Array<[number, number]> = instruments.map((inst) => [
+      inst.position[0],
+      inst.position[2],
+    ]);
+    for (const prop of atmosphere.seasonTheme.props) {
+      points.push([prop.position[0], prop.position[2]]);
+    }
+    return points;
+  }, [instruments, atmosphere.seasonTheme.props]);
 
   // useCallback: 불필요한 함수 재생성을 막기 위해 콜백을 기억하는 Hook
   const handleGroundClick = useCallback(
@@ -181,7 +198,7 @@ export function Scene({
     <>
       {/* 기본 배경 테마(잔디 공원·연습실·눈오는 들판 등) 및 운영자 시즌 테마에 따른 하늘색과 안개 */}
       <color attach="background" args={[atmosphere.skyColor]} />
-      <fog attach="fog" args={[atmosphere.skyColor, 22, 46]} />
+      <fog attach="fog" args={[atmosphere.skyColor, 30, 68]} />
 
       {/* 하늘(위)과 바닥(아래)에서 은은하게 퍼지는 반구 조명 */}
       <hemisphereLight
@@ -198,6 +215,36 @@ export function Scene({
       {/* 반대편 그림자가 너무 어둡게 죽지 않도록 도와주는 은은한 보조 조명 (Blender PBR GLB 대비) */}
       <directionalLight position={[-7, 6, -6]} intensity={0.45} color="#d9ecff" />
 
+      {/* 크리스마스 시즌 전용: 그림자 없이 광장을 화사하게 비추는 웜골드 포인트 조명 3개 */}
+      {atmosphere.seasonTheme.id === 'christmas' && (
+        <group name="christmas_point_lights">
+          {/* 오른편 크리스마스 트리(높이 5.45m) & 파티 존 메인 조명 */}
+          <pointLight
+            position={[5.8, 3.8, 0.5]}
+            color="#ffd584"
+            intensity={4.2}
+            distance={16}
+            decay={1}
+          />
+          {/* 왼편 타이코 체험 존 따뜻한 등불 조명 */}
+          <pointLight
+            position={[-6.0, 3.2, 0.5]}
+            color="#ffe1a8"
+            intensity={2.8}
+            distance={14}
+            decay={1}
+          />
+          {/* 중앙 광장 앞쪽 은은한 환영 보조광 */}
+          <pointLight
+            position={[0, 4.2, 4.2]}
+            color="#fff1d6"
+            intensity={1.8}
+            distance={16}
+            decay={1}
+          />
+        </group>
+      )}
+
       {/* 잔디 공원/연습실/설원 등 기본 공간 (PC 바닥 클릭 이벤트 연결) */}
       <Space space={space} atmosphere={atmosphere} onGroundClick={handleGroundClick} />
 
@@ -206,6 +253,13 @@ export function Scene({
 
       {/* 경량 날씨 파티클 (눈, 벚꽃잎, 반딧불이, 여름 햇살) */}
       <ThemeWeather weather={atmosphere.weather} />
+
+      {/* 공기 중 빛줄기 · 가로등 불빛 볼륨 효과 */}
+      <VolumetricLightBeams
+        atmosphere={atmosphere}
+        instruments={instruments}
+        enabled={enableVisualEffects}
+      />
 
       {/* 바닥 클릭 시 목적지를 알려주는 반짝이는 링 (연주 모드에서는 숨김) */}
       <DestinationMarker target={canMove ? targetPoint : null} />
@@ -239,6 +293,7 @@ export function Scene({
         songs={songs}
         tracksById={tracksById}
         space={space}
+        focusPoints={ensembleFocusPoints}
         playerStateRef={playerStateRef}
         hasEntered={hasEntered}
         isInteractionActive={canMove}
@@ -268,6 +323,15 @@ export function Scene({
         onNearbyHideoutChange={onNearbyHideoutChange}
         pressedKeysRef={pressedKeysRef}
         joystickVectorRef={joystickVectorRef}
+      />
+
+      {/* 몰입감 후처리: 거리 보케(DepthOfField) + 선택적 빛 번짐(Bloom) + 은은한 비네팅 */}
+      <WorldPostProcessing
+        enabled={enableVisualEffects}
+        playerStateRef={playerStateRef}
+        activeInstrument={activeInstrument}
+        isCustomizing={isCustomizing}
+        joinedEnsemble={joinedEnsemble}
       />
     </>
   );

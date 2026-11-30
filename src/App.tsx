@@ -41,7 +41,7 @@ import {
 } from './i18n/localizeData';
 import { audioManager } from './systems/audioManager';
 import type { TaikoHitType } from './systems/audioManager';
-import { TAIKO_KAKEGOE_PHRASES } from './systems/npcStateMachine';
+import { ENSEMBLE_START_KAKEGOE, TAIKO_KAKEGOE_PHRASES } from './systems/npcStateMachine';
 import { getNextUpcomingEvent } from './utils/scheduleUtils';
 import { loadCustomSongs, saveCustomSongs } from './utils/customSongsStorage';
 import {
@@ -119,6 +119,10 @@ const worldEnvironments = worldEnvironmentsData as WorldEnvironmentConfig[];
 
 /** 사용자가 선택한 기본 배경 테마를 브라우저에 기억하는 키 */
 const ENV_STORAGE_KEY = 'taikoworld_world_env_v1';
+/** 구글 시트 멤버 중 1차로 반영할 최대 인원 (13행 '爽'까지 총 12명) */
+const MAX_ACTIVE_SHEET_MEMBERS = 12;
+/** 3D 월드에 동시에 소환할 NPC 수 (성능과 광장 밀도를 고려해 12명 유지) */
+const MAX_WORLD_NPCS = 12;
 
 /** 저장된 기본 배경 테마 ID를 안전하게 복원하는 보조 함수 */
 function loadSavedEnvironmentId(): string {
@@ -213,8 +217,21 @@ export function App() {
   // 구글 스프레드시트(VITE_SCHEDULE_CSV_URL)가 설정되어 있으면 실시간 일정을, 없으면 기본 JSON 일정을 사용
   const { events: scheduleEvents } = useScheduleEvents(fallbackScheduleEvents);
 
-  // 구글 스프레드시트(VITE_MEMBERS_CSV_URL)가 설정되어 있으면 실시간 멤버 목록을, 없으면 기본 JSON 멤버를 사용
-  const { members } = useMembers(fallbackMembers, songs);
+  // 구글 스프레드시트(VITE_MEMBERS_CSV_URL)가 설정되어 있으면 실시간 멤버 목록(13행 '爽'까지 12명)을, 없으면 기본 JSON 멤버를 사용
+  const { members } = useMembers(fallbackMembers, songs, MAX_ACTIVE_SHEET_MEMBERS);
+
+  // 3D 월드에는 총 10명의 NPC만 소환하되, 13행 '爽' 멤버를 반드시 포함하고 두 서클의 균형을 맞춤
+  const worldNpcMembers = useMemo(() => {
+    if (members.length <= MAX_WORLD_NPCS) return members;
+    const souMember = members.find((member) => member.nickname === '爽');
+    if (!souMember) {
+      return members.slice(0, MAX_WORLD_NPCS);
+    }
+    const others = members
+      .filter((member) => member.id !== souMember.id)
+      .slice(0, MAX_WORLD_NPCS - 1);
+    return [...others, souMember];
+  }, [members]);
 
   // 오늘 날짜 기준으로 가장 가까운 예정 연주 1건 계산
   const nextUpcomingEvent = useMemo(
@@ -235,13 +252,20 @@ export function App() {
   const [customizeRotationOffset, setCustomizeRotationOffset] = useState(0);
   const [isCustomizePlaying, setIsCustomizePlaying] = useState(false);
 
-  // 화면 진입 및 세분화 소리·볼륨 설정 상태 (직접 연주 소리 / NPC 합주 소리 개별 제어)
+  // 화면 진입 및 세분화 소리·볼륨·그래픽 효과 설정 상태
   const [hasEntered, setHasEntered] = useState(false);
   const [isPlayerSoundOn, setIsPlayerSoundOn] = useState(true);
   const [isNpcSoundOn, setIsNpcSoundOn] = useState(true);
   const [playerVolume, setPlayerVolume] = useState(0.9);
   const [npcVolume, setNpcVolume] = useState(0.85);
   const [isSoundPopoverOpen, setIsSoundPopoverOpen] = useState(false);
+  const [isVisualFxOn, setIsVisualFxOn] = useState<boolean>(() => {
+    try {
+      return window.localStorage.getItem('taikoworld_fx_v1') !== 'off';
+    } catch {
+      return true;
+    }
+  });
 
   // 3D 근접 상호작용 대상 상태 (북 / NPC / 지역 단체 아지트 / 진행 중인 NPC 합주)
   const [nearbyInstrument, setNearbyInstrument] = useState<InstrumentConfig | null>(null);
@@ -350,9 +374,10 @@ export function App() {
     [closeAllModals]
   );
 
-  /** 지역 단체 아지트(큐브)에 접근해 클릭 또는 E 키로 해당 지역 단체 소개를 여는 핸들러 */
+  /** 지역 단체 아지트에 접근해 클릭 또는 E 키로 해당 지역 단체 소개를 여는 핸들러 */
   const handleOpenHideoutGuide = useCallback(
     (hideout: GroupHideoutConfig) => {
+      if (hideout.comingSoon) return;
       closeAllModals();
       setGuideInitialTab('groups');
       setHighlightedGroupId(hideout.groupId);
@@ -488,12 +513,13 @@ export function App() {
     [playerAppearance.equippedInstrument]
   );
 
-  /** 합주 참가 중 플레이어 머리 위로 신나는 추임새(それ！ / はっ / ちょいさ〜！)를 띄우는 핸들러 */
-  const handlePlayerKakegoe = useCallback(() => {
+  /** 합주 참가 중 플레이어 머리 위로 신나는 추임새(ちょいさ！ / それ！ / はっ)를 띄우는 핸들러 */
+  const handlePlayerKakegoe = useCallback((customText?: string) => {
     const nextId = ++playerKakegoeSeqRef.current;
     const text =
+      customText ??
       TAIKO_KAKEGOE_PHRASES[
-        Math.floor(Math.random() * TAIKO_KAKEGOE_PHRASES.length)
+      Math.floor(Math.random() * TAIKO_KAKEGOE_PHRASES.length)
       ];
     setPlayerKakegoe({ id: nextId, text });
     if (playerKakegoeTimerRef.current !== null) {
@@ -507,6 +533,19 @@ export function App() {
   /** 합주 참가 해제 핸들러 */
   const handleLeaveEnsemble = useCallback(() => {
     setIsJoinedEnsemble(false);
+  }, []);
+
+  /** 몰입감 그래픽 효과(빛 번짐·보케·볼륨 빛기둥) ON/OFF 전환 핸들러 */
+  const handleToggleVisualFx = useCallback(() => {
+    setIsVisualFxOn((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem('taikoworld_fx_v1', next ? 'on' : 'off');
+      } catch {
+        // 스토리지 비활성 환경 무시
+      }
+      return next;
+    });
   }, []);
 
   // NPC 합주가 끝나면 사용자 합주 참가 상태도 자동으로 해제
@@ -580,7 +619,7 @@ export function App() {
         if (nearbyEnsemble) {
           event.preventDefault();
           setIsJoinedEnsemble(true);
-          handlePlayerKakegoe();
+          handlePlayerKakegoe(ENSEMBLE_START_KAKEGOE);
         } else if (nearbyMember) {
           event.preventDefault();
           closeAllModals();
@@ -616,17 +655,17 @@ export function App() {
         dpr={[1, 2]}
         gl={{ antialias: true, powerPreference: 'high-performance' }}
         camera={{
-          position: [spawnX, 8.2, spawnZ + 9.2],
+          position: [spawnX, 9.6, spawnZ + 11.4],
           fov: 40,
           near: 0.1,
-          far: 100,
+          far: 140,
         }}
       >
         <Scene
           space={currentSpace}
           atmosphere={worldAtmosphere}
           instruments={localizedInstruments}
-          members={members}
+          members={worldNpcMembers}
           songs={localizedSongs}
           tracksById={localizedTracksById}
           playerStateRef={playerStateRef}
@@ -651,6 +690,7 @@ export function App() {
           onSelectMember={handleSelectMember}
           onSelectHideout={handleOpenHideoutGuide}
           taikoHitPulseRef={taikoHitPulseRef}
+          enableVisualEffects={isVisualFxOn}
         />
       </Canvas>
 
@@ -771,7 +811,7 @@ export function App() {
           data-ui-interactive="true"
           onClick={() => {
             setIsJoinedEnsemble(true);
-            handlePlayerKakegoe();
+            handlePlayerKakegoe(ENSEMBLE_START_KAKEGOE);
           }}
         >
           <span>
@@ -835,6 +875,8 @@ export function App() {
             isNpcSoundOn={isNpcSoundOn}
             playerVolume={playerVolume}
             npcVolume={npcVolume}
+            isVisualFxOn={isVisualFxOn}
+            onToggleVisualFx={handleToggleVisualFx}
             onOpenSchedule={() => {
               closeAllModals();
               setOpenedFromMenu(true);

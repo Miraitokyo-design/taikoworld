@@ -1,5 +1,5 @@
 {
-  "activeOverride": null,
+  "activeOverride": "christmas",
   "themes": [
     {
       "id": "default",
@@ -20,11 +20,11 @@
       "name": "크리스마스",
       "emoji": "🎄",
       "dateRange": { "start": "12-01", "end": "12-26" },
-      "skyColor": "#24355a",
-      "ambientSkyColor": "#bfd4ff",
-      "ambientGroundColor": "#5b7c87",
-      "sunColor": "#ffe9c7",
-      "sunIntensity": 1.05,
+      "skyColor": "#283d68",
+      "ambientSkyColor": "#d6e4ff",
+      "ambientGroundColor": "#708c9c",
+      "sunColor": "#fff0cc",
+      "sunIntensity": 1.28,
       "weather": "snow",
       "groundColor": "#dceaf2",
       "outerGroundColor": "#c9dce8",
@@ -36,8 +36,9 @@
           "id": "theme_xmas_tree",
           "modelPath": "/models/themes/prop_xmas_tree.glb",
           "variant": "xmas_tree",
-          "position": [0, 0, -4.6],
-          "obstacleRadius": 1.2
+          "position": [5.8, 0, 0.2],
+          "obstacleRadius": 1.65,
+          "showPartyFurniture": true
         }
       ],
       "featuredSongs": ["song_carol_taiko"]
@@ -77,8 +78,9 @@
           "id": "theme_grad_arch",
           "modelPath": "/models/themes/prop_event_arch.glb",
           "variant": "event_arch",
-          "position": [0, 0, -4.8],
-          "obstacleRadius": 0.95
+          "position": [5.8, 0, 0.2],
+          "obstacleRadius": 0.95,
+          "showPartyFurniture": true
         }
       ],
       "featuredSongs": []
@@ -101,8 +103,9 @@
           "id": "theme_entrance_arch",
           "modelPath": "/models/themes/prop_event_arch.glb",
           "variant": "event_arch",
-          "position": [0, 0, -4.8],
-          "obstacleRadius": 0.95
+          "position": [5.8, 0, 0.2],
+          "obstacleRadius": 0.95,
+          "showPartyFurniture": true
         }
       ],
       "featuredSongs": []
@@ -125,8 +128,9 @@
           "id": "theme_summer_decor",
           "modelPath": "/models/themes/prop_summer_decor.glb",
           "variant": "summer_decor",
-          "position": [0, 0, -4.7],
-          "obstacleRadius": 0.95
+          "position": [5.8, 0, 0.2],
+          "obstacleRadius": 0.95,
+          "showPartyFurniture": true
         }
       ],
       "featuredSongs": []
@@ -149,8 +153,9 @@
           "id": "theme_obon_yagura",
           "modelPath": "/models/themes/prop_obon_yagura.glb",
           "variant": "obon_yagura",
-          "position": [0, 0, -4.7],
-          "obstacleRadius": 1.15
+          "position": [5.8, 0, 0.2],
+          "obstacleRadius": 1.15,
+          "showPartyFurniture": true
         }
       ],
       "featuredSongs": []

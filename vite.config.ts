@@ -10,15 +10,15 @@ import react from '@vitejs/plugin-react';
 export default defineConfig({
   plugins: [react()],
   build: {
-    // Three.js + R3F + drei(useGLTF/Draco 로더 포함, gzip 약 340KB)가 경고로 뜨지 않게 기준 조정
-    chunkSizeWarningLimit: 1300,
+    // Three.js + R3F + drei + postprocessing(후처리 통합 패스 포함) 번들 기준 조정
+    chunkSizeWarningLimit: 1500,
     rolldownOptions: {
       output: {
         codeSplitting: {
           groups: [
             {
               name: 'three-vendor',
-              test: /node_modules[\\/](three|@react-three)/,
+              test: /node_modules[\\/](three|@react-three|postprocessing|maath|n8ao)/,
               priority: 20,
             },
             {

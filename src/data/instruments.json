@@ -3,13 +3,13 @@
     "id": "taiko_nagado_01",
     "name": "타이코",
     "modelPath": "/models/instruments/inst_taiko_nagado.glb",
-    "scale": 2,
+    "scale": 2.1,
     "position": [
+      -6.0,
       0,
-      0,
-      -1
+      0.5
     ],
-    "interactRadius": 2.1,
+    "interactRadius": 2.2,
     "sounds": {
       "don": "/audio/taiko/nagado_don.mp3",
       "ka": "/audio/taiko/nagado_ka.mp3"

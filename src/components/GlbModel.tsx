@@ -1,6 +1,10 @@
 import { Component, Suspense, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
+import { useThree } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
+import { Mesh, MeshStandardMaterial, PMREMGenerator } from 'three';
+import type { Material, Texture, WebGLRenderer } from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { applyRimLightToObject } from '../utils/rimLight';
 
 interface GlbModelProps {
@@ -115,6 +119,25 @@ export class ModelErrorBoundary extends Component<
 }
 
 /**
+ * 금속 재질(metalness > 0.35, 예: 크리스마스 금색 종·볼 오너먼트·별, 놋쇠 타악기)이
+ * 별도 HDR 파일(0KB 추가 다운로드) 없이도 검게 죽지 않고 반짝이도록 생성하는 경량 환경 반사맵 캐시
+ */
+const rendererEnvMapCache = new WeakMap<WebGLRenderer, Texture>();
+
+function getOrCreateMetallicEnvMap(gl: WebGLRenderer): Texture {
+  let envTex = rendererEnvMapCache.get(gl);
+  if (!envTex) {
+    const pmrem = new PMREMGenerator(gl);
+    const roomEnv = new RoomEnvironment();
+    envTex = pmrem.fromScene(roomEnv, 0.04).texture;
+    roomEnv.dispose();
+    pmrem.dispose();
+    rendererEnvMapCache.set(gl, envTex);
+  }
+  return envTex;
+}
+
+/**
  * 실제 GLB 파일을 drei의 useGLTF로 불러와 복제(clone)해 렌더링하는 내부 컴포넌트
  * - 정적 모델(공간·아지트·소품·무기)용으로 clone(true)을 사용합니다.
  * - 뼈대가 있는 스킨드 캐릭터는 SkinnedCharacterGlb(SkeletonUtils.clone)를 사용합니다.
@@ -128,22 +151,58 @@ function LoadedGlbMesh({
   scale?: number;
   rimLight?: boolean;
 }) {
+  const gl = useThree((s) => s.gl);
   const { scene } = useGLTF(url);
 
-  // 원본 GLTF 캐시를 보호하기 위해 씬을 복제하고, 옵션이 켜진 경우에만 경량 림라이트를 주입
-  const { clonedScene, rimMaterials } = useMemo(() => {
+  // 원본 GLTF 캐시를 보호하기 위해 씬을 복제하고, 경량 림라이트 및 금속 반사맵을 안전하게 주입
+  const { clonedScene, disposableMaterials } = useMemo(() => {
     const cloned = scene.clone(true);
-    const applied = rimLight ? applyRimLightToObject(cloned) : [];
-    return { clonedScene: cloned, rimMaterials: applied };
-  }, [scene, rimLight]);
+    const tracked: Material[] = rimLight ? applyRimLightToObject(cloned) : [];
+    const alreadyCloned = new Set<Material>(tracked);
+    const clonedForMetal = new Map<Material, Material>();
+
+    const ensureMetalEnvMap = (mat: Material): Material => {
+      if (!(mat instanceof MeshStandardMaterial)) return mat;
+      if (mat.metalness <= 0.35 || mat.envMap) return mat;
+
+      if (alreadyCloned.has(mat)) {
+        mat.envMap = getOrCreateMetallicEnvMap(gl);
+        mat.envMapIntensity = 0.9;
+        mat.needsUpdate = true;
+        return mat;
+      }
+
+      const cached = clonedForMetal.get(mat);
+      if (cached) return cached;
+
+      const matClone = mat.clone();
+      matClone.envMap = getOrCreateMetallicEnvMap(gl);
+      matClone.envMapIntensity = 0.9;
+      matClone.needsUpdate = true;
+      clonedForMetal.set(mat, matClone);
+      tracked.push(matClone);
+      return matClone;
+    };
+
+    cloned.traverse((obj) => {
+      if (!(obj instanceof Mesh) || !obj.material) return;
+      if (Array.isArray(obj.material)) {
+        obj.material = obj.material.map((m) => ensureMetalEnvMap(m));
+      } else {
+        obj.material = ensureMetalEnvMap(obj.material);
+      }
+    });
+
+    return { clonedScene: cloned, disposableMaterials: tracked };
+  }, [gl, scene, rimLight]);
 
   useEffect(() => {
     return () => {
-      for (const mat of rimMaterials) {
+      for (const mat of disposableMaterials) {
         mat.dispose();
       }
     };
-  }, [rimMaterials]);
+  }, [disposableMaterials]);
 
   return <primitive object={clonedScene} scale={scale} />;
 }

@@ -35,7 +35,16 @@ export interface Obstacle {
 }
 
 /**
- * 3D 공간에 배치되는 지역 타이코 단체 아지트(큐브) 설정 타입
+ * GLB가 아직 없을 때 아지트에 그릴 상징 조형물 형태 종류
+ * - cube: 기본 사각 큐브
+ * - crane: 학/새 상징 조형물 (鶴亀会)
+ * - rabbit_dome: 토끼 귀 돔 조형물 (転太鼓舞)
+ * - koala_dome: 코알라 귀 돔 조형물 (추후 3번째 단체 예약)
+ */
+export type HideoutShapeVariant = 'cube' | 'crane' | 'rabbit_dome' | 'koala_dome';
+
+/**
+ * 3D 공간에 배치되는 지역 타이코 단체 아지트 설정 타입
  * - 사용자가 가까이 다가가면 해당 지역 단체 소개 화면으로 연결됩니다.
  */
 export interface GroupHideoutConfig {
@@ -46,14 +55,31 @@ export interface GroupHideoutConfig {
   name: string;
   /** 추후 Blender 아지트 GLB로 바로 교체할 모델 경로 (예: "/models/props/hideout_tentaikomai.glb") */
   modelPath?: string;
+  /** GLB가 없을 때 그릴 상징 조형물 형태 (기본값: 'cube') */
+  shapeVariant?: HideoutShapeVariant;
+  /** 아직 정식 단체가 연결되지 않은 준비 중 아지트 여부 (true면 클릭 모달 생략) */
+  comingSoon?: boolean;
   /** 3D 배치 좌표 [x, y, z] */
   position: Vec3;
-  /** 큐브 바탕 색상 (hex) */
+  /** 바탕 색상 (hex) */
   color: string;
-  /** 큐브 테두리 색상 (hex) */
+  /** 테두리/강조 색상 (hex) */
   borderColor: string;
   /** 상호작용(! 말풍선)이 활성화되는 접근 반경 (m) */
   interactRadius: number;
+}
+
+/**
+ * 추후 3D 받침대형 타이코 등이 추가될 예정 자리를 표시하는 임시 큐브 설정 타입
+ */
+export interface ZonePlaceholderConfig {
+  id: string;
+  /** 3D 배치 좌표 [x, y, z] */
+  position: Vec3;
+  /** 가로, 높이, 세로 크기 [w, h, d] (m) */
+  size: [number, number, number];
+  /** 파스텔 포인트 색상 (hex) */
+  color: string;
 }
 
 /**
@@ -68,6 +94,8 @@ export interface SpaceConfig {
   obstacles: Obstacle[];
   /** 추후 더 많은 지역 단체가 늘어나도 JSON에만 추가하면 되는 아지트 목록 */
   hideouts?: GroupHideoutConfig[];
+  /** 추후 악기/오브제 추가 예정 자리를 미리 보여주는 임시 큐브 목록 */
+  zonePlaceholders?: ZonePlaceholderConfig[];
   routes: Record<string, Vec3[]>;
 }
 

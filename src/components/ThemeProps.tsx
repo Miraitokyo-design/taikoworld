@@ -1,6 +1,9 @@
-import { memo, useEffect, useMemo } from 'react';
+import { memo, useEffect, useMemo, useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
 import { CanvasTexture, SRGBColorSpace } from 'three';
+import type { MeshStandardMaterial } from 'three';
 import type { SeasonThemeConfig, ThemePropConfig } from '../types/content';
+import { PARTY_TABLE_OFFSETS } from '../utils/themeResolver';
 import { GlbModel } from './GlbModel';
 
 interface ThemePropsComponentProps {
@@ -100,8 +103,32 @@ function useBannerTexture(
   return texture;
 }
 
-/** 임시 대형 크리스마스 트리 + 빛나는 별 + 오너먼트 + 선물 상자 */
+/** 트리 나선형 미니 전구 4색 팔레트 (금빛, 루비 레드, 아이스 블루, 민트) */
+const GARLAND_BULB_COLORS = ['#ffe58f', '#ff6b6b', '#7ce0ff', '#8ce99a'] as const;
+
+/**
+ * 3단 소나무 원뿔의 높이(y)에 맞춰 표면에 딱 붙는 반경을 계산하는 보조 함수
+ */
+function getChristmasTreeSurfaceRadius(y: number): number {
+  if (y < 2.05) {
+    // 하단 원뿔 (중심 y=1.55, 높이 1.75 => y ∈ [0.675, 2.425], 최대 r=1.45)
+    const ratio = Math.max(0, (2.425 - y) / 1.75);
+    return 1.45 * ratio;
+  }
+  if (y < 2.95) {
+    // 중단 원뿔 (중심 y=2.55, 높이 1.5 => y ∈ [1.80, 3.30], 최대 r=1.10)
+    const ratio = Math.max(0, (3.3 - y) / 1.5);
+    return 1.1 * ratio;
+  }
+  // 상단 원뿔 (중심 y=3.45, 높이 1.25 => y ∈ [2.825, 4.075], 최대 r=0.75)
+  const ratio = Math.max(0, (4.075 - y) / 1.25);
+  return 0.75 * ratio;
+}
+
+/** 임시 대형 크리스마스 트리 + 빛나는 별 후광 + 반짝이는 나선형 전구 24개 + 선물 상자 */
 function PlaceholderChristmasTree({ bannerTexture }: { bannerTexture: CanvasTexture | null }) {
+  const bulbMatRefs = useRef<Array<MeshStandardMaterial | null>>([]);
+
   const ornaments: Array<{ pos: [number, number, number]; color: string }> = [
     { pos: [0.72, 1.3, 0.55], color: '#e63946' },
     { pos: [-0.68, 1.45, 0.58], color: '#ffd166' },
@@ -112,6 +139,36 @@ function PlaceholderChristmasTree({ bannerTexture }: { bannerTexture: CanvasText
     { pos: [0.55, 1.5, -0.55], color: '#ffd166' },
     { pos: [-0.55, 2.2, -0.45], color: '#4cc9f0' },
   ];
+
+  // 3단 소나무 표면을 따라 나선형으로 감싸는 미니 전구 24개 좌표 계산
+  const garlandBulbs = useMemo(() => {
+    const count = 24;
+    const list: Array<{ pos: [number, number, number]; color: string; group: number }> = [];
+    for (let i = 0; i < count; i++) {
+      const t = i / (count - 1);
+      const y = 0.92 + t * 2.86;
+      const r = getChristmasTreeSurfaceRadius(y) + 0.045;
+      const angle = i * 0.92;
+      list.push({
+        pos: [Math.cos(angle) * r, y, Math.sin(angle) * r],
+        color: GARLAND_BULB_COLORS[i % GARLAND_BULB_COLORS.length],
+        group: i % 2,
+      });
+    }
+    return list;
+  }, []);
+
+  // 짝수/홀수 그룹 전구들이 부드럽게 교차 반짝임
+  useFrame(({ clock }) => {
+    const t = clock.getElapsedTime();
+    const waveEven = 1.25 + Math.sin(t * 3.1) * 0.55;
+    const waveOdd = 1.25 + Math.sin(t * 3.1 + Math.PI) * 0.55;
+    for (let i = 0; i < garlandBulbs.length; i++) {
+      const mat = bulbMatRefs.current[i];
+      if (!mat) continue;
+      mat.emissiveIntensity = garlandBulbs[i].group === 0 ? waveEven : waveOdd;
+    }
+  });
 
   return (
     <group>
@@ -141,15 +198,19 @@ function PlaceholderChristmasTree({ bannerTexture }: { bannerTexture: CanvasText
         <meshStandardMaterial color="#34945e" roughness={0.85} flatShading />
       </mesh>
 
-      {/* 꼭대기 빛나는 노란 별 */}
+      {/* 꼭대기 빛나는 노란 별 + 따뜻한 후광 */}
       <mesh position={[0, 4.25, 0]} rotation={[0, Math.PI / 4, 0]}>
         <octahedronGeometry args={[0.28, 0]} />
         <meshStandardMaterial
           color="#ffe066"
           emissive="#ffbe0b"
-          emissiveIntensity={0.85}
-          roughness={0.3}
+          emissiveIntensity={1.35}
+          roughness={0.25}
         />
+      </mesh>
+      <mesh position={[0, 4.25, 0]}>
+        <sphereGeometry args={[0.48, 12, 12]} />
+        <meshBasicMaterial color="#ffe899" transparent opacity={0.22} depthWrite={false} />
       </mesh>
 
       {/* 반짝이는 오너먼트 볼 */}
@@ -159,8 +220,24 @@ function PlaceholderChristmasTree({ bannerTexture }: { bannerTexture: CanvasText
           <meshStandardMaterial
             color={orn.color}
             emissive={orn.color}
-            emissiveIntensity={0.35}
-            roughness={0.35}
+            emissiveIntensity={0.7}
+            roughness={0.3}
+          />
+        </mesh>
+      ))}
+
+      {/* 트리를 나선형으로 감싸며 교차 반짝이는 미니 전구 24개 */}
+      {garlandBulbs.map((bulb, idx) => (
+        <mesh key={idx} position={bulb.pos}>
+          <sphereGeometry args={[0.065, 6, 6]} />
+          <meshStandardMaterial
+            ref={(el) => {
+              bulbMatRefs.current[idx] = el;
+            }}
+            color={bulb.color}
+            emissive={bulb.color}
+            emissiveIntensity={1.25}
+            roughness={0.25}
           />
         </mesh>
       ))}
@@ -181,7 +258,7 @@ function PlaceholderChristmasTree({ bannerTexture }: { bannerTexture: CanvasText
 
       {/* 트리 앞쪽 작은 크리스마스 안내 표지판 */}
       {bannerTexture && (
-        <group position={[0, 0.72, 1.38]}>
+        <group position={[0, 0.72, 1.52]}>
           <mesh position={[0, -0.36, 0]}>
             <cylinderGeometry args={[0.05, 0.06, 0.72, 8]} />
             <meshStandardMaterial color="#7a5134" roughness={0.85} />
@@ -382,6 +459,206 @@ function PlaceholderSummerDecor({
   );
 }
 
+/** 파티 존 미니 의자 배치 데이터 [x, z, color] (prop_xmas_tree.glb 반경 ~2.08m 바깥에 여유 있게 배치) */
+const PARTY_CHAIRS: Array<{ x: number; z: number; color: string }> = [
+  { x: -1.85, z: -2.4, color: '#8cb4d2' },
+  { x: 0.0, z: -2.85, color: '#e29d93' },
+  { x: 1.85, z: -2.4, color: '#9ac496' },
+  { x: -1.75, z: 2.45, color: '#e7c87e' },
+  { x: 0.0, z: 2.85, color: '#b49fd6' },
+  { x: 1.75, z: 2.45, color: '#8bc7c1' },
+];
+
+const PARTY_TABLE_COLORS = ['#9888b8', '#b88ca8', '#8aaec4', '#c9a679'] as const;
+
+/**
+ * 이벤트 시즌 존 메인 오브제 주변을 둥글게 감싸는 귀여운 파티 의자 · 테이블 링
+ * - 시안처럼 메인 시즌 상징(트리·아치·야구라 등) 주변에 소풍/파티 분위기를 더해 줍니다.
+ */
+function EventPartyFurnitureRing() {
+  return (
+    <group name="event_party_furniture">
+      {/* 파티 구역을 은은하게 구분하는 바닥 원형 러그 */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.008, 0]}>
+        <circleGeometry args={[4.25, 32]} />
+        <meshBasicMaterial color="#fff3d6" transparent opacity={0.18} />
+      </mesh>
+
+      {/* 귀여운 미니 의자 6개 (모두 중앙 시즌 오브제를 바라보도록 회전) */}
+      {PARTY_CHAIRS.map((chair, idx) => {
+        const yaw = Math.atan2(-chair.x, -chair.z);
+        return (
+          <group key={idx} position={[chair.x, 0, chair.z]} rotation={[0, yaw, 0]}>
+            {/* 좌판 아래 받침/다리 */}
+            <mesh position={[0, 0.13, 0]}>
+              <cylinderGeometry args={[0.16, 0.2, 0.26, 8]} />
+              <meshStandardMaterial color="#7d604b" roughness={0.88} />
+            </mesh>
+            {/* 좌판 방석 */}
+            <mesh position={[0, 0.28, 0]}>
+              <boxGeometry args={[0.46, 0.08, 0.44]} />
+              <meshStandardMaterial color={chair.color} roughness={0.78} />
+            </mesh>
+            {/* 살짝 뒤로 기운 등받이 */}
+            <mesh position={[0, 0.5, -0.19]} rotation={[-0.18, 0, 0]}>
+              <boxGeometry args={[0.46, 0.4, 0.07]} />
+              <meshStandardMaterial color={chair.color} roughness={0.78} />
+            </mesh>
+          </group>
+        );
+      })}
+
+      {/* 원형 파티 테이블 4개 (themeResolver.ts와 동일한 상대 좌표로 충돌 연동) */}
+      {PARTY_TABLE_OFFSETS.map(([dx, dz], idx) => (
+        <group key={idx} position={[dx, 0, dz]}>
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.015, 0]}>
+            <circleGeometry args={[0.46, 16]} />
+            <meshBasicMaterial color="#3c6e47" transparent opacity={0.25} />
+          </mesh>
+          <mesh position={[0, 0.25, 0]}>
+            <cylinderGeometry args={[0.3, 0.34, 0.5, 14]} />
+            <meshStandardMaterial
+              color={PARTY_TABLE_COLORS[idx % PARTY_TABLE_COLORS.length]}
+              roughness={0.8}
+            />
+          </mesh>
+          <mesh position={[0, 0.52, 0]}>
+            <cylinderGeometry args={[0.37, 0.37, 0.06, 14]} />
+            <meshStandardMaterial color="#f6ede0" roughness={0.75} />
+          </mesh>
+        </group>
+      ))}
+    </group>
+  );
+}
+
+/** 파티 존 4개 모서리 크리스마스 가로등 상대 좌표 [dx, dz] */
+const PARTY_LAMP_CORNERS: ReadonlyArray<readonly [number, number]> = [
+  [-3.95, -2.15],
+  [3.95, -2.15],
+  [-3.85, 2.45],
+  [3.85, 2.45],
+];
+
+/** 왼편 타이코 체험 존 입구 가로등 월드 좌표 [x, z] */
+const TAIKO_ZONE_LAMP_POSITIONS: ReadonlyArray<readonly [number, number]> = [
+  [-9.3, -3.5],
+  [-3.1, -2.1],
+];
+
+/**
+ * 아기자기한 크리스마스 가로등 1개 컴포넌트 (기둥 + 발광 유리 랜턴 + 빛 번짐 후광)
+ */
+function ChristmasLampPost({ position }: { position: [number, number, number] }) {
+  return (
+    <group position={position}>
+      {/* 바닥 블롭 그림자 */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.015, 0]}>
+        <circleGeometry args={[0.28, 12]} />
+        <meshBasicMaterial color="#1d352e" transparent opacity={0.3} />
+      </mesh>
+      {/* 가로등 받침 & 기둥 */}
+      <mesh position={[0, 0.12, 0]}>
+        <cylinderGeometry args={[0.11, 0.14, 0.24, 8]} />
+        <meshStandardMaterial color="#3b4252" roughness={0.85} />
+      </mesh>
+      <mesh position={[0, 1.08, 0]}>
+        <cylinderGeometry args={[0.045, 0.06, 1.9, 8]} />
+        <meshStandardMaterial color="#3b4252" roughness={0.82} />
+      </mesh>
+      {/* 따뜻한 노란 유리 랜턴 & 지붕 */}
+      <mesh position={[0, 2.12, 0]}>
+        <cylinderGeometry args={[0.14, 0.11, 0.24, 8]} />
+        <meshStandardMaterial
+          color="#ffe699"
+          emissive="#ffd26a"
+          emissiveIntensity={1.65}
+          roughness={0.25}
+        />
+      </mesh>
+      <mesh position={[0, 2.29, 0]}>
+        <coneGeometry args={[0.19, 0.14, 8]} />
+        <meshStandardMaterial color="#3b4252" roughness={0.8} />
+      </mesh>
+      {/* 은은한 랜턴 빛 번짐 후광 */}
+      <mesh position={[0, 2.12, 0]}>
+        <sphereGeometry args={[0.38, 10, 10]} />
+        <meshBasicMaterial color="#ffd97d" transparent opacity={0.2} depthWrite={false} />
+      </mesh>
+    </group>
+  );
+}
+
+/**
+ * 크리스마스 파티 존 4개 모서리 가로등 + 공중 페어리 스트링 라이트(28구)
+ */
+function ChristmasFestiveLights() {
+  const stringMatRefs = useRef<Array<MeshStandardMaterial | null>>([]);
+
+  // 4변 가로등 꼭대기 사이를 살짝 U자로 늘어뜨린 공중 전구 줄 28구 좌표 계산
+  const stringBulbs = useMemo(() => {
+    const edges: Array<[readonly [number, number], readonly [number, number]]> = [
+      [PARTY_LAMP_CORNERS[0], PARTY_LAMP_CORNERS[1]],
+      [PARTY_LAMP_CORNERS[1], PARTY_LAMP_CORNERS[3]],
+      [PARTY_LAMP_CORNERS[3], PARTY_LAMP_CORNERS[2]],
+      [PARTY_LAMP_CORNERS[2], PARTY_LAMP_CORNERS[0]],
+    ];
+    const bulbsPerEdge = 7;
+    const list: Array<{ pos: [number, number, number]; color: string; phase: number }> = [];
+
+    edges.forEach(([start, end], edgeIdx) => {
+      for (let step = 1; step <= bulbsPerEdge; step++) {
+        const u = step / (bulbsPerEdge + 1);
+        const x = start[0] + (end[0] - start[0]) * u;
+        const z = start[1] + (end[1] - start[1]) * u;
+        // 중앙에서 살짝 아래로 늘어지는 포물선 곡선 (y = 2.14 -> 1.86 -> 2.14)
+        const sag = Math.sin(u * Math.PI) * 0.28;
+        const y = 2.14 - sag;
+        list.push({
+          pos: [x, y, z],
+          color: (edgeIdx + step) % 2 === 0 ? '#ffe599' : '#ffcf70',
+          phase: (edgeIdx * bulbsPerEdge + step) * 0.65,
+        });
+      }
+    });
+    return list;
+  }, []);
+
+  useFrame(({ clock }) => {
+    const t = clock.getElapsedTime();
+    for (let i = 0; i < stringBulbs.length; i++) {
+      const mat = stringMatRefs.current[i];
+      if (!mat) continue;
+      mat.emissiveIntensity = 1.2 + Math.sin(t * 2.4 + stringBulbs[i].phase) * 0.45;
+    }
+  });
+
+  return (
+    <group name="christmas_festive_lights">
+      {/* 파티 존 4개 모서리 가로등 */}
+      {PARTY_LAMP_CORNERS.map(([dx, dz], idx) => (
+        <ChristmasLampPost key={idx} position={[dx, 0, dz]} />
+      ))}
+
+      {/* 가로등 사이를 잇는 공중 페어리 전구 28구 */}
+      {stringBulbs.map((bulb, idx) => (
+        <mesh key={idx} position={bulb.pos}>
+          <sphereGeometry args={[0.055, 6, 6]} />
+          <meshStandardMaterial
+            ref={(el) => {
+              stringMatRefs.current[idx] = el;
+            }}
+            color={bulb.color}
+            emissive={bulb.color}
+            emissiveIntensity={1.3}
+            roughness={0.25}
+          />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
 /** 개별 시즌 소품 1개를 GlbModel 자동 로더 + 임시 로우폴리 모델로 렌더링하는 내부 컴포넌트 */
 function SingleThemeProp({
   prop,
@@ -406,9 +683,18 @@ function SingleThemeProp({
     }
   })();
 
+  const shadowRadius = prop.variant === 'xmas_tree' ? 1.95 : 1.5;
+
   return (
     <group name={prop.id} position={prop.position}>
-      <GlbModel url={prop.modelPath} fallback={fallbackModel} />
+      {/* 실제 GLB 모델이 로드되었을 때도 자연스럽게 깔리는 바닥 블롭 그림자 */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.014, 0]}>
+        <circleGeometry args={[shadowRadius, 28]} />
+        <meshBasicMaterial color="#1d352e" transparent opacity={0.34} />
+      </mesh>
+      <GlbModel url={prop.modelPath} rimLight fallback={fallbackModel} />
+      {prop.showPartyFurniture && <EventPartyFurnitureRing />}
+      {theme.id === 'christmas' && <ChristmasFestiveLights />}
     </group>
   );
 }
@@ -436,6 +722,12 @@ export const ThemeProps = memo(function ThemeProps({ theme }: ThemePropsComponen
           bannerTexture={bannerTexture}
         />
       ))}
+
+      {/* 크리스마스 시즌에는 왼편 타이코 체험 존 입구에도 따뜻한 가로등 2개 배치 */}
+      {theme.id === 'christmas' &&
+        TAIKO_ZONE_LAMP_POSITIONS.map(([lx, lz], idx) => (
+          <ChristmasLampPost key={`taiko_lamp_${idx}`} position={[lx, 0, lz]} />
+        ))}
     </group>
   );
 });

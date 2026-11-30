@@ -2,7 +2,7 @@
   {
     "id": "m01",
     "nickname": "どん",
-    "role": "沖 (큰 어깨북)",
+    "role": "沖",
     "illustration": "/images/characters/m01.webp",
     "appearance": {
       "groupId": "group_tentaikomai",
@@ -23,20 +23,27 @@
       }
     },
     "route": "park_grass_a",
-    "playableSongs": ["song_matsuri", "song_daichi", "song_carol_taiko"],
+    "playableSongs": [
+      "song_senshu",
+      "song_kyoen",
+      "song_issen",
+      "song_ranmanka",
+      "song_tobehaneru",
+      "song_carol_taiko"
+    ],
     "profile": {
-      "experience": "타이코력 3년",
-      "status": "조형대학 3학년",
+      "experience": "太鼓歴3年",
+      "status": "造形大3年",
       "personality": "에너지 넘치는 분위기 메이커",
       "traits": "큰 북만 보면 눈이 반짝거림",
-      "favoriteTaiko": "沖 (오키 · 큰 어깨북)",
+      "favoriteTaiko": "沖",
       "oneLiner": "일단 한 번 크게 쳐보면 스트레스 싹 풀려요!"
     }
   },
   {
     "id": "m02",
-    "nickname": "まひ",
-    "role": "締め (리드 북)",
+    "nickname": "まひまひ",
+    "role": "小太鼓",
     "illustration": "/images/characters/m02.webp",
     "appearance": {
       "groupId": "group_tsurukamekai",
@@ -57,20 +64,20 @@
       }
     },
     "route": "park_grass_b",
-    "playableSongs": ["song_matsuri", "song_kaze", "song_daichi", "song_carol_taiko"],
+    "playableSongs": ["song_raion", "song_harunoibuki", "song_carol_taiko"],
     "profile": {
-      "experience": "타이코력 2년",
-      "status": "기술대학 2학년",
+      "experience": "太鼓歴2年",
+      "status": "技術大院1年",
       "personality": "차분하지만 박자 앞에서는 칼각",
       "traits": "걸을 때도 무의식중에 박자를 맞춤",
-      "favoriteTaiko": "締め (시메다이코)",
+      "favoriteTaiko": "締め",
       "oneLiner": "박치여도 괜찮아요, 같이 치다 보면 몸이 기억해요!"
     }
   },
   {
     "id": "m03",
     "nickname": "はち",
-    "role": "尺(4) 어깨북",
+    "role": "尺(5)",
     "illustration": "/images/characters/m03.webp",
     "appearance": {
       "groupId": "group_tentaikomai",
@@ -91,20 +98,28 @@
       }
     },
     "route": "park_grass_c",
-    "playableSongs": ["song_matsuri", "song_kaze", "song_daichi", "song_carol_taiko"],
+    "playableSongs": [
+      "song_kyoen",
+      "song_essa",
+      "song_kakeru",
+      "song_ranmanka",
+      "song_tobehaneru",
+      "song_arashibito",
+      "song_carol_taiko"
+    ],
     "profile": {
-      "experience": "타이코력 1년 6개월",
-      "status": "조형대학 1학년",
+      "experience": "太鼓歴4年",
+      "status": "造形大4年",
       "personality": "다정하고 신입 챙기기 좋아하는 편",
       "traits": "연습 끝나고 간식 추천 담당",
-      "favoriteTaiko": "尺 (샤쿠 · 어깨북)",
+      "favoriteTaiko": "尺",
       "oneLiner": "구경만 하러 오셔도 환영해요. 북채는 빌려드려요!"
     }
   },
   {
     "id": "m04",
     "nickname": "ぐっさん",
-    "role": "笛 (피리)",
+    "role": "中太鼓",
     "illustration": "/images/characters/m04.webp",
     "appearance": {
       "groupId": "group_tsurukamekai",
@@ -125,20 +140,20 @@
       }
     },
     "route": "park_grass_d",
-    "playableSongs": ["song_matsuri", "song_kaze"],
+    "playableSongs": ["song_raion", "song_harunoibuki", "song_carol_taiko"],
     "profile": {
-      "experience": "타이코력 4년",
-      "status": "기술대학 25년 졸",
+      "experience": "太鼓歴2年",
+      "status": "技術大4年",
       "personality": "유쾌하고 장난기 많은 아이디어 뱅크",
       "traits": "새 피리 선율과 리듬 패턴 만드는 걸 즐김",
-      "favoriteTaiko": "笛 (시노부에 · 피리)",
+      "favoriteTaiko": "笛",
       "oneLiner": "우리 서클, 생각보다 훨씬 웃기고 편한 분위기예요!"
     }
   },
   {
     "id": "m05",
-    "nickname": "龍",
-    "role": "チャッパ (미니 심벌즈)",
+    "nickname": "龍(ろん)",
+    "role": "チャッパ",
     "illustration": "/images/characters/m05.webp",
     "appearance": {
       "groupId": "group_tentaikomai",
@@ -159,23 +174,30 @@
       }
     },
     "route": "park_grass_a",
-    "playableSongs": ["song_matsuri", "song_kaze", "song_carol_taiko"],
+    "playableSongs": [
+      "song_kyoen",
+      "song_essa",
+      "song_tsubakurame",
+      "song_kakeru",
+      "song_ranmanka",
+      "song_carol_taiko"
+    ],
     "profile": {
-      "experience": "타이코력 2년",
-      "status": "조형대학 2학년",
+      "experience": "太鼓歴3年",
+      "status": "造形大3年",
       "personality": "밝고 리액션이 큰 응원 단장 타입",
       "traits": "추임새 타이밍을 기가 막히게 잡음",
-      "favoriteTaiko": "チャッパ (차파)",
+      "favoriteTaiko": "チャッパ",
       "oneLiner": "쨍쨍~ 차파 소리 하나로 축제 분위기가 확 살아나요!"
     }
   },
   {
     "id": "m06",
     "nickname": "勇魚",
-    "role": "尺(6) 어깨북",
+    "role": "沖",
     "illustration": "/images/characters/m06.webp",
     "appearance": {
-      "groupId": "group_tsurukamekai",
+      "groupId": "group_tentaikomai",
       "hair": "hair_none",
       "equippedInstrument": "shaku_6",
       "face": {
@@ -192,15 +214,248 @@
         "blush": true
       }
     },
-    "route": "park_grass_d",
-    "playableSongs": ["song_matsuri", "song_daichi", "song_kaze"],
+    "route": "park_grass_b",
+    "playableSongs": [
+      "song_kyoen",
+      "song_matsurinoato",
+      "song_tsubakurame",
+      "song_carol_taiko"
+    ],
     "profile": {
-      "experience": "타이코력 5년",
-      "status": "기술대학 24년 졸",
+      "experience": "太鼓歴1年",
+      "status": "造形大1年",
       "personality": "든든하고 후배들에게 친절한 베테랑",
       "traits": "어깨북 자세 교정을 알기 쉽게 알려줌",
-      "favoriteTaiko": "尺(6) (샤쿠 6)",
+      "favoriteTaiko": "尺6",
       "oneLiner": "처음엔 어색해도 한 곡 완주하고 나면 짜릿해요!"
+    }
+  },
+  {
+    "id": "m07",
+    "nickname": "かくさん",
+    "role": "大太鼓",
+    "illustration": "/images/characters/m07.webp",
+    "appearance": {
+      "groupId": "group_tsurukamekai",
+      "hair": "hair_hachimaki",
+      "equippedInstrument": "odaiko",
+      "face": {
+        "eyes": "happy",
+        "eyeScale": 1.0,
+        "eyeY": 0,
+        "eyeSpacing": 1,
+        "nose": "triangle",
+        "noseScale": 1.0,
+        "noseY": 0,
+        "mouth": "grin",
+        "mouthScale": 1.04,
+        "mouthY": 1,
+        "blush": false
+      }
+    },
+    "route": "park_grass_c",
+    "playableSongs": ["song_raion", "song_harunoibuki"],
+    "profile": {
+      "experience": "太鼓歴2年",
+      "status": "技術大院1年",
+      "personality": "묵직한 소리로 합주를 지탱하는 든든한 타입",
+      "traits": "북소리가 들리면 바로 리듬을 탐",
+      "favoriteTaiko": "大太鼓",
+      "oneLiner": "같이 신나게 두드려 봐요!"
+    }
+  },
+  {
+    "id": "m08",
+    "nickname": "福",
+    "role": "尺(6)",
+    "illustration": "/images/characters/m08.webp",
+    "appearance": {
+      "groupId": "group_tentaikomai",
+      "hair": "hair_bob",
+      "equippedInstrument": "shaku_6",
+      "face": {
+        "eyes": "sparkle",
+        "eyeScale": 1.02,
+        "eyeY": -1,
+        "eyeSpacing": 0,
+        "nose": "rabbit",
+        "noseScale": 1.0,
+        "noseY": 0,
+        "mouth": "smile",
+        "mouthScale": 1.0,
+        "mouthY": 0,
+        "blush": true
+      }
+    },
+    "route": "park_grass_d",
+    "playableSongs": [
+      "song_kyoen",
+      "song_essa",
+      "song_tsubakurame",
+      "song_kakeru",
+      "song_ranmanka",
+      "song_arashibito"
+    ],
+    "profile": {
+      "experience": "太鼓歴3年",
+      "status": "造形大3年",
+      "personality": "즐겁게 타이코를 치는 멤버",
+      "traits": "묵직한 尺(6)과 날렵한 締め를 모두 좋아함",
+      "favoriteTaiko": "締め",
+      "oneLiner": "같이 신나게 두드려 봐요!"
+    }
+  },
+  {
+    "id": "m09",
+    "nickname": "ニキ",
+    "role": "尺(5)",
+    "illustration": "/images/characters/m09.webp",
+    "appearance": {
+      "groupId": "group_tsurukamekai",
+      "hair": "hair_spiky",
+      "equippedInstrument": "shaku_5",
+      "face": {
+        "eyes": "round",
+        "eyeScale": 1.02,
+        "eyeY": 0,
+        "eyeSpacing": 2,
+        "nose": "dot",
+        "noseScale": 0.95,
+        "noseY": 0,
+        "mouth": "calm",
+        "mouthScale": 1.0,
+        "mouthY": 1,
+        "blush": true
+      }
+    },
+    "route": "park_grass_a",
+    "playableSongs": ["song_raion", "song_harunoibuki"],
+    "profile": {
+      "experience": "太鼓歴5年",
+      "status": "技術大院2年",
+      "personality": "경력 5년 차의 안정감 있는 선배",
+      "traits": "박자가 흔들릴 때 든든하게 잡아줌",
+      "favoriteTaiko": "尺(5)",
+      "oneLiner": "같이 신나게 두드려 봐요!"
+    }
+  },
+  {
+    "id": "m10",
+    "nickname": "メローポッシュー",
+    "role": "尺(2)",
+    "illustration": "/images/characters/m10.webp",
+    "appearance": {
+      "groupId": "group_tentaikomai",
+      "hair": "hair_cap",
+      "equippedInstrument": "shaku_2",
+      "face": {
+        "eyes": "happy",
+        "eyeScale": 1.05,
+        "eyeY": 1,
+        "eyeSpacing": 0,
+        "nose": "rabbit",
+        "noseScale": 0.95,
+        "noseY": 0,
+        "mouth": "cat",
+        "mouthScale": 1.02,
+        "mouthY": 0,
+        "blush": true
+      }
+    },
+    "route": "park_grass_b",
+    "playableSongs": [
+      "song_matsurinoato",
+      "song_ranmanka",
+      "song_tsubakurame",
+      "song_tobehaneru"
+    ],
+    "profile": {
+      "experience": "太鼓歴3年",
+      "status": "造形大3年",
+      "personality": "즐겁게 타이코를 치는 멤버",
+      "traits": "경쾌한 尺(2)와 沖 리듬을 즐겨 침",
+      "favoriteTaiko": "沖",
+      "oneLiner": "같이 신나게 두드려 봐요!"
+    }
+  },
+  {
+    "id": "m11",
+    "nickname": "茜蝶",
+    "role": "尺(6)",
+    "illustration": "/images/characters/m11.webp",
+    "appearance": {
+      "groupId": "group_tentaikomai",
+      "hair": "hair_bun",
+      "equippedInstrument": "shaku_6",
+      "face": {
+        "eyes": "sparkle",
+        "eyeScale": 1.04,
+        "eyeY": -1,
+        "eyeSpacing": 1,
+        "nose": "rabbit",
+        "noseScale": 0.94,
+        "noseY": 0,
+        "mouth": "smile",
+        "mouthScale": 1.0,
+        "mouthY": 0,
+        "blush": true
+      }
+    },
+    "route": "park_grass_c",
+    "playableSongs": [
+      "song_otsukisama",
+      "song_essa",
+      "song_senshu",
+      "song_tobehaneru"
+    ],
+    "profile": {
+      "experience": "太鼓歴2年",
+      "status": "造形大2年",
+      "personality": "즐겁게 타이코를 치는 멤버",
+      "traits": "묵직한 尺6 타격감이 매력 포인트",
+      "favoriteTaiko": "尺6",
+      "oneLiner": "같이 신나게 두드려 봐요!"
+    }
+  },
+  {
+    "id": "m12",
+    "nickname": "爽",
+    "role": "尺(4)",
+    "illustration": "/images/characters/m12.webp",
+    "appearance": {
+      "groupId": "group_tentaikomai",
+      "hair": "hair_hachimaki",
+      "equippedInstrument": "shaku_4",
+      "face": {
+        "eyes": "happy",
+        "eyeScale": 1.06,
+        "eyeY": 0,
+        "eyeSpacing": 1,
+        "nose": "rabbit",
+        "noseScale": 0.98,
+        "noseY": 0,
+        "mouth": "grin",
+        "mouthScale": 1.04,
+        "mouthY": 1,
+        "blush": true
+      }
+    },
+    "route": "park_grass_d",
+    "playableSongs": [
+      "song_kyoen",
+      "song_senshu",
+      "song_matsurinoato",
+      "song_kakeru",
+      "song_ranmanka",
+      "song_carol_taiko"
+    ],
+    "profile": {
+      "experience": "太鼓歴4年",
+      "status": "造形大4年",
+      "personality": "상쾌하고 믿음직한 4학년 선배",
+      "traits": "尺(4)로 다양한 転太鼓舞 곡을 폭넓게 소화함",
+      "favoriteTaiko": "尺(4)",
+      "oneLiner": "같이 신나게 두드려 봐요!"
     }
   }
 ]

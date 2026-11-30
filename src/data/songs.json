@@ -1,18 +1,18 @@
 [
   {
-    "id": "song_matsuri",
-    "title": "축제 한마당 (마츠리)",
-    "subtitle": "전 파트가 어우러지는 신나는 오프닝 합주곡",
-    "bpm": 116,
-    "difficulty": "입문",
+    "id": "song_kyoen",
+    "title": "響宴",
+    "subtitle": "화려한 축제 개막을 알리는 転太鼓舞의 대표 합주곡",
+    "bpm": 128,
+    "difficulty": "보통",
     "minPlayers": 3,
     "stepsPerMeasure": 8,
     "totalSteps": 32,
-    "description": "시메의 빠른 리드 위로 尺(4)의 리듬, 沖의 웅장한 저음, 확장된 피리 음계(レ~ミ↑)의 흥겨운 축제 선율과 チャッパ가 어우러지는 대표곡입니다.",
+    "description": "시메의 경쾌한 리드 위로 尺(4)의 흥겨운 리듬, 沖의 힘찬 저음, 밝은 피리(笛) 선율과 チャッパ가 어우러지는 転太鼓舞의 대표 연주곡입니다.",
     "layers": [
       {
         "instrumentId": "fue",
-        "volume": 0.88,
+        "volume": 0.9,
         "steps": [
           "レ", "-", "ミ", "ソ", "ラ", "-", "シ", "-",
           "ド↑", "-", "レ↑", "ド↑", "ラ", "-", "ソ", "-",
@@ -93,24 +93,178 @@
     ]
   },
   {
-    "id": "song_kaze",
-    "title": "바람의 울림 (카제)",
-    "subtitle": "피리 고음역(ド~ソ↑)과 尺(2)·시메·차파의 경쾌한 4인 앙상블",
-    "bpm": 124,
+    "id": "song_senshu",
+    "title": "千秋",
+    "subtitle": "서정적인 피리 선율과 힘찬 沖·尺(4)가 조화를 이루는 앙상블",
+    "bpm": 118,
     "difficulty": "보통",
-    "minPlayers": 4,
+    "minPlayers": 3,
     "stepsPerMeasure": 8,
     "totalSteps": 32,
-    "description": "4명 이상이 모였을 때 연주하는 청량한 편성입니다. 바람처럼 저음 ド에서 높은 ソ↑까지 날아오르며 잦아드는 피리 멜로디와 강약 표현이 포인트입니다.",
+    "description": "유장하게 흐르는 피리 음계 위로 시메와 尺(4), 沖가 단단히 박자를 받쳐 주는 깊이 있는 곡입니다.",
     "layers": [
       {
         "instrumentId": "fue",
-        "volume": 0.92,
+        "volume": 0.88,
+        "steps": [
+          "ミ", "-", "ソ", "-", "ラ", "-", "ソ", "ミ",
+          "レ", "-", "ミ", "ソ", "ラ", "-", "-", "-",
+          "ド↑", "-", "ラ", "ソ", "ミ", "-", "ソ", "ラ",
+          "ド↑", "-", "レ↑", "-", "ド↑", "-", "-", "-"
+        ],
+        "dynamics": [
+          "weak", "normal", "normal", "normal", "strong", "normal", "normal", "weak",
+          "normal", "normal", "normal", "normal", "strong", "normal", "normal", "normal",
+          "cresc", "cresc", "cresc", "cresc", "normal", "normal", "normal", "normal",
+          "strong", "normal", "strong", "normal", "strong", "normal", "normal", "normal"
+        ]
+      },
+      {
+        "instrumentId": "shime",
+        "volume": 0.76,
+        "steps": [
+          "う", "-", "さ", "-", "う", "さ", "う", "-",
+          "う", "-", "さ", "-", "う", "さ", "う", "さ",
+          "う", "さ", "う", "-", "う", "さ", "う", "さ",
+          "う", "-", "う", "-", "う", "-", "-", "-"
+        ],
+        "dynamics": [
+          "weak", "normal", "weak", "normal", "normal", "normal", "normal", "normal",
+          "normal", "normal", "weak", "normal", "normal", "normal", "weak", "weak",
+          "cresc", "cresc", "cresc", "normal", "cresc", "cresc", "cresc", "cresc",
+          "strong", "normal", "strong", "normal", "strong", "normal", "normal", "normal"
+        ]
+      },
+      {
+        "instrumentId": "shaku_4",
+        "volume": 0.84,
+        "steps": [
+          "う", "-", "さ", "-", "かっ", "-", "う", "さ",
+          "う", "-", "さ", "-", "かっ", "-", "-", "-",
+          "う", "さ", "う", "-", "かっ", "さ", "う", "-",
+          "う", "さ", "かっ", "-", "う", "-", "-", "-"
+        ],
+        "dynamics": [
+          "normal", "normal", "weak", "normal", "strong", "normal", "normal", "weak",
+          "normal", "normal", "weak", "normal", "strong", "normal", "normal", "normal",
+          "cresc", "cresc", "normal", "normal", "strong", "normal", "normal", "normal",
+          "strong", "normal", "strong", "normal", "strong", "normal", "normal", "normal"
+        ]
+      },
+      {
+        "instrumentId": "oki",
+        "volume": 0.94,
+        "steps": [
+          "どん", "-", "-", "-", "どん", "-", "かっ", "-",
+          "どん", "-", "-", "-", "どん", "-", "-", "-",
+          "どん", "-", "どん", "-", "かっ", "-", "どん", "-",
+          "どん", "-", "どん", "-", "どん", "-", "-", "-"
+        ],
+        "dynamics": [
+          "normal", "normal", "normal", "normal", "strong", "normal", "weak", "normal",
+          "normal", "normal", "normal", "normal", "strong", "normal", "normal", "normal",
+          "cresc", "cresc", "cresc", "cresc", "strong", "normal", "strong", "normal",
+          "strong", "normal", "strong", "normal", "strong", "normal", "normal", "normal"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "song_issen",
+    "title": "一閃",
+    "subtitle": "날카로운 기세로 몰아치는 스피드 넘치는 転太鼓舞 연주곡",
+    "bpm": 138,
+    "difficulty": "중급",
+    "minPlayers": 3,
+    "stepsPerMeasure": 8,
+    "totalSteps": 32,
+    "description": "번개처럼 빠른 시메와 尺(4)의 교차 리듬, 沖의 강타와 チャッパ의 금속음이 단숨에 몰아치는 역동적인 곡입니다.",
+    "layers": [
+      {
+        "instrumentId": "shime",
+        "volume": 0.82,
+        "steps": [
+          "う", "さ", "う", "さ", "う", "-", "う", "さ",
+          "う", "さ", "う", "さ", "う", "-", "さ", "-",
+          "う", "さ", "う", "さ", "う", "さ", "う", "さ",
+          "う", "う", "さ", "さ", "う", "-", "-", "-"
+        ],
+        "dynamics": [
+          "normal", "normal", "normal", "normal", "strong", "normal", "weak", "weak",
+          "normal", "normal", "normal", "normal", "strong", "normal", "strong", "normal",
+          "cresc", "cresc", "cresc", "cresc", "cresc", "cresc", "cresc", "cresc",
+          "strong", "strong", "strong", "strong", "strong", "normal", "normal", "normal"
+        ]
+      },
+      {
+        "instrumentId": "shaku_4",
+        "volume": 0.88,
+        "steps": [
+          "う", "-", "かっ", "う", "さ", "-", "かっ", "-",
+          "う", "さ", "かっ", "-", "う", "さ", "かっ", "-",
+          "う", "う", "さ", "かっ", "う", "さ", "かっ", "さ",
+          "かっ", "-", "かっ", "-", "う", "-", "-", "-"
+        ],
+        "dynamics": [
+          "normal", "normal", "strong", "normal", "weak", "normal", "strong", "normal",
+          "normal", "normal", "strong", "normal", "normal", "normal", "strong", "normal",
+          "cresc", "cresc", "cresc", "cresc", "cresc", "cresc", "strong", "normal",
+          "strong", "normal", "strong", "normal", "strong", "normal", "normal", "normal"
+        ]
+      },
+      {
+        "instrumentId": "oki",
+        "volume": 0.96,
+        "steps": [
+          "どん", "-", "-", "かっ", "どん", "-", "-", "-",
+          "どん", "-", "どん", "-", "かっ", "-", "どん", "-",
+          "どん", "-", "-", "どん", "かっ", "-", "どん", "-",
+          "どん", "-", "どん", "-", "どん", "-", "-", "-"
+        ],
+        "dynamics": [
+          "strong", "normal", "normal", "weak", "strong", "normal", "normal", "normal",
+          "normal", "normal", "strong", "normal", "normal", "normal", "strong", "normal",
+          "cresc", "cresc", "cresc", "cresc", "strong", "normal", "strong", "normal",
+          "strong", "normal", "strong", "normal", "strong", "normal", "normal", "normal"
+        ]
+      },
+      {
+        "instrumentId": "chappa",
+        "volume": 0.74,
+        "steps": [
+          "チャン", "-", "チッ", "-", "チャン", "-", "-", "-",
+          "チッ", "-", "チッ", "-", "チャン", "-", "チッ", "-",
+          "チャン", "-", "チッ", "チッ", "チャン", "-", "チッ", "-",
+          "チャン", "チッ", "チャン", "-", "チャン", "-", "-", "-"
+        ],
+        "dynamics": [
+          "strong", "normal", "weak", "normal", "strong", "normal", "normal", "normal",
+          "weak", "normal", "weak", "normal", "strong", "normal", "weak", "normal",
+          "cresc", "normal", "weak", "weak", "strong", "normal", "weak", "normal",
+          "strong", "normal", "strong", "normal", "strong", "normal", "normal", "normal"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "song_ranmanka",
+    "title": "爛漫花",
+    "subtitle": "만개한 꽃처럼 6개 파트가 화려하게 피어나는 합주곡",
+    "bpm": 124,
+    "difficulty": "보통",
+    "minPlayers": 3,
+    "stepsPerMeasure": 8,
+    "totalSteps": 32,
+    "description": "피리의 화사한 고음(ソ~ソ↑)과 尺(2)·尺(4)의 경쾌한 조화, 沖·シ메·チャッパ가 축제 분위기를 가득 채우는 곡입니다.",
+    "layers": [
+      {
+        "instrumentId": "fue",
+        "volume": 0.9,
         "steps": [
           "ソ", "-", "ラ", "ド↑", "レ↑", "-", "ミ↑", "-",
           "ソ↑", "-", "ミ↑", "レ↑", "ド↑", "-", "-", "-",
           "ラ", "ド↑", "レ↑", "-", "ド↑", "ラ", "ソ", "ミ",
-          "ド", "レ", "ミ", "ソ", "ド↑", "-", "-", "-"
+          "レ", "ミ", "ソ", "ラ", "ド↑", "-", "-", "-"
         ],
         "dynamics": [
           "weak", "normal", "normal", "normal", "normal", "normal", "strong", "normal",
@@ -137,7 +291,7 @@
       },
       {
         "instrumentId": "shaku_2",
-        "volume": 0.85,
+        "volume": 0.84,
         "steps": [
           "-", "う", "さ", "-", "かっ", "う", "さ", "-",
           "う", "さ", "かっ", "-", "う", "-", "さ", "-",
@@ -148,6 +302,38 @@
           "normal", "weak", "weak", "normal", "strong", "normal", "normal", "normal",
           "normal", "normal", "strong", "normal", "normal", "normal", "weak", "normal",
           "strong", "normal", "decresc", "decresc", "decresc", "decresc", "weak", "normal",
+          "cresc", "cresc", "cresc", "cresc", "strong", "normal", "normal", "normal"
+        ]
+      },
+      {
+        "instrumentId": "shaku_4",
+        "volume": 0.85,
+        "steps": [
+          "う", "-", "さ", "う", "かっ", "-", "さ", "-",
+          "う", "-", "さ", "う", "かっ", "さ", "う", "-",
+          "う", "-", "さ", "-", "う", "さ", "かっ", "-",
+          "う", "さ", "う", "さ", "う", "-", "-", "-"
+        ],
+        "dynamics": [
+          "normal", "normal", "weak", "normal", "strong", "normal", "weak", "normal",
+          "normal", "normal", "weak", "normal", "strong", "normal", "normal", "normal",
+          "normal", "normal", "weak", "normal", "normal", "normal", "strong", "normal",
+          "cresc", "cresc", "cresc", "cresc", "strong", "normal", "normal", "normal"
+        ]
+      },
+      {
+        "instrumentId": "oki",
+        "volume": 0.92,
+        "steps": [
+          "どん", "-", "-", "-", "どん", "-", "かっ", "-",
+          "どん", "-", "-", "どん", "-", "-", "かっ", "-",
+          "どん", "-", "-", "-", "どん", "-", "かっ", "-",
+          "どん", "-", "どん", "-", "どん", "-", "-", "-"
+        ],
+        "dynamics": [
+          "normal", "normal", "normal", "normal", "normal", "normal", "weak", "normal",
+          "strong", "normal", "normal", "normal", "normal", "normal", "weak", "normal",
+          "normal", "normal", "normal", "normal", "normal", "normal", "normal", "normal",
           "cresc", "cresc", "cresc", "cresc", "strong", "normal", "normal", "normal"
         ]
       },
@@ -170,30 +356,572 @@
     ]
   },
   {
-    "id": "song_daichi",
-    "title": "대지의 북소리 (다이치)",
-    "subtitle": "沖와 尺(6)·시메 위로 낮고 장엄하게 울려 퍼지는 피리 편곡",
-    "bpm": 102,
+    "id": "song_tobehaneru",
+    "title": "とべはねる",
+    "subtitle": "통통 튀며 도약하는 리듬이 즐거운 신나는 축제곡",
+    "bpm": 136,
+    "difficulty": "입문",
+    "minPlayers": 3,
+    "stepsPerMeasure": 8,
+    "totalSteps": 32,
+    "description": "경쾌한 尺(2)·尺(4)와 沖의 도약 리듬에 맞춰 누구나 즐겁게 몸을 움직이며 연주할 수 있는 転太鼓舞의 인기곡입니다.",
+    "layers": [
+      {
+        "instrumentId": "shime",
+        "volume": 0.78,
+        "steps": [
+          "う", "さ", "う", "さ", "う", "-", "さ", "-",
+          "う", "さ", "う", "さ", "う", "-", "う", "さ",
+          "う", "さ", "う", "さ", "う", "さ", "う", "-",
+          "う", "さ", "う", "さ", "う", "-", "-", "-"
+        ],
+        "dynamics": [
+          "normal", "weak", "normal", "weak", "strong", "normal", "normal", "normal",
+          "normal", "weak", "normal", "weak", "strong", "normal", "weak", "weak",
+          "cresc", "cresc", "cresc", "cresc", "cresc", "cresc", "strong", "normal",
+          "strong", "normal", "strong", "normal", "strong", "normal", "normal", "normal"
+        ]
+      },
+      {
+        "instrumentId": "shaku_2",
+        "volume": 0.86,
+        "steps": [
+          "-", "う", "かっ", "-", "う", "さ", "かっ", "-",
+          "-", "う", "かっ", "-", "う", "さ", "う", "-",
+          "かっ", "-", "う", "さ", "かっ", "-", "う", "さ",
+          "う", "さ", "かっ", "-", "かっ", "-", "-", "-"
+        ],
+        "dynamics": [
+          "normal", "weak", "strong", "normal", "normal", "weak", "strong", "normal",
+          "normal", "weak", "strong", "normal", "normal", "weak", "normal", "normal",
+          "strong", "normal", "normal", "normal", "strong", "normal", "normal", "normal",
+          "cresc", "cresc", "strong", "normal", "strong", "normal", "normal", "normal"
+        ]
+      },
+      {
+        "instrumentId": "shaku_4",
+        "volume": 0.84,
+        "steps": [
+          "う", "-", "さ", "う", "かっ", "-", "-", "-",
+          "う", "-", "さ", "う", "かっ", "-", "さ", "-",
+          "う", "さ", "う", "-", "かっ", "う", "さ", "-",
+          "う", "さ", "う", "さ", "かっ", "-", "-", "-"
+        ],
+        "dynamics": [
+          "normal", "normal", "weak", "normal", "strong", "normal", "normal", "normal",
+          "normal", "normal", "weak", "normal", "strong", "normal", "weak", "normal",
+          "cresc", "cresc", "normal", "normal", "strong", "normal", "normal", "normal",
+          "cresc", "cresc", "cresc", "cresc", "strong", "normal", "normal", "normal"
+        ]
+      },
+      {
+        "instrumentId": "oki",
+        "volume": 0.94,
+        "steps": [
+          "どん", "-", "-", "かっ", "どん", "-", "かっ", "-",
+          "どん", "-", "-", "かっ", "どん", "-", "-", "-",
+          "どん", "-", "どん", "-", "かっ", "-", "どん", "-",
+          "どん", "-", "どん", "-", "どん", "-", "-", "-"
+        ],
+        "dynamics": [
+          "strong", "normal", "normal", "weak", "strong", "normal", "weak", "normal",
+          "strong", "normal", "normal", "weak", "strong", "normal", "normal", "normal",
+          "cresc", "cresc", "cresc", "cresc", "strong", "normal", "strong", "normal",
+          "strong", "normal", "strong", "normal", "strong", "normal", "normal", "normal"
+        ]
+      },
+      {
+        "instrumentId": "chappa",
+        "volume": 0.72,
+        "steps": [
+          "-", "-", "チッ", "-", "チャン", "-", "チッ", "-",
+          "-", "-", "チッ", "-", "チャン", "-", "-", "-",
+          "チッ", "-", "チッ", "-", "チャン", "-", "チッ", "-",
+          "チャン", "-", "チッ", "-", "チャン", "-", "-", "-"
+        ],
+        "dynamics": [
+          "normal", "normal", "weak", "normal", "strong", "normal", "weak", "normal",
+          "normal", "normal", "weak", "normal", "strong", "normal", "normal", "normal",
+          "weak", "normal", "weak", "normal", "strong", "normal", "weak", "normal",
+          "strong", "normal", "weak", "normal", "strong", "normal", "normal", "normal"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "song_essa",
+    "title": "越佐",
+    "subtitle": "尺(5)·尺(6)의 묵직한 저음과 피리 선율이 어우러지는 힘찬 곡",
+    "bpm": 122,
     "difficulty": "중급",
     "minPlayers": 3,
     "stepsPerMeasure": 8,
     "totalSteps": 32,
-    "description": "묵직한 대지의 북소리 위로 저음 ド·レ·ファ에서 시작해 웅장한 高音 ド↑·レ↑까지 뻗어 나가는 피리 선율을 더해 극적인 크레센도를 완성했습니다.",
+    "description": "조형대학 転太鼓舞가 오래전부터 이어온 전통적인 기백의 곡으로, 尺(5)·尺(6)의 박력 위에 맑은 피리 음색이 겹쳐집니다.",
     "layers": [
       {
         "instrumentId": "fue",
-        "volume": 0.84,
+        "volume": 0.88,
         "steps": [
-          "ド", "-", "-", "-", "レ", "-", "ファ", "-",
-          "ソ", "-", "-", "ラ", "ソ", "-", "ファ", "-",
-          "レ", "-", "ファ", "ソ", "ラ", "-", "ド↑", "-",
-          "レ↑", "-", "ド↑", "-", "レ↑", "-", "-", "-"
+          "レ", "-", "ファ", "ソ", "ラ", "-", "ソ", "-",
+          "ファ", "-", "レ", "ファ", "ソ", "-", "-", "-",
+          "ラ", "-", "ド↑", "レ↑", "ド↑", "-", "ラ", "ソ",
+          "ラ", "ド↑", "レ↑", "-", "ド↑", "-", "-", "-"
         ],
         "dynamics": [
-          "weak", "normal", "normal", "normal", "weak", "normal", "normal", "normal",
-          "normal", "normal", "normal", "strong", "normal", "normal", "weak", "normal",
+          "normal", "normal", "normal", "normal", "strong", "normal", "normal", "normal",
+          "normal", "normal", "weak", "normal", "strong", "normal", "normal", "normal",
+          "cresc", "cresc", "cresc", "strong", "normal", "normal", "normal", "weak",
+          "cresc", "cresc", "strong", "normal", "strong", "normal", "normal", "normal"
+        ]
+      },
+      {
+        "instrumentId": "shime",
+        "volume": 0.78,
+        "steps": [
+          "う", "-", "さ", "-", "う", "さ", "う", "さ",
+          "う", "-", "さ", "-", "う", "さ", "う", "-",
+          "う", "さ", "う", "さ", "う", "-", "さ", "-",
+          "う", "さ", "う", "さ", "う", "-", "-", "-"
+        ],
+        "dynamics": [
+          "normal", "normal", "weak", "normal", "normal", "normal", "normal", "normal",
+          "normal", "normal", "weak", "normal", "strong", "normal", "normal", "normal",
+          "cresc", "cresc", "cresc", "cresc", "strong", "normal", "normal", "normal",
+          "cresc", "cresc", "cresc", "cresc", "strong", "normal", "normal", "normal"
+        ]
+      },
+      {
+        "instrumentId": "shaku_5",
+        "volume": 0.86,
+        "steps": [
+          "う", "-", "さ", "-", "かっ", "-", "う", "-",
+          "う", "さ", "かっ", "-", "う", "-", "さ", "-",
+          "う", "-", "さ", "う", "かっ", "う", "さ", "-",
+          "う", "さ", "かっ", "-", "う", "-", "-", "-"
+        ],
+        "dynamics": [
+          "normal", "normal", "weak", "normal", "strong", "normal", "normal", "normal",
+          "normal", "normal", "strong", "normal", "normal", "normal", "weak", "normal",
+          "cresc", "cresc", "normal", "normal", "strong", "normal", "normal", "normal",
+          "cresc", "cresc", "strong", "normal", "strong", "normal", "normal", "normal"
+        ]
+      },
+      {
+        "instrumentId": "shaku_6",
+        "volume": 0.92,
+        "steps": [
+          "う", "-", "-", "さ", "かっ", "-", "-", "-",
+          "う", "-", "-", "さ", "かっ", "-", "う", "-",
+          "う", "-", "さ", "-", "かっ", "-", "う", "さ",
+          "う", "-", "かっ", "-", "う", "-", "-", "-"
+        ],
+        "dynamics": [
+          "strong", "normal", "normal", "weak", "strong", "normal", "normal", "normal",
+          "normal", "normal", "normal", "weak", "strong", "normal", "normal", "normal",
+          "cresc", "cresc", "cresc", "normal", "strong", "normal", "normal", "weak",
+          "strong", "normal", "strong", "normal", "strong", "normal", "normal", "normal"
+        ]
+      },
+      {
+        "instrumentId": "chappa",
+        "volume": 0.7,
+        "steps": [
+          "-", "-", "チッ", "-", "チャン", "-", "-", "-",
+          "-", "-", "チッ", "-", "チャン", "-", "-", "-",
+          "チャン", "-", "チッ", "-", "チャン", "-", "チッ", "-",
+          "チッ", "チッ", "チャン", "-", "チャン", "-", "-", "-"
+        ],
+        "dynamics": [
+          "normal", "normal", "weak", "normal", "strong", "normal", "normal", "normal",
+          "normal", "normal", "weak", "normal", "strong", "normal", "normal", "normal",
+          "strong", "normal", "weak", "normal", "strong", "normal", "weak", "normal",
+          "cresc", "cresc", "strong", "normal", "strong", "normal", "normal", "normal"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "song_kakeru",
+    "title": "駆",
+    "subtitle": "질주하듯 거침없이 내달리는 転太鼓舞의 질주곡",
+    "bpm": 142,
+    "difficulty": "상급",
+    "minPlayers": 3,
+    "stepsPerMeasure": 8,
+    "totalSteps": 32,
+    "description": "빠른 템포 위에서 시메, 尺(4), 尺(6), チャッパ가 서로 바통을 넘기듯 질주하는 쾌감이 돋보이는 곡입니다.",
+    "layers": [
+      {
+        "instrumentId": "shime",
+        "volume": 0.82,
+        "steps": [
+          "う", "さ", "う", "さ", "う", "さ", "う", "さ",
+          "う", "さ", "う", "-", "う", "さ", "う", "さ",
+          "う", "さ", "う", "さ", "う", "さ", "う", "さ",
+          "う", "う", "さ", "さ", "う", "-", "-", "-"
+        ],
+        "dynamics": [
+          "normal", "normal", "normal", "normal", "strong", "normal", "normal", "normal",
+          "normal", "normal", "strong", "normal", "cresc", "cresc", "cresc", "cresc",
+          "cresc", "cresc", "cresc", "cresc", "strong", "normal", "strong", "normal",
+          "strong", "strong", "strong", "strong", "strong", "normal", "normal", "normal"
+        ]
+      },
+      {
+        "instrumentId": "shaku_4",
+        "volume": 0.88,
+        "steps": [
+          "う", "-", "かっ", "う", "さ", "う", "かっ", "-",
+          "う", "さ", "かっ", "-", "う", "う", "さ", "-",
+          "かっ", "う", "さ", "う", "かっ", "さ", "う", "かっ",
+          "う", "さ", "かっ", "う", "かっ", "-", "-", "-"
+        ],
+        "dynamics": [
+          "normal", "normal", "strong", "normal", "weak", "normal", "strong", "normal",
+          "normal", "normal", "strong", "normal", "cresc", "cresc", "cresc", "normal",
+          "strong", "normal", "normal", "normal", "strong", "normal", "normal", "strong",
+          "cresc", "cresc", "strong", "normal", "strong", "normal", "normal", "normal"
+        ]
+      },
+      {
+        "instrumentId": "shaku_6",
+        "volume": 0.92,
+        "steps": [
+          "う", "-", "-", "う", "かっ", "-", "-", "-",
+          "う", "-", "さ", "-", "かっ", "-", "う", "-",
+          "う", "-", "かっ", "-", "う", "さ", "かっ", "-",
+          "う", "-", "う", "-", "かっ", "-", "-", "-"
+        ],
+        "dynamics": [
+          "strong", "normal", "normal", "normal", "strong", "normal", "normal", "normal",
+          "normal", "normal", "weak", "normal", "strong", "normal", "normal", "normal",
+          "cresc", "normal", "strong", "normal", "cresc", "cresc", "strong", "normal",
+          "strong", "normal", "strong", "normal", "strong", "normal", "normal", "normal"
+        ]
+      },
+      {
+        "instrumentId": "chappa",
+        "volume": 0.74,
+        "steps": [
+          "チャン", "-", "チッ", "-", "チャン", "-", "チッ", "-",
+          "チッ", "-", "チャン", "-", "チッ", "-", "チャン", "-",
+          "チャン", "チッ", "チャン", "チッ", "チャン", "-", "チッ", "-",
+          "チャン", "チッ", "チャン", "チッ", "チャン", "-", "-", "-"
+        ],
+        "dynamics": [
+          "strong", "normal", "weak", "normal", "strong", "normal", "weak", "normal",
+          "weak", "normal", "strong", "normal", "weak", "normal", "strong", "normal",
+          "cresc", "weak", "cresc", "weak", "strong", "normal", "weak", "normal",
+          "strong", "normal", "strong", "normal", "strong", "normal", "normal", "normal"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "song_arashibito",
+    "title": "嵐人",
+    "subtitle": "거센 바람과 파도처럼 웅장하게 몰아치는 대형 연주곡",
+    "bpm": 134,
+    "difficulty": "상급",
+    "minPlayers": 3,
+    "stepsPerMeasure": 8,
+    "totalSteps": 32,
+    "description": "척(5)·척(6)의 폭풍 같은 중저음 연타와 沖의 강력한 다운비트, チャッパ의 날카로운 악센트가 어우러지는 열정적인 곡입니다.",
+    "layers": [
+      {
+        "instrumentId": "shime",
+        "volume": 0.8,
+        "steps": [
+          "う", "さ", "う", "-", "う", "さ", "う", "さ",
+          "う", "さ", "う", "さ", "う", "-", "さ", "-",
+          "う", "さ", "う", "さ", "う", "さ", "う", "さ",
+          "う", "-", "う", "-", "う", "-", "-", "-"
+        ],
+        "dynamics": [
+          "normal", "weak", "strong", "normal", "normal", "normal", "normal", "normal",
+          "cresc", "cresc", "cresc", "cresc", "strong", "normal", "strong", "normal",
+          "cresc", "cresc", "cresc", "cresc", "cresc", "cresc", "cresc", "cresc",
+          "strong", "normal", "strong", "normal", "strong", "normal", "normal", "normal"
+        ]
+      },
+      {
+        "instrumentId": "shaku_5",
+        "volume": 0.86,
+        "steps": [
+          "う", "-", "さ", "う", "かっ", "-", "さ", "-",
+          "う", "さ", "かっ", "-", "う", "さ", "かっ", "-",
+          "う", "う", "さ", "かっ", "う", "さ", "かっ", "う",
+          "かっ", "-", "かっ", "-", "う", "-", "-", "-"
+        ],
+        "dynamics": [
+          "normal", "normal", "weak", "normal", "strong", "normal", "weak", "normal",
+          "normal", "normal", "strong", "normal", "normal", "normal", "strong", "normal",
+          "cresc", "cresc", "cresc", "strong", "cresc", "cresc", "strong", "normal",
+          "strong", "normal", "strong", "normal", "strong", "normal", "normal", "normal"
+        ]
+      },
+      {
+        "instrumentId": "shaku_6",
+        "volume": 0.92,
+        "steps": [
+          "う", "-", "-", "う", "かっ", "-", "う", "-",
+          "う", "-", "さ", "-", "かっ", "-", "-", "-",
+          "う", "さ", "う", "さ", "かっ", "う", "さ", "かっ",
+          "う", "-", "う", "-", "かっ", "-", "-", "-"
+        ],
+        "dynamics": [
+          "strong", "normal", "normal", "normal", "strong", "normal", "normal", "normal",
+          "normal", "normal", "weak", "normal", "strong", "normal", "normal", "normal",
+          "cresc", "cresc", "cresc", "cresc", "strong", "cresc", "cresc", "strong",
+          "strong", "normal", "strong", "normal", "strong", "normal", "normal", "normal"
+        ]
+      },
+      {
+        "instrumentId": "oki",
+        "volume": 0.98,
+        "steps": [
+          "どん", "-", "-", "-", "どん", "-", "かっ", "-",
+          "どん", "-", "どん", "-", "かっ", "-", "どん", "-",
+          "どん", "-", "どん", "-", "どん", "-", "かっ", "-",
+          "どん", "-", "どん", "-", "どん", "-", "-", "-"
+        ],
+        "dynamics": [
+          "strong", "normal", "normal", "normal", "strong", "normal", "weak", "normal",
+          "normal", "normal", "strong", "normal", "normal", "normal", "strong", "normal",
+          "cresc", "cresc", "cresc", "cresc", "strong", "normal", "strong", "normal",
+          "strong", "normal", "strong", "normal", "strong", "normal", "normal", "normal"
+        ]
+      },
+      {
+        "instrumentId": "chappa",
+        "volume": 0.74,
+        "steps": [
+          "チャン", "-", "-", "チッ", "チャン", "-", "-", "-",
+          "-", "チッ", "-", "チッ", "チャン", "-", "チッ", "-",
+          "チャン", "-", "チッ", "-", "チャン", "チッ", "チャン", "-",
+          "チャン", "-", "チャン", "-", "チャン", "-", "-", "-"
+        ],
+        "dynamics": [
+          "strong", "normal", "normal", "weak", "strong", "normal", "normal", "normal",
+          "normal", "weak", "normal", "weak", "strong", "normal", "weak", "normal",
+          "cresc", "normal", "weak", "normal", "strong", "weak", "strong", "normal",
+          "strong", "normal", "strong", "normal", "strong", "normal", "normal", "normal"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "song_tsubakurame",
+    "title": "つばくらめ",
+    "subtitle": "제비의 날갯짓처럼 고저가 선명하게 교차하는 인기곡",
+    "bpm": 130,
+    "difficulty": "보통",
+    "minPlayers": 3,
+    "stepsPerMeasure": 8,
+    "totalSteps": 32,
+    "description": "가벼운 尺(2)와 묵직한 尺(6)의 대비, 경쾌한 피리와 チャッパ가 제비처럼 하늘을 가르며 어우러집니다.",
+    "layers": [
+      {
+        "instrumentId": "fue",
+        "volume": 0.9,
+        "steps": [
+          "ミ", "-", "ソ", "ラ", "ド↑", "-", "レ↑", "-",
+          "ミ↑", "-", "レ↑", "ド↑", "ラ", "-", "ソ", "-",
+          "ソ", "ラ", "ド↑", "-", "レ↑", "ミ↑", "ソ↑", "-",
+          "ミ↑", "レ↑", "ド↑", "ラ", "ド↑", "-", "-", "-"
+        ],
+        "dynamics": [
+          "weak", "normal", "normal", "normal", "strong", "normal", "normal", "normal",
+          "strong", "normal", "normal", "normal", "decresc", "normal", "weak", "normal",
+          "cresc", "cresc", "cresc", "normal", "cresc", "cresc", "strong", "normal",
+          "normal", "normal", "normal", "weak", "strong", "normal", "normal", "normal"
+        ]
+      },
+      {
+        "instrumentId": "shime",
+        "volume": 0.78,
+        "steps": [
+          "う", "さ", "う", "-", "う", "さ", "う", "さ",
+          "う", "-", "さ", "-", "う", "さ", "う", "-",
+          "う", "さ", "う", "さ", "う", "さ", "う", "さ",
+          "う", "さ", "う", "-", "う", "-", "-", "-"
+        ],
+        "dynamics": [
+          "normal", "weak", "normal", "normal", "normal", "normal", "normal", "weak",
+          "normal", "normal", "weak", "normal", "normal", "normal", "normal", "normal",
           "cresc", "cresc", "cresc", "cresc", "cresc", "cresc", "strong", "normal",
           "strong", "normal", "strong", "normal", "strong", "normal", "normal", "normal"
+        ]
+      },
+      {
+        "instrumentId": "shaku_2",
+        "volume": 0.85,
+        "steps": [
+          "-", "う", "さ", "-", "かっ", "-", "う", "さ",
+          "う", "-", "さ", "-", "かっ", "う", "さ", "-",
+          "かっ", "-", "う", "さ", "かっ", "-", "う", "さ",
+          "う", "さ", "かっ", "-", "かっ", "-", "-", "-"
+        ],
+        "dynamics": [
+          "normal", "weak", "weak", "normal", "strong", "normal", "normal", "weak",
+          "normal", "normal", "weak", "normal", "strong", "normal", "weak", "normal",
+          "strong", "normal", "normal", "normal", "strong", "normal", "normal", "normal",
+          "cresc", "cresc", "strong", "normal", "strong", "normal", "normal", "normal"
+        ]
+      },
+      {
+        "instrumentId": "shaku_6",
+        "volume": 0.9,
+        "steps": [
+          "う", "-", "-", "-", "かっ", "-", "-", "さ",
+          "う", "-", "う", "-", "かっ", "-", "-", "-",
+          "う", "-", "さ", "-", "かっ", "-", "う", "-",
+          "う", "-", "かっ", "-", "う", "-", "-", "-"
+        ],
+        "dynamics": [
+          "strong", "normal", "normal", "normal", "strong", "normal", "normal", "weak",
+          "normal", "normal", "normal", "normal", "strong", "normal", "normal", "normal",
+          "cresc", "normal", "weak", "normal", "strong", "normal", "normal", "normal",
+          "strong", "normal", "strong", "normal", "strong", "normal", "normal", "normal"
+        ]
+      },
+      {
+        "instrumentId": "chappa",
+        "volume": 0.72,
+        "steps": [
+          "-", "-", "チッ", "-", "チャン", "-", "-", "-",
+          "-", "チッ", "-", "チッ", "チャン", "-", "-", "-",
+          "チッ", "-", "チッ", "-", "チャン", "-", "チッ", "-",
+          "チャン", "-", "チッ", "-", "チャン", "-", "-", "-"
+        ],
+        "dynamics": [
+          "normal", "normal", "weak", "normal", "strong", "normal", "normal", "normal",
+          "normal", "weak", "normal", "weak", "strong", "normal", "normal", "normal",
+          "weak", "normal", "weak", "normal", "strong", "normal", "weak", "normal",
+          "strong", "normal", "weak", "normal", "strong", "normal", "normal", "normal"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "song_matsurinoato",
+    "title": "祭りの後",
+    "subtitle": "축제의 여운을 담아 따뜻하고 서정적으로 울리는 합주곡",
+    "bpm": 108,
+    "difficulty": "입문",
+    "minPlayers": 3,
+    "stepsPerMeasure": 8,
+    "totalSteps": 32,
+    "description": "화려했던 마츠리가 끝난 뒤의 여운을 피리의 맑은 선율과 沖·尺(2)·尺(4)의 부드러운 울림으로 풀어낸 곡입니다.",
+    "layers": [
+      {
+        "instrumentId": "fue",
+        "volume": 0.88,
+        "steps": [
+          "ド", "-", "ミ", "-", "ソ", "-", "ラ", "-",
+          "ソ", "-", "ミ", "-", "レ", "-", "-", "-",
+          "ミ", "-", "ソ", "ラ", "ド↑", "-", "ラ", "ソ",
+          "ミ", "-", "レ", "-", "ド", "-", "-", "-"
+        ],
+        "dynamics": [
+          "weak", "normal", "normal", "normal", "normal", "normal", "strong", "normal",
+          "normal", "normal", "decresc", "normal", "weak", "normal", "normal", "normal",
+          "cresc", "cresc", "cresc", "cresc", "strong", "normal", "decresc", "decresc",
+          "weak", "normal", "weak", "normal", "normal", "normal", "normal", "normal"
+        ]
+      },
+      {
+        "instrumentId": "shime",
+        "volume": 0.74,
+        "steps": [
+          "う", "-", "さ", "-", "う", "-", "さ", "-",
+          "う", "さ", "う", "-", "さ", "-", "-", "-",
+          "う", "-", "さ", "う", "さ", "-", "う", "-",
+          "う", "-", "さ", "-", "う", "-", "-", "-"
+        ],
+        "dynamics": [
+          "weak", "normal", "weak", "normal", "weak", "normal", "weak", "normal",
+          "normal", "weak", "normal", "normal", "weak", "normal", "normal", "normal",
+          "normal", "normal", "normal", "normal", "normal", "normal", "decresc", "normal",
+          "weak", "normal", "weak", "normal", "normal", "normal", "normal", "normal"
+        ]
+      },
+      {
+        "instrumentId": "shaku_2",
+        "volume": 0.8,
+        "steps": [
+          "-", "-", "う", "さ", "かっ", "-", "-", "-",
+          "-", "-", "う", "さ", "う", "-", "-", "-",
+          "う", "-", "さ", "-", "かっ", "-", "う", "さ",
+          "う", "-", "かっ", "-", "う", "-", "-", "-"
+        ],
+        "dynamics": [
+          "normal", "normal", "weak", "weak", "normal", "normal", "normal", "normal",
+          "normal", "normal", "weak", "weak", "normal", "normal", "normal", "normal",
+          "normal", "normal", "weak", "normal", "strong", "normal", "weak", "weak",
+          "weak", "normal", "normal", "normal", "normal", "normal", "normal", "normal"
+        ]
+      },
+      {
+        "instrumentId": "shaku_4",
+        "volume": 0.82,
+        "steps": [
+          "う", "-", "-", "さ", "かっ", "-", "う", "-",
+          "う", "-", "さ", "-", "かっ", "-", "-", "-",
+          "う", "-", "さ", "-", "う", "さ", "かっ", "-",
+          "う", "-", "さ", "-", "う", "-", "-", "-"
+        ],
+        "dynamics": [
+          "weak", "normal", "normal", "weak", "normal", "normal", "weak", "normal",
+          "normal", "normal", "weak", "normal", "normal", "normal", "normal", "normal",
+          "cresc", "normal", "normal", "normal", "normal", "normal", "strong", "normal",
+          "decresc", "normal", "weak", "normal", "normal", "normal", "normal", "normal"
+        ]
+      },
+      {
+        "instrumentId": "oki",
+        "volume": 0.9,
+        "steps": [
+          "どん", "-", "-", "-", "どん", "-", "-", "-",
+          "どん", "-", "-", "-", "かっ", "-", "-", "-",
+          "どん", "-", "-", "どん", "どん", "-", "かっ", "-",
+          "どん", "-", "どん", "-", "どん", "-", "-", "-"
+        ],
+        "dynamics": [
+          "weak", "normal", "normal", "normal", "normal", "normal", "normal", "normal",
+          "normal", "normal", "normal", "normal", "weak", "normal", "normal", "normal",
+          "cresc", "normal", "normal", "normal", "strong", "normal", "weak", "normal",
+          "normal", "normal", "weak", "normal", "normal", "normal", "normal", "normal"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "song_otsukisama",
+    "title": "お月様と狼",
+    "subtitle": "달빛 아래 긴장감 넘치게 울려 퍼지는 尺(6)·沖·笛 앙상블",
+    "bpm": 116,
+    "difficulty": "중급",
+    "minPlayers": 3,
+    "stepsPerMeasure": 8,
+    "totalSteps": 32,
+    "description": "보름달 밤 늑대의 울음소리를 연상시키는 신비로운 피리 선율 위로 尺(6)과 沖의 깊은 울림이 드라마틱하게 펼쳐집니다.",
+    "layers": [
+      {
+        "instrumentId": "fue",
+        "volume": 0.88,
+        "steps": [
+          "レ", "-", "ファ", "-", "ラ", "-", "ファ", "-",
+          "ソ", "-", "ファ", "レ", "ド", "-", "-", "-",
+          "レ", "ファ", "ラ", "-", "ド↑", "-", "レ↑", "-",
+          "ド↑", "ラ", "ファ", "レ", "ラ", "-", "-", "-"
+        ],
+        "dynamics": [
+          "weak", "normal", "normal", "normal", "strong", "normal", "weak", "normal",
+          "normal", "normal", "decresc", "weak", "weak", "normal", "normal", "normal",
+          "cresc", "cresc", "cresc", "normal", "strong", "normal", "strong", "normal",
+          "normal", "normal", "decresc", "weak", "strong", "normal", "normal", "normal"
         ]
       },
       {
@@ -201,20 +929,20 @@
         "volume": 0.78,
         "steps": [
           "う", "-", "さ", "-", "う", "さ", "う", "-",
-          "う", "さ", "う", "-", "さ", "う", "さ", "-",
+          "う", "-", "さ", "う", "さ", "-", "-", "-",
           "う", "さ", "う", "さ", "う", "さ", "う", "さ",
           "う", "-", "う", "-", "う", "-", "-", "-"
         ],
         "dynamics": [
           "weak", "normal", "weak", "normal", "normal", "normal", "normal", "normal",
-          "normal", "normal", "normal", "normal", "normal", "normal", "normal", "normal",
+          "normal", "normal", "weak", "normal", "weak", "normal", "normal", "normal",
           "cresc", "cresc", "cresc", "cresc", "cresc", "cresc", "cresc", "cresc",
           "strong", "normal", "strong", "normal", "strong", "normal", "normal", "normal"
         ]
       },
       {
         "instrumentId": "shaku_6",
-        "volume": 0.88,
+        "volume": 0.9,
         "steps": [
           "-", "-", "う", "さ", "かっ", "-", "-", "-",
           "う", "さ", "う", "-", "かっ", "-", "さ", "-",
@@ -230,7 +958,7 @@
       },
       {
         "instrumentId": "oki",
-        "volume": 1.0,
+        "volume": 0.98,
         "steps": [
           "どん", "-", "-", "-", "どん", "-", "-", "かっ",
           "どん", "-", "どん", "-", "-", "-", "かっ", "-",
@@ -241,6 +969,192 @@
           "weak", "normal", "normal", "normal", "normal", "normal", "normal", "weak",
           "normal", "normal", "strong", "normal", "normal", "normal", "normal", "normal",
           "cresc", "cresc", "cresc", "cresc", "cresc", "cresc", "cresc", "cresc",
+          "strong", "normal", "strong", "normal", "strong", "normal", "normal", "normal"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "song_raion",
+    "title": "雷音",
+    "subtitle": "천둥처럼 울리는 大太鼓·中太鼓 중심의 鶴亀会 대표곡",
+    "bpm": 132,
+    "difficulty": "중급",
+    "minPlayers": 3,
+    "stepsPerMeasure": 8,
+    "totalSteps": 32,
+    "description": "대태고(大太鼓)와 중태고(中太鼓)의 묵직한 공명을 소태고(締め)·尺(5)·피리가 뒷받침하는 鶴亀会의 박력 넘치는 합주곡입니다.",
+    "layers": [
+      {
+        "instrumentId": "odaiko",
+        "volume": 1.0,
+        "steps": [
+          "どん", "-", "-", "-", "どん", "-", "かっ", "-",
+          "どん", "-", "-", "どん", "-", "-", "かっ", "-",
+          "どん", "-", "どん", "-", "どん", "-", "かっ", "-",
+          "どん", "-", "どん", "-", "どん", "-", "-", "-"
+        ],
+        "dynamics": [
+          "strong", "normal", "normal", "normal", "strong", "normal", "weak", "normal",
+          "strong", "normal", "normal", "normal", "normal", "normal", "normal", "normal",
+          "cresc", "cresc", "cresc", "cresc", "strong", "normal", "strong", "normal",
+          "strong", "normal", "strong", "normal", "strong", "normal", "normal", "normal"
+        ]
+      },
+      {
+        "instrumentId": "chu",
+        "volume": 0.9,
+        "steps": [
+          "どん", "-", "かっ", "-", "どん", "-", "どん", "-",
+          "かっ", "-", "どん", "-", "どん", "かっ", "どん", "-",
+          "どん", "どん", "かっ", "-", "どん", "どん", "かっ", "-",
+          "どん", "-", "かっ", "-", "どん", "-", "-", "-"
+        ],
+        "dynamics": [
+          "normal", "normal", "strong", "normal", "normal", "normal", "normal", "normal",
+          "strong", "normal", "normal", "normal", "cresc", "cresc", "strong", "normal",
+          "cresc", "cresc", "strong", "normal", "cresc", "cresc", "strong", "normal",
+          "strong", "normal", "strong", "normal", "strong", "normal", "normal", "normal"
+        ]
+      },
+      {
+        "instrumentId": "shime",
+        "volume": 0.78,
+        "steps": [
+          "う", "さ", "う", "さ", "う", "さ", "う", "さ",
+          "う", "さ", "う", "さ", "う", "さ", "う", "さ",
+          "う", "さ", "う", "さ", "う", "さ", "う", "さ",
+          "う", "さ", "う", "さ", "う", "-", "う", "-"
+        ],
+        "dynamics": [
+          "normal", "normal", "normal", "normal", "normal", "normal", "normal", "normal",
+          "cresc", "cresc", "cresc", "cresc", "cresc", "cresc", "cresc", "cresc",
+          "normal", "normal", "normal", "normal", "strong", "normal", "strong", "normal",
+          "cresc", "cresc", "cresc", "cresc", "strong", "normal", "strong", "normal"
+        ]
+      },
+      {
+        "instrumentId": "shaku_5",
+        "volume": 0.85,
+        "steps": [
+          "う", "-", "さ", "う", "かっ", "-", "さ", "-",
+          "う", "う", "さ", "-", "かっ", "さ", "う", "-",
+          "う", "-", "かっ", "さ", "う", "さ", "かっ", "-",
+          "う", "さ", "う", "さ", "かっ", "-", "-", "-"
+        ],
+        "dynamics": [
+          "normal", "normal", "weak", "normal", "strong", "normal", "weak", "normal",
+          "normal", "normal", "normal", "normal", "strong", "normal", "normal", "normal",
+          "cresc", "normal", "normal", "normal", "normal", "normal", "strong", "normal",
+          "cresc", "cresc", "cresc", "cresc", "strong", "normal", "normal", "normal"
+        ]
+      },
+      {
+        "instrumentId": "fue",
+        "volume": 0.86,
+        "steps": [
+          "ソ", "-", "ラ", "ド↑", "レ↑", "-", "-", "-",
+          "ド↑", "-", "ラ", "ソ", "ラ", "-", "-", "-",
+          "レ", "-", "ソ", "ラ", "ド↑", "-", "レ↑", "ミ↑",
+          "レ↑", "-", "ド↑", "-", "レ↑", "-", "-", "-"
+        ],
+        "dynamics": [
+          "normal", "normal", "normal", "normal", "strong", "normal", "normal", "normal",
+          "normal", "normal", "normal", "weak", "strong", "normal", "normal", "normal",
+          "cresc", "cresc", "cresc", "cresc", "cresc", "cresc", "strong", "strong",
+          "strong", "normal", "strong", "normal", "strong", "normal", "normal", "normal"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "song_harunoibuki",
+    "title": "春の息吹",
+    "subtitle": "따사로운 봄의 기운을 담은 鶴亀会의 경쾌한 합주곡",
+    "bpm": 114,
+    "difficulty": "입문",
+    "minPlayers": 3,
+    "stepsPerMeasure": 8,
+    "totalSteps": 32,
+    "description": "맑고 따뜻한 피리 선율과 大太鼓·中太鼓·小太鼓(締め)·尺(5)가 새싹이 돋아나듯 생동감 있게 어우러지는 鶴亀会의 곡입니다.",
+    "layers": [
+      {
+        "instrumentId": "fue",
+        "volume": 0.9,
+        "steps": [
+          "ド", "-", "レ", "ミ", "ソ", "-", "ラ", "-",
+          "ソ", "-", "ミ", "レ", "ド", "-", "-", "-",
+          "ミ", "-", "ソ", "ラ", "ド↑", "-", "ラ", "ソ",
+          "ミ", "ソ", "ラ", "ド↑", "ミ↑", "-", "-", "-"
+        ],
+        "dynamics": [
+          "weak", "normal", "normal", "normal", "strong", "normal", "normal", "normal",
+          "normal", "normal", "decresc", "weak", "normal", "normal", "normal", "normal",
+          "cresc", "cresc", "cresc", "cresc", "strong", "normal", "normal", "weak",
+          "cresc", "cresc", "cresc", "cresc", "strong", "normal", "normal", "normal"
+        ]
+      },
+      {
+        "instrumentId": "shime",
+        "volume": 0.75,
+        "steps": [
+          "う", "-", "さ", "-", "う", "さ", "う", "-",
+          "う", "-", "さ", "-", "う", "さ", "う", "さ",
+          "う", "さ", "う", "さ", "う", "-", "さ", "-",
+          "う", "さ", "う", "さ", "う", "-", "-", "-"
+        ],
+        "dynamics": [
+          "weak", "normal", "weak", "normal", "normal", "normal", "normal", "normal",
+          "normal", "normal", "weak", "normal", "normal", "normal", "weak", "weak",
+          "cresc", "cresc", "cresc", "cresc", "strong", "normal", "normal", "normal",
+          "cresc", "cresc", "cresc", "cresc", "strong", "normal", "normal", "normal"
+        ]
+      },
+      {
+        "instrumentId": "shaku_5",
+        "volume": 0.84,
+        "steps": [
+          "う", "-", "さ", "-", "かっ", "-", "う", "さ",
+          "う", "-", "さ", "-", "かっ", "-", "-", "-",
+          "う", "さ", "う", "-", "かっ", "さ", "う", "-",
+          "う", "さ", "かっ", "-", "う", "-", "-", "-"
+        ],
+        "dynamics": [
+          "normal", "normal", "weak", "normal", "strong", "normal", "normal", "weak",
+          "normal", "normal", "weak", "normal", "strong", "normal", "normal", "normal",
+          "cresc", "cresc", "normal", "normal", "strong", "normal", "normal", "normal",
+          "strong", "normal", "strong", "normal", "strong", "normal", "normal", "normal"
+        ]
+      },
+      {
+        "instrumentId": "chu",
+        "volume": 0.88,
+        "steps": [
+          "どん", "-", "-", "かっ", "どん", "-", "かっ", "-",
+          "どん", "-", "-", "かっ", "どん", "-", "-", "-",
+          "どん", "-", "どん", "-", "かっ", "-", "どん", "-",
+          "どん", "-", "どん", "-", "どん", "-", "-", "-"
+        ],
+        "dynamics": [
+          "weak", "normal", "normal", "weak", "normal", "normal", "weak", "normal",
+          "normal", "normal", "normal", "weak", "strong", "normal", "normal", "normal",
+          "cresc", "normal", "normal", "normal", "strong", "normal", "normal", "normal",
+          "strong", "normal", "strong", "normal", "strong", "normal", "normal", "normal"
+        ]
+      },
+      {
+        "instrumentId": "odaiko",
+        "volume": 0.94,
+        "steps": [
+          "どん", "-", "-", "-", "どん", "-", "-", "-",
+          "どん", "-", "-", "-", "かっ", "-", "-", "-",
+          "どん", "-", "-", "どん", "どん", "-", "-", "-",
+          "どん", "-", "どん", "-", "どん", "-", "-", "-"
+        ],
+        "dynamics": [
+          "weak", "normal", "normal", "normal", "normal", "normal", "normal", "normal",
+          "normal", "normal", "normal", "normal", "weak", "normal", "normal", "normal",
+          "cresc", "normal", "normal", "normal", "strong", "normal", "normal", "normal",
           "strong", "normal", "strong", "normal", "strong", "normal", "normal", "normal"
         ]
       }

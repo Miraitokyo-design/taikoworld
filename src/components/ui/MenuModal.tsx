@@ -28,6 +28,10 @@ interface MenuModalProps {
   playerVolume: number;
   /** NPC 합주 볼륨 (0.0 ~ 1.0) */
   npcVolume: number;
+  /** 빛 번짐 · 거리 보케 · 볼륨 빛기둥 그래픽 효과 ON/OFF 여부 */
+  isVisualFxOn: boolean;
+  /** 그래픽 효과 ON/OFF 전환 콜백 */
+  onToggleVisualFx: () => void;
   /** 각 메뉴 항목 실행 콜백 */
   onOpenSchedule: () => void;
   onOpenMembers: () => void;
@@ -57,6 +61,8 @@ export function MenuModal({
   isNpcSoundOn,
   playerVolume,
   npcVolume,
+  isVisualFxOn,
+  onToggleVisualFx,
   onOpenSchedule,
   onOpenMembers,
   onOpenSongs,
@@ -233,6 +239,28 @@ export function MenuModal({
                   {env.emoji} {env.name}
                 </button>
               ))}
+            </div>
+          </div>
+
+          {/* 몰입감 그래픽 효과 ON/OFF (빛 번짐 · 거리별 보케 · 볼륨 빛기둥) */}
+          <div className="menu-sound-card">
+            <div className="menu-sound-heading">{t('menu.graphicsHeading')}</div>
+            <div className="sound-channel-box">
+              <button
+                type="button"
+                className="sound-toggle-row"
+                onClick={onToggleVisualFx}
+              >
+                <span className="sound-toggle-info">
+                  <span className="sound-toggle-name">{t('menu.graphicsLabel')}</span>
+                  <span className="sound-toggle-desc">{t('menu.graphicsDesc')}</span>
+                </span>
+                <span
+                  className={`sound-switch-pill ${isVisualFxOn ? 'is-on' : 'is-off'}`}
+                >
+                  {isVisualFxOn ? t('common.on') : t('common.off')}
+                </span>
+              </button>
             </div>
           </div>
 

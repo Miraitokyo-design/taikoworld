@@ -9,11 +9,13 @@ import type { MembersSource } from '../utils/memberSheetLoader';
  *   환경변수(VITE_MEMBERS_CSV_URL)가 설정되어 있으면 백그라운드에서 구글 시트 최신 멤버를 불러와 교체합니다.
  * @param fallbackMembers - 기본 members.json 멤버 배열
  * @param songs - 시트의 연주 가능 곡 제목/ID 매칭용 곡 배열
+ * @param maxMembers - 시트에서 최대 몇 명까지 불러올지 제한 (선택)
  * @returns { members, source } 최신 멤버 배열과 출처('local' | 'sheet')
  */
 export function useMembers(
   fallbackMembers: MemberConfig[],
-  songs: SongConfig[]
+  songs: SongConfig[],
+  maxMembers?: number
 ): {
   members: MemberConfig[];
   source: MembersSource;
@@ -28,7 +30,7 @@ export function useMembers(
     const csvUrl = import.meta.env.VITE_MEMBERS_CSV_URL;
 
     async function fetchLatestMembers() {
-      const result = await loadMembersFromSheet(csvUrl, fallbackMembers, songs);
+      const result = await loadMembersFromSheet(csvUrl, fallbackMembers, songs, maxMembers);
       if (isCancelled) return;
       setMembers(result.members);
       setSource(result.source);
@@ -39,7 +41,7 @@ export function useMembers(
     return () => {
       isCancelled = true;
     };
-  }, [fallbackMembers, songs]);
+  }, [fallbackMembers, songs, maxMembers]);
 
   return { members, source };
 }

@@ -15,6 +15,9 @@ export type NpcState = 'idle' | 'walk' | 'play';
 /** 타이코 합주·활동 중 NPC 머리 위로 떠오르는 추임새(掛け声) 문구 목록 */
 export const TAIKO_KAKEGOE_PHRASES = ['それ！', 'はっ', 'ちょいさ〜！'] as const;
 
+/** 합주 시작 시 참여자 전원이 다 같이 외치는 구호 */
+export const ENSEMBLE_START_KAKEGOE = 'ちょいさ！';
+
 /**
  * NPC 한 명의 실시간 런타임 상태 객체
  * - 향후 15~20명 이상으로 늘어나도 각 NPC가 독립 랜덤 목표 지점으로 자연스럽게 배회합니다.
@@ -49,8 +52,10 @@ export interface EnsembleRuntime {
   activeSong: SongConfig | null;
   /** 합주 참여 NPC 인덱스 목록 */
   participantIndices: number[];
-  /** 참여자 전원이 동시에 바라보는 통일된 방향 각도 (라디안) */
+  /** 참여자 전원이 기준으로 삼는 대표 방향 각도 (라디안) */
   facingRotationY: number;
+  /** 합주 참여자들이 함께 바라볼 가장 가까운 존 중앙 오브젝트 좌표 [x, z] (없으면 null) */
+  focusTarget: [number, number] | null;
   /** 현재 악보 스텝 누적 타이머 (초) */
   stepTimer: number;
   /** 현재 재생 중인 악보(score) 인덱스 */
@@ -179,6 +184,7 @@ export function createNpcGroupState(
     activeSong: null,
     participantIndices: [],
     facingRotationY: 0,
+    focusTarget: null,
     stepTimer: 0,
     stepIndex: 0,
     kakegoeTimer: 1.2,
@@ -258,7 +264,8 @@ function normalizeAngleDiff(angle: number): number {
 /**
  * 전체 NPC 그룹 상태머신 + 근접 공통곡 합주(Ensemble) 시스템을 1프레임 진행시키는 핵심 함수
  * - 정해진 주기 없이 각 NPC가 자유롭게 랜덤 산책하다가,
- *   공통으로 연주할 수 있는 곡을 가진 3명 이상이 바로 옆에 모이면 같은 방향을 보며 악보대로 합주합니다.
+ *   공통으로 연주할 수 있는 곡을 가진 3명 이상이 바로 옆에 모이면
+ *   가장 가까운 존(왼편 대타이코 또는 오른편 시즌 오브제)을 보며 "ちょいさ！"를 외치고 합주를 시작합니다.
  * - 플레이어가 가까이 다가오면 살짝 고개를 돌려 쳐다보면서 걸음이 자연스럽게 느려집니다.
  */
 export function stepNpcGroup(
@@ -267,7 +274,8 @@ export function stepNpcGroup(
   songs: SongConfig[],
   space: SpaceConfig,
   delta: number,
-  playerPos?: [number, number]
+  playerPos?: [number, number],
+  focusTargets?: Array<[number, number]>
 ): NpcGroupStepResult {
   let ensembleStep: NpcGroupStepResult['ensembleStep'] = null;
   const kakegoeEvents: Array<{ memberId: string; text: string }> = [];
@@ -306,6 +314,7 @@ export function stepNpcGroup(
         ensemble.isActive = false;
         ensemble.activeSong = null;
         ensemble.participantIndices = [];
+        ensemble.focusTarget = null;
       }
     }
 
@@ -335,7 +344,7 @@ export function stepNpcGroup(
 
       if (match) {
         const { participants, song } = match;
-        // 참여자 전원이 통일해서 바라볼 단일 정면 방향 결정 (관객 쪽/앞쪽 또는 중앙 쪽 한 방향)
+        // 참여자 중심 좌표 계산 + 전원 연주 상태 전환
         let sumX = 0;
         let sumZ = 0;
         for (const idx of participants) {
@@ -346,19 +355,46 @@ export function stepNpcGroup(
         const centerX = sumX / participants.length;
         const centerZ = sumZ / participants.length;
 
-        // 모인 위치에서 광장 중앙(또는 정면 +Z)을 향하는 하나의 공통 방향 각도로 통일
-        const distFromCenter = Math.hypot(centerX, centerZ);
-        const unifiedFacing =
-          distFromCenter > 1.2 ? Math.atan2(-centerX, -centerZ) : 0;
+        // 모인 위치에서 가장 가까운 존(왼편 대타이코 또는 오른편 시즌 오브제) 찾기
+        let nearestTarget: [number, number] | null = null;
+        let nearestDist = Infinity;
+        if (focusTargets && focusTargets.length > 0) {
+          for (const target of focusTargets) {
+            const d = getDistance2D(centerX, centerZ, target[0], target[1]);
+            if (d < nearestDist) {
+              nearestDist = d;
+              nearestTarget = target;
+            }
+          }
+        }
+
+        // 가장 가까운 존 오브젝트가 있으면 그 방향을, 없으면 광장 중앙/정면(+Z)을 바라봄
+        const unifiedFacing = nearestTarget
+          ? nearestDist > 0.4
+            ? Math.atan2(nearestTarget[0] - centerX, nearestTarget[1] - centerZ)
+            : 0
+          : Math.hypot(centerX, centerZ) > 1.2
+            ? Math.atan2(-centerX, -centerZ)
+            : 0;
 
         ensemble.isActive = true;
         ensemble.activeSong = song;
         ensemble.participantIndices = participants;
         ensemble.facingRotationY = unifiedFacing;
-        ensemble.stepTimer = getStepDurationSeconds(song.bpm) * 0.7;
+        ensemble.focusTarget = nearestTarget;
+        // 다 같이 "ちょいさ！"를 외치고 약 0.45초 뒤 첫 북소리가 울리도록 여유 확보
+        ensemble.stepTimer = getStepDurationSeconds(song.bpm) - 0.45;
         ensemble.stepIndex = 0;
-        ensemble.kakegoeTimer = 0.85;
+        ensemble.kakegoeTimer = randomRange(2.4, 3.6);
         ensemble.kakegoeSpeakerCursor = 0;
+
+        // 합주 시작 시 참여자 전원이 다 같이 "ちょいさ！" 구호 외치기
+        for (const idx of participants) {
+          kakegoeEvents.push({
+            memberId: npcs[idx].memberId,
+            text: ENSEMBLE_START_KAKEGOE,
+          });
+        }
       }
     }
   }
@@ -372,8 +408,15 @@ export function stepNpcGroup(
     }
 
     if (npc.state === 'play') {
-      // 합주 참여자는 모두 똑같은 방향(ensemble.facingRotationY)을 바라보며 나란히 연주
-      npc.rotationY = lerpAngle(npc.rotationY, ensemble.facingRotationY, delta * 7);
+      // 존 중심 오브젝트가 있으면 각자 위치에서 그 오브젝트(왼편 대타이코 또는 오른편 시즌물)를 직접 바라봄
+      let desiredRot = ensemble.facingRotationY;
+      if (ensemble.focusTarget) {
+        const [tx, tz] = ensemble.focusTarget;
+        if (getDistance2D(npc.position[0], npc.position[2], tx, tz) > 0.35) {
+          desiredRot = Math.atan2(tx - npc.position[0], tz - npc.position[2]);
+        }
+      }
+      npc.rotationY = lerpAngle(npc.rotationY, desiredRot, delta * 7);
       npc.headLookYaw += (0 - npc.headLookYaw) * Math.min(delta * 6, 1);
       npc.walkSpeedScale = 1;
       continue;

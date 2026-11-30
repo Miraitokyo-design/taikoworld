@@ -23,6 +23,8 @@ interface NpcGroupProps {
   tracksById: Record<string, TaikoTrackDefinition>;
   /** 현재 공간 설정 (2D 경계 및 장애물 충돌 계산용) */
   space: SpaceConfig;
+  /** 합주 시 모인 위치에 따라 바라볼 각 존의 중앙 오브젝트 좌표 목록 (왼편 대타이코 / 오른편 시즌 오브제) */
+  focusPoints?: Array<[number, number]>;
   /** 플레이어 현재 위치 확인용 단일 상태 ref */
   playerStateRef: MutableRefObject<PlayerState>;
   /** 입장 완료 여부 (입장 후에만 합주 배경 북소리 출력) */
@@ -55,6 +57,7 @@ export function NpcGroup({
   songs,
   tracksById,
   space,
+  focusPoints,
   playerStateRef,
   hasEntered,
   isInteractionActive,
@@ -125,7 +128,8 @@ export function NpcGroup({
       songs,
       space,
       delta,
-      [px, pz]
+      [px, pz],
+      focusPoints
     );
 
     let closestMember: MemberConfig | null = null;
@@ -205,18 +209,25 @@ export function NpcGroup({
         minDist <= ENSEMBLE_JOIN_RADIUS ||
         distToCenter <= ENSEMBLE_JOIN_RADIUS
       ) {
+        // 플레이어 역시 해당 존의 중앙 오브젝트가 있다면 그 방향을 바라보도록 계산
+        const playerFacing = ensemble.focusTarget
+          ? getDistance2D(px, pz, ensemble.focusTarget[0], ensemble.focusTarget[1]) > 0.35
+            ? Math.atan2(ensemble.focusTarget[0] - px, ensemble.focusTarget[1] - pz)
+            : ensemble.facingRotationY
+          : ensemble.facingRotationY;
+
         nextEnsembleInfo = {
           songId: ensemble.activeSong.id,
           songTitle: ensemble.activeSong.title,
           participantCount: ensemble.participantIndices.length,
-          facingRotationY: ensemble.facingRotationY,
+          facingRotationY: playerFacing,
           center: [centerX, centerZ],
         };
       }
     }
 
     const nextEnsembleSig = nextEnsembleInfo
-      ? `${nextEnsembleInfo.songId}:${nextEnsembleInfo.participantCount}:${nextEnsembleInfo.facingRotationY.toFixed(2)}`
+      ? `${nextEnsembleInfo.songId}:${nextEnsembleInfo.participantCount}:${nextEnsembleInfo.facingRotationY.toFixed(1)}`
       : null;
     if (nextEnsembleSig !== lastEnsembleSigRef.current) {
       lastEnsembleSigRef.current = nextEnsembleSig;

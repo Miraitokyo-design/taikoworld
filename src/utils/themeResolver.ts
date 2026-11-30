@@ -123,7 +123,18 @@ export function composeWorldAtmosphere(
 }
 
 /**
- * 현재 공간 설정(spaces.json)에 활성 시즌 소품의 원형 장애물을 안전하게 합쳐 반환하는 함수
+ * 이벤트 존 파티 가구의 원형 테이블 4개 상대 좌표 오프셋 [dx, dz]
+ * - ThemeProps.tsx 렌더링과 충돌 경계 계산이 정확히 같은 좌표를 쓰도록 공유합니다.
+ */
+export const PARTY_TABLE_OFFSETS: ReadonlyArray<readonly [number, number]> = [
+  [-3.35, -1.55],
+  [3.35, -1.55],
+  [-3.25, 1.85],
+  [3.25, 1.85],
+];
+
+/**
+ * 현재 공간 설정(spaces.json)에 활성 시즌 소품 및 파티 테이블의 원형 장애물을 안전하게 합쳐 반환하는 함수
  */
 export function buildSpaceWithThemeObstacles(
   baseSpace: SpaceConfig,
@@ -131,15 +142,32 @@ export function buildSpaceWithThemeObstacles(
 ): SpaceConfig {
   if (seasonTheme.props.length === 0) return baseSpace;
 
-  const themeObstacles: Obstacle[] = seasonTheme.props
-    .filter((prop) => prop.obstacleRadius > 0)
-    .map((prop) => ({
-      id: prop.id,
-      type: 'circle',
-      x: prop.position[0],
-      z: prop.position[2],
-      radius: prop.obstacleRadius,
-    }));
+  const themeObstacles: Obstacle[] = [];
+
+  for (const prop of seasonTheme.props) {
+    if (prop.obstacleRadius > 0) {
+      themeObstacles.push({
+        id: prop.id,
+        type: 'circle',
+        x: prop.position[0],
+        z: prop.position[2],
+        radius: prop.obstacleRadius,
+      });
+    }
+
+    // 이벤트 존 파티 가구가 활성화된 경우 원형 테이블 4개의 소형 충돌도 함께 추가 (의자 사이는 통과 가능)
+    if (prop.showPartyFurniture) {
+      PARTY_TABLE_OFFSETS.forEach(([dx, dz], idx) => {
+        themeObstacles.push({
+          id: `${prop.id}_table_${idx + 1}`,
+          type: 'circle',
+          x: prop.position[0] + dx,
+          z: prop.position[2] + dz,
+          radius: 0.45,
+        });
+      });
+    }
+  }
 
   return {
     ...baseSpace,
