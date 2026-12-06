@@ -1,4 +1,13 @@
 /**
+ * 연주 일정 1건의 다국어(일본어·한국어) 번역 필드 타입
+ */
+export interface ScheduleEventI18n {
+  title?: string;
+  place?: string;
+  note?: string;
+}
+
+/**
  * 연주 일정 1건의 데이터 타입 — src/data/schedule.json과 1:1 대응
  */
 export interface ScheduleEvent {
@@ -10,6 +19,11 @@ export interface ScheduleEvent {
   title: string;
   place: string;
   note: string;
+  /** 선택적 일본어·한국어 번역(구글 시트 다국어 열 또는 JSON에서 제공) */
+  i18n?: {
+    ja?: ScheduleEventI18n;
+    ko?: ScheduleEventI18n;
+  };
 }
 
 /**
@@ -53,13 +67,35 @@ export interface CircleInfo {
 export type CharacterSpecies = 'rabbit' | 'turtle';
 
 /** 2D 캔버스 얼굴 — 눈 모양 종류 */
-export type FaceEyeStyle = 'round' | 'happy' | 'sleepy' | 'sparkle';
+export type FaceEyeStyle =
+  | 'round'
+  | 'happy'
+  | 'sleepy'
+  | 'sparkle'
+  | 'wink'
+  | 'determined'
+  | 'star'
+  | 'cool';
 
 /** 2D 캔버스 얼굴 — 코 모양 종류 */
 export type FaceNoseStyle = 'dot' | 'rabbit' | 'triangle';
 
 /** 2D 캔버스 얼굴 — 입 모양 종류 */
-export type FaceMouthStyle = 'smile' | 'cat' | 'calm' | 'grin';
+export type FaceMouthStyle =
+  | 'smile'
+  | 'cat'
+  | 'calm'
+  | 'grin'
+  | 'open_o'
+  | 'smirk'
+  | 'tongue'
+  | 'wavy';
+
+/** 2D 캔버스 얼굴 — 눈썹 모양 종류 */
+export type FaceEyebrowStyle = 'none' | 'soft' | 'thick' | 'determined' | 'worried';
+
+/** 2D 캔버스 얼굴 — 볼 포인트 장식 종류 */
+export type FaceCheekStyle = 'none' | 'blush' | 'star' | 'heart' | 'bandaid';
 
 /** 캐릭터 머리 / 장식 파츠 ID */
 export type CharacterHairStyle =
@@ -70,28 +106,54 @@ export type CharacterHairStyle =
   | 'hair_spiky'
   | 'hair_bob';
 
-/** 캐릭터가 몸이나 손·앞바닥에 장비하는 타이코/악기·소품 ID (転太鼓舞 우선 + 鶴亀会 전체 포함) */
+/** 캐릭터 장식(액세서리) 장착 슬롯 */
+export type AccessorySlot = 'eyewear' | 'ear' | 'sleeve' | 'back' | 'fullHead';
+
+/** 스킨드 GLB 뼈대 내 장식 부착 기준점 */
+export type AccessoryAttachTarget = 'head' | 'earL' | 'earR' | 'sleeveL' | 'sleeveR' | 'back';
+
+/** Blender GLB가 아직 없을 때 표시할 임시 장식 3D 도형 종류 */
+export type AccessoryPlaceholderType =
+  | 'butterfly'
+  | 'ribbon'
+  | 'sunglasses'
+  | 'glasses'
+  | 'sleeve_charm'
+  | 'back_ribbon'
+  | 'helmet';
+
+/** src/data/accessories.json에 정의되는 단일 장식 아이템 메타데이터 */
+export interface AccessoryCatalogItem {
+  id: string;
+  slot: AccessorySlot;
+  attachTo: AccessoryAttachTarget;
+  modelPath: string;
+  placeholderType: AccessoryPlaceholderType;
+  offset: [number, number, number];
+  rotation: [number, number, number];
+  scale?: number;
+  /** true이면 착용 중 기존 헤어 파츠를 숨김 (예: 풀페이스 헬멧) */
+  hidesHair?: boolean;
+  /** true이면 착용 중 토끼 귀 본(DEF-ear.L/R)을 숨김 (예: 풀페이스 헬멧) */
+  hidesEars?: boolean;
+  /** 방문자(게스트) 꾸미기 UI에서 선택 가능 여부 */
+  guestSelectable: boolean;
+  /** 구글 시트 `장식` 칸에서 인식할 별칭 목록 */
+  sheetAliases?: string[];
+}
+
+/** 슬롯별 장착 장식 ID 맵 (없거나 'none'이면 미착용) */
+export type CharacterAccessoriesConfig = Partial<Record<AccessorySlot, string>>;
+
+/** 캐릭터가 몸이나 손에 직접 장착할 수 있는 휴대형 타이코/악기 ID (받침대형 북 제외 · 추후 소형 악기 확장 예정) */
 export type EquippedInstrumentId =
   | 'none'
   | 'shaku_2'
   | 'shaku_4'
-  | 'shaku_5'
   | 'shaku_6'
   | 'oki'
-  | 'eisa'
-  | 'katsugi'
-  | 'shime'
-  | 'hira'
-  | 'chu'
-  | 'odaiko'
-  | 'taru'
   | 'paranku'
-  | 'fue'
-  | 'chappa'
-  | 'jangara'
-  | 'chiki'
-  | 'suzu'
-  | 'uchiwa';
+  | 'chappa';
 
 /**
  * 2D CanvasTexture(256x256)로 얼굴을 합성할 때 사용하는 세부 커스터마이징 설정
@@ -114,12 +176,16 @@ export interface CharacterFaceConfig {
   mouthScale: number;
   /** 입 상하 위치 오프셋 (-10 ~ 10 px) */
   mouthY: number;
-  /** 분홍 볼터치 표시 여부 */
+  /** 분홍 볼터치 표시 여부 (하위 호환 유지) */
   blush: boolean;
+  /** 눈썹 모양 (미지정 시 'none') */
+  eyebrows?: FaceEyebrowStyle;
+  /** 볼 포인트 장식 (미지정 시 blush 값에 따라 'blush' 또는 'none') */
+  cheekStyle?: FaceCheekStyle;
 }
 
 /**
- * 플레이어와 NPC가 공통으로 사용하는 5-레이어 모듈식 캐릭터 외형 설정
+ * 플레이어와 NPC가 공통으로 사용하는 모듈식 캐릭터 외형 설정
  * - 단체(groupId)를 선택하면 해당 단체의 동물 종족과 공통 法被(하피)가 자동으로 결정됩니다.
  */
 export interface CharacterAppearance {
@@ -127,6 +193,8 @@ export interface CharacterAppearance {
   hair: CharacterHairStyle;
   equippedInstrument: EquippedInstrumentId;
   face: CharacterFaceConfig;
+  /** 슬롯별 추가 장식 (귀·소매·안경·등·풀헬멧) */
+  accessories?: CharacterAccessoriesConfig;
 }
 
 /**
@@ -168,6 +236,11 @@ export interface MemberProfile {
   traits: string;
   favoriteTaiko: string;
   oneLiner: string;
+  /** 선택적 일본어·한국어 번역(구글 시트 다국어 열 또는 JSON에서 제공) */
+  i18n?: {
+    ja?: Partial<Omit<MemberProfile, 'i18n'>>;
+    ko?: Partial<Omit<MemberProfile, 'i18n'>>;
+  };
 }
 
 /**
@@ -188,16 +261,13 @@ export interface MemberConfig {
 
 /**
  * 악보 레이어에서 사용하는 악기 ID 타입
- * - 転太鼓舞·鶴亀会 실제 보유 악기 전체 반영 + 추후 자유 확장 가능
+ * - 중복 명칭(尺5·担ぎ·エイサー) 정리 후 실제 보유 악기 15종 기준 + 추후 자유 확장 가능
  */
 export type TrackInstrumentId =
   | 'shaku_2'
   | 'shaku_4'
-  | 'shaku_5'
   | 'shaku_6'
   | 'oki'
-  | 'eisa'
-  | 'katsugi'
   | 'shime'
   | 'hira'
   | 'chu'

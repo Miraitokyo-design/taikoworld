@@ -34,6 +34,8 @@ import {
   localizeCircleInfo,
   localizeEnvironments,
   localizeInstruments,
+  localizeMembers,
+  localizeScheduleEvents,
   localizeSeasonTheme,
   localizeSongs,
   localizeTaikoGuide,
@@ -216,27 +218,35 @@ export function App() {
 
   // 구글 스프레드시트(VITE_SCHEDULE_CSV_URL)가 설정되어 있으면 실시간 일정을, 없으면 기본 JSON 일정을 사용
   const { events: scheduleEvents } = useScheduleEvents(fallbackScheduleEvents);
+  const localizedScheduleEvents = useMemo(
+    () => localizeScheduleEvents(scheduleEvents, lang),
+    [scheduleEvents, lang]
+  );
 
   // 구글 스프레드시트(VITE_MEMBERS_CSV_URL)가 설정되어 있으면 실시간 멤버 목록(13행 '爽'까지 12명)을, 없으면 기본 JSON 멤버를 사용
   const { members } = useMembers(fallbackMembers, songs, MAX_ACTIVE_SHEET_MEMBERS);
+  const localizedMembers = useMemo(
+    () => localizeMembers(members, lang),
+    [members, lang]
+  );
 
-  // 3D 월드에는 총 10명의 NPC만 소환하되, 13행 '爽' 멤버를 반드시 포함하고 두 서클의 균형을 맞춤
+  // 3D 월드에 소환할 NPC 목록 선택 (MAX_WORLD_NPCS 기준, 13행 '爽' 멤버 포함)
   const worldNpcMembers = useMemo(() => {
-    if (members.length <= MAX_WORLD_NPCS) return members;
-    const souMember = members.find((member) => member.nickname === '爽');
+    if (localizedMembers.length <= MAX_WORLD_NPCS) return localizedMembers;
+    const souMember = localizedMembers.find((member) => member.nickname === '爽');
     if (!souMember) {
-      return members.slice(0, MAX_WORLD_NPCS);
+      return localizedMembers.slice(0, MAX_WORLD_NPCS);
     }
-    const others = members
+    const others = localizedMembers
       .filter((member) => member.id !== souMember.id)
       .slice(0, MAX_WORLD_NPCS - 1);
     return [...others, souMember];
-  }, [members]);
+  }, [localizedMembers]);
 
   // 오늘 날짜 기준으로 가장 가까운 예정 연주 1건 계산
   const nextUpcomingEvent = useMemo(
-    () => getNextUpcomingEvent(scheduleEvents),
-    [scheduleEvents]
+    () => getNextUpcomingEvent(localizedScheduleEvents),
+    [localizedScheduleEvents]
   );
 
   // 브라우저 localStorage에 저장된 사용자 작곡 곡 목록 상태
@@ -483,7 +493,7 @@ export function App() {
       if (!activeInstrument) return;
       const soundUrl =
         hitType === 'don' ? activeInstrument.sounds.don : activeInstrument.sounds.ka;
-      audioManager.playTaikoHit(hitType, soundUrl);
+      audioManager.playTaikoHit(hitType, soundUrl, activeInstrument.trackId);
       taikoHitPulseRef.current = hitType === 'don' ? 1 : 0.45;
     },
     [activeInstrument]
@@ -495,7 +505,7 @@ export function App() {
       void audioManager.unlock();
       const equipped = playerAppearance.equippedInstrument;
       const trackId =
-        equipped !== 'none' && equipped !== 'uchiwa' && tracksById[equipped]
+        equipped !== 'none' && tracksById[equipped]
           ? equipped
           : 'shaku_4';
       const trackDef = tracksById[trackId];
@@ -914,7 +924,7 @@ export function App() {
         {/* 상세 월간 연주 일정 캘린더 모달 */}
         {hasEntered && isScheduleOpen && (
           <ScheduleCalendarModal
-            events={scheduleEvents}
+            events={localizedScheduleEvents}
             nextEvent={nextUpcomingEvent}
             onBackToMenu={openedFromMenu ? handleBackToMenu : undefined}
             onClose={closeAllModals}
@@ -924,7 +934,7 @@ export function App() {
         {/* 전체 서클 멤버 도감 모달 */}
         {hasEntered && isMemberDirectoryOpen && (
           <MemberDirectoryModal
-            members={members}
+            members={localizedMembers}
             onSelectMember={(member) => {
               setIsMemberDirectoryOpen(false);
               setSelectedMember(member);
@@ -941,7 +951,7 @@ export function App() {
             customSongs={customSongs}
             allTracks={localizedTaikoTracks}
             tracksById={localizedTracksById}
-            members={members}
+            members={localizedMembers}
             onSaveCustomSong={handleSaveCustomSong}
             onDeleteCustomSong={handleDeleteCustomSong}
             onBackToMenu={openedFromMenu ? handleBackToMenu : undefined}
@@ -974,7 +984,10 @@ export function App() {
         {/* NPC 멤버 프로필 카드 모달 (E/ESC로 닫기 가능) */}
         {hasEntered && selectedMember && (
           <MemberProfileModal
-            member={selectedMember}
+            member={
+              localizedMembers.find((member) => member.id === selectedMember.id) ??
+              selectedMember
+            }
             songs={localizedSongs}
             onClose={() => setSelectedMember(null)}
           />
@@ -1001,9 +1014,9 @@ export function App() {
         <>
           <div className="space-badge">
             <span>
-              {selectedEnvironment.emoji} {selectedEnvironment.name}
+              {selectedEnvironment.name}
               {deployedSeasonTheme.id !== 'default'
-                ? ` · ${deployedSeasonTheme.emoji} ${deployedSeasonTheme.name}`
+                ? ` · ${deployedSeasonTheme.name}`
                 : ''}
             </span>
             <span className="space-badge-hint">{t('hud.controlHint')}</span>

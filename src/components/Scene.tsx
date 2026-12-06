@@ -137,12 +137,12 @@ export function Scene({
     [members]
   );
 
-  // 각 존의 중앙 상징 오브젝트 좌표(왼편 대타이코 + 오른편 시즌 오브제) 목록
+  // 각 존의 중앙 상징 오브젝트 좌표(왼편 중앙 대타이코 + 오른편 시즌 오브제) 목록
   const ensembleFocusPoints = useMemo<Array<[number, number]>>(() => {
-    const points: Array<[number, number]> = instruments.map((inst) => [
-      inst.position[0],
-      inst.position[2],
-    ]);
+    const points: Array<[number, number]> = [];
+    if (instruments[0]) {
+      points.push([instruments[0].position[0], instruments[0].position[2]]);
+    }
     for (const prop of atmosphere.seasonTheme.props) {
       points.push([prop.position[0], prop.position[2]]);
     }
@@ -270,6 +270,7 @@ export function Scene({
           key={instrument.id}
           instrument={instrument}
           isNearby={nearbyInstrument?.id === instrument.id}
+          isActive={activeInstrument?.id === instrument.id}
           onSelect={handleSelectInstrument}
           hitPulseRef={taikoHitPulseRef}
         />

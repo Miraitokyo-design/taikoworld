@@ -1,0 +1,88 @@
+[
+  {
+    "id": "acc_ear_butterfly",
+    "slot": "ear",
+    "attachTo": "earR",
+    "modelPath": "/models/accessories/acc_ear_butterfly.glb",
+    "placeholderType": "butterfly",
+    "offset": [0.055, 0.04, 0.03],
+    "rotation": [0.15, 0.35, -0.35],
+    "scale": 1,
+    "guestSelectable": true,
+    "sheetAliases": ["나비", "귀나비", "蝶", "チョウ", "butterfly"]
+  },
+  {
+    "id": "acc_ear_ribbon",
+    "slot": "ear",
+    "attachTo": "earL",
+    "modelPath": "/models/accessories/acc_ear_ribbon.glb",
+    "placeholderType": "ribbon",
+    "offset": [-0.045, 0.02, 0.03],
+    "rotation": [0.1, -0.3, 0.25],
+    "scale": 1,
+    "guestSelectable": true,
+    "sheetAliases": ["귀리본", "리본핀", "耳リボン", "ear_ribbon", "ribbon"]
+  },
+  {
+    "id": "acc_eye_sunglasses",
+    "slot": "eyewear",
+    "attachTo": "head",
+    "modelPath": "/models/accessories/acc_eye_sunglasses.glb",
+    "placeholderType": "sunglasses",
+    "offset": [0, -0.17, 0.21],
+    "rotation": [0, 0, 0],
+    "scale": 1,
+    "guestSelectable": true,
+    "sheetAliases": ["선글라스", "サングラス", "sunglasses"]
+  },
+  {
+    "id": "acc_eye_glasses",
+    "slot": "eyewear",
+    "attachTo": "head",
+    "modelPath": "/models/accessories/acc_eye_glasses.glb",
+    "placeholderType": "glasses",
+    "offset": [0, -0.17, 0.21],
+    "rotation": [0, 0, 0],
+    "scale": 1,
+    "guestSelectable": true,
+    "sheetAliases": ["안경", "동그란안경", "眼鏡", "めがね", "glasses"]
+  },
+  {
+    "id": "acc_sleeve_goods_star",
+    "slot": "sleeve",
+    "attachTo": "sleeveL",
+    "modelPath": "/models/accessories/acc_sleeve_goods_star.glb",
+    "placeholderType": "sleeve_charm",
+    "offset": [0.05, -0.02, 0.045],
+    "rotation": [0, 0, 0],
+    "scale": 1,
+    "guestSelectable": true,
+    "sheetAliases": ["굿즈", "소매굿즈", "별굿즈", "키링", "참", "袖グッズ", "グッズ", "キーホルダー", "sleeve_charm", "goods"]
+  },
+  {
+    "id": "acc_back_ribbon",
+    "slot": "back",
+    "attachTo": "back",
+    "modelPath": "/models/accessories/acc_back_ribbon.glb",
+    "placeholderType": "back_ribbon",
+    "offset": [0, 0.02, -0.14],
+    "rotation": [0, 0, 0],
+    "scale": 1,
+    "guestSelectable": true,
+    "sheetAliases": ["등리본", "큰리본", "背中リボン", "back_ribbon"]
+  },
+  {
+    "id": "acc_head_helmet",
+    "slot": "fullHead",
+    "attachTo": "head",
+    "modelPath": "/models/accessories/acc_head_helmet.glb",
+    "placeholderType": "helmet",
+    "offset": [0, -0.15, 0.015],
+    "rotation": [0, 0, 0],
+    "scale": 1,
+    "hidesHair": true,
+    "hidesEars": true,
+    "guestSelectable": true,
+    "sheetAliases": ["헬멧", "풀헬멧", "풀페이스헬멧", "ヘルメット", "フルフェイス", "helmet"]
+  }
+]

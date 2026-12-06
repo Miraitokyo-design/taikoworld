@@ -19,7 +19,11 @@
         "mouth": "grin",
         "mouthScale": 1.08,
         "mouthY": 1,
-        "blush": true
+        "blush": true,
+        "cheekStyle": "star"
+      },
+      "accessories": {
+        "ear": "acc_ear_butterfly"
       }
     },
     "route": "park_grass_a",
@@ -32,12 +36,30 @@
       "song_carol_taiko"
     ],
     "profile": {
-      "experience": "太鼓歴3年",
-      "status": "造形大3年",
+      "experience": "타이코력 3년",
+      "status": "조형대학 3학년",
       "personality": "에너지 넘치는 분위기 메이커",
       "traits": "큰 북만 보면 눈이 반짝거림",
       "favoriteTaiko": "沖",
-      "oneLiner": "일단 한 번 크게 쳐보면 스트레스 싹 풀려요!"
+      "oneLiner": "일단 한 번 크게 쳐보면 스트레스 싹 풀려요!",
+      "i18n": {
+        "ja": {
+          "experience": "太鼓歴3年",
+          "status": "造形大3年",
+          "personality": "エネルギーあふれるムードメーカー",
+          "traits": "大きな太鼓を見ると目がキラキラ輝く",
+          "favoriteTaiko": "沖",
+          "oneLiner": "まずは大きく一発叩いてみればストレス発散になりますよ！"
+        },
+        "ko": {
+          "experience": "타이코력 3년",
+          "status": "조형대 3학년",
+          "personality": "에너지 넘치는 분위기 메이커",
+          "traits": "큰 북만 보면 눈이 반짝거림",
+          "favoriteTaiko": "沖",
+          "oneLiner": "일단 한 번 크게 쳐보면 스트레스 싹 풀려요!"
+        }
+      }
     }
   },
   {
@@ -48,7 +70,7 @@
     "appearance": {
       "groupId": "group_tsurukamekai",
       "hair": "hair_bun",
-      "equippedInstrument": "shime",
+      "equippedInstrument": "none",
       "face": {
         "eyes": "round",
         "eyeScale": 1.0,
@@ -66,18 +88,36 @@
     "route": "park_grass_b",
     "playableSongs": ["song_raion", "song_harunoibuki", "song_carol_taiko"],
     "profile": {
-      "experience": "太鼓歴2年",
-      "status": "技術大院1年",
+      "experience": "타이코력 2년",
+      "status": "기술대학원 1학년",
       "personality": "차분하지만 박자 앞에서는 칼각",
       "traits": "걸을 때도 무의식중에 박자를 맞춤",
       "favoriteTaiko": "締め",
-      "oneLiner": "박치여도 괜찮아요, 같이 치다 보면 몸이 기억해요!"
+      "oneLiner": "박치여도 괜찮아요, 같이 치다 보면 몸이 기억해요!",
+      "i18n": {
+        "ja": {
+          "experience": "太鼓歴2年",
+          "status": "技術大院1年",
+          "personality": "落ち着いているけどリズムには正確",
+          "traits": "歩いている時も無意識に拍子を取っている",
+          "favoriteTaiko": "締め",
+          "oneLiner": "リズム感がなくても大丈夫、一緒に叩けば体が覚えますよ！"
+        },
+        "ko": {
+          "experience": "타이코력 2년",
+          "status": "기술대학원 1학년",
+          "personality": "차분하지만 박자 앞에서는 칼각",
+          "traits": "걸을 때도 무의식중에 박자를 맞춤",
+          "favoriteTaiko": "締め",
+          "oneLiner": "박치여도 괜찮아요, 같이 치다 보면 몸이 기억해요!"
+        }
+      }
     }
   },
   {
     "id": "m03",
     "nickname": "はち",
-    "role": "尺(5)",
+    "role": "尺(4)",
     "illustration": "/images/characters/m03.webp",
     "appearance": {
       "groupId": "group_tentaikomai",
@@ -108,12 +148,30 @@
       "song_carol_taiko"
     ],
     "profile": {
-      "experience": "太鼓歴4年",
-      "status": "造形大4年",
+      "experience": "타이코력 4년",
+      "status": "조형대학 4학년",
       "personality": "다정하고 신입 챙기기 좋아하는 편",
       "traits": "연습 끝나고 간식 추천 담당",
       "favoriteTaiko": "尺",
-      "oneLiner": "구경만 하러 오셔도 환영해요. 북채는 빌려드려요!"
+      "oneLiner": "구경만 하러 오셔도 환영해요. 북채는 빌려드려요!",
+      "i18n": {
+        "ja": {
+          "experience": "太鼓歴4年",
+          "status": "造形大4年",
+          "personality": "優しく後輩の面倒見がいいタイプ",
+          "traits": "練習後のおやつおすすめ担当",
+          "favoriteTaiko": "尺",
+          "oneLiner": "見学だけでも大歓迎です。バチはお貸ししますよ！"
+        },
+        "ko": {
+          "experience": "타이코력 4년",
+          "status": "조형대 4학년",
+          "personality": "다정하고 신입 챙기기 좋아하는 편",
+          "traits": "연습 끝나고 간식 추천 담당",
+          "favoriteTaiko": "尺",
+          "oneLiner": "구경만 하러 오셔도 환영해요. 북채는 빌려드려요!"
+        }
+      }
     }
   },
   {
@@ -124,7 +182,7 @@
     "appearance": {
       "groupId": "group_tsurukamekai",
       "hair": "hair_spiky",
-      "equippedInstrument": "fue",
+      "equippedInstrument": "none",
       "face": {
         "eyes": "sleepy",
         "eyeScale": 1.0,
@@ -142,12 +200,30 @@
     "route": "park_grass_d",
     "playableSongs": ["song_raion", "song_harunoibuki", "song_carol_taiko"],
     "profile": {
-      "experience": "太鼓歴2年",
-      "status": "技術大4年",
+      "experience": "타이코력 2년",
+      "status": "기술대학 4학년",
       "personality": "유쾌하고 장난기 많은 아이디어 뱅크",
       "traits": "새 피리 선율과 리듬 패턴 만드는 걸 즐김",
       "favoriteTaiko": "笛",
-      "oneLiner": "우리 서클, 생각보다 훨씬 웃기고 편한 분위기예요!"
+      "oneLiner": "우리 서클, 생각보다 훨씬 웃기고 편한 분위기예요!",
+      "i18n": {
+        "ja": {
+          "experience": "太鼓歴2年",
+          "status": "技術大4年",
+          "personality": "愉快で遊び心あふれるアイデアマン",
+          "traits": "新しい篠笛の旋律やリズム作りが得意",
+          "favoriteTaiko": "笛",
+          "oneLiner": "うちのサークル、思ったよりずっと明るくて居心地いいですよ！"
+        },
+        "ko": {
+          "experience": "타이코력 2년",
+          "status": "기술대 4학년",
+          "personality": "유쾌하고 장난기 많은 아이디어 뱅크",
+          "traits": "새 피리 선율과 리듬 패턴 만드는 걸 즐김",
+          "favoriteTaiko": "笛",
+          "oneLiner": "우리 서클, 생각보다 훨씬 웃기고 편한 분위기예요!"
+        }
+      }
     }
   },
   {
@@ -170,7 +246,11 @@
         "mouth": "cat",
         "mouthScale": 1.05,
         "mouthY": 0,
-        "blush": true
+        "blush": true,
+        "eyebrows": "determined"
+      },
+      "accessories": {
+        "eyewear": "acc_eye_sunglasses"
       }
     },
     "route": "park_grass_a",
@@ -183,12 +263,30 @@
       "song_carol_taiko"
     ],
     "profile": {
-      "experience": "太鼓歴3年",
-      "status": "造形大3年",
+      "experience": "타이코력 3년",
+      "status": "조형대학 3학년",
       "personality": "밝고 리액션이 큰 응원 단장 타입",
       "traits": "추임새 타이밍을 기가 막히게 잡음",
       "favoriteTaiko": "チャッパ",
-      "oneLiner": "쨍쨍~ 차파 소리 하나로 축제 분위기가 확 살아나요!"
+      "oneLiner": "쨍쨍~ 차파 소리 하나로 축제 분위기가 확 살아나요!",
+      "i18n": {
+        "ja": {
+          "experience": "太鼓歴3年",
+          "status": "造形大3年",
+          "personality": "明るくリアクション豊かな盛り上げ役",
+          "traits": "掛け声のタイミングをバッチリ掴む",
+          "favoriteTaiko": "チャッパ",
+          "oneLiner": "チャッパの音ひとつで、お祭りムードが一気に盛り上がりますよ！"
+        },
+        "ko": {
+          "experience": "타이코력 3년",
+          "status": "조형대 3학년",
+          "personality": "밝고 리액션이 큰 응원 단장 타입",
+          "traits": "추임새 타이밍을 기가 막히게 잡음",
+          "favoriteTaiko": "チャッパ",
+          "oneLiner": "쨍쨍~ 차파 소리 하나로 축제 분위기가 확 살아나요!"
+        }
+      }
     }
   },
   {
@@ -222,12 +320,30 @@
       "song_carol_taiko"
     ],
     "profile": {
-      "experience": "太鼓歴1年",
-      "status": "造形大1年",
+      "experience": "타이코력 1년",
+      "status": "조형대학 1학년",
       "personality": "든든하고 후배들에게 친절한 베테랑",
-      "traits": "어깨북 자세 교정을 알기 쉽게 알려줌",
+      "traits": "샤쿠 타이코 자세 교정을 알기 쉽게 알려줌",
       "favoriteTaiko": "尺6",
-      "oneLiner": "처음엔 어색해도 한 곡 완주하고 나면 짜릿해요!"
+      "oneLiner": "처음엔 어색해도 한 곡 완주하고 나면 짜릿해요!",
+      "i18n": {
+        "ja": {
+          "experience": "太鼓歴1年",
+          "status": "造形大1年",
+          "personality": "頼りがいがあって親切なメンバー",
+          "traits": "尺太鼓の構えを分かりやすく教えてくれる",
+          "favoriteTaiko": "尺6",
+          "oneLiner": "最初は緊張しても、一曲叩き終えると最高に気持ちいいですよ！"
+        },
+        "ko": {
+          "experience": "타이코력 1년",
+          "status": "조형대 1학년",
+          "personality": "든든하고 후배들에게 친절한 베테랑",
+          "traits": "샤쿠 타이코 자세 교정을 알기 쉽게 알려줌",
+          "favoriteTaiko": "尺6",
+          "oneLiner": "처음엔 어색해도 한 곡 완주하고 나면 짜릿해요!"
+        }
+      }
     }
   },
   {
@@ -238,7 +354,7 @@
     "appearance": {
       "groupId": "group_tsurukamekai",
       "hair": "hair_hachimaki",
-      "equippedInstrument": "odaiko",
+      "equippedInstrument": "none",
       "face": {
         "eyes": "happy",
         "eyeScale": 1.0,
@@ -256,12 +372,30 @@
     "route": "park_grass_c",
     "playableSongs": ["song_raion", "song_harunoibuki"],
     "profile": {
-      "experience": "太鼓歴2年",
-      "status": "技術大院1年",
+      "experience": "타이코력 2년",
+      "status": "기술대학원 1학년",
       "personality": "묵직한 소리로 합주를 지탱하는 든든한 타입",
       "traits": "북소리가 들리면 바로 리듬을 탐",
       "favoriteTaiko": "大太鼓",
-      "oneLiner": "같이 신나게 두드려 봐요!"
+      "oneLiner": "같이 신나게 두드려 봐요!",
+      "i18n": {
+        "ja": {
+          "experience": "太鼓歴2年",
+          "status": "技術大院1年",
+          "personality": "重厚な音で合奏を支える頼もしいタイプ",
+          "traits": "太鼓の音が聞こえるとすぐリズムに乗る",
+          "favoriteTaiko": "大太鼓",
+          "oneLiner": "一緒に楽しく叩きましょう！"
+        },
+        "ko": {
+          "experience": "타이코력 2년",
+          "status": "기술대학원 1학년",
+          "personality": "묵직한 소리로 합주를 지탱하는 든든한 타입",
+          "traits": "북소리가 들리면 바로 리듬을 탐",
+          "favoriteTaiko": "大太鼓",
+          "oneLiner": "같이 신나게 두드려 봐요!"
+        }
+      }
     }
   },
   {
@@ -284,7 +418,11 @@
         "mouth": "smile",
         "mouthScale": 1.0,
         "mouthY": 0,
-        "blush": true
+        "blush": true,
+        "cheekStyle": "heart"
+      },
+      "accessories": {
+        "sleeve": "acc_sleeve_goods_star"
       }
     },
     "route": "park_grass_d",
@@ -297,23 +435,41 @@
       "song_arashibito"
     ],
     "profile": {
-      "experience": "太鼓歴3年",
-      "status": "造形大3年",
+      "experience": "타이코력 3년",
+      "status": "조형대학 3학년",
       "personality": "즐겁게 타이코를 치는 멤버",
       "traits": "묵직한 尺(6)과 날렵한 締め를 모두 좋아함",
       "favoriteTaiko": "締め",
-      "oneLiner": "같이 신나게 두드려 봐요!"
+      "oneLiner": "같이 신나게 두드려 봐요!",
+      "i18n": {
+        "ja": {
+          "experience": "太鼓歴3年",
+          "status": "造形大3年",
+          "personality": "楽しく太鼓を叩くメンバー",
+          "traits": "重厚な尺6と軽快な締太鼓の両方が得意",
+          "favoriteTaiko": "締め",
+          "oneLiner": "一緒に楽しく叩きましょう！"
+        },
+        "ko": {
+          "experience": "타이코력 3년",
+          "status": "조형대 3학년",
+          "personality": "즐겁게 타이코를 치는 멤버",
+          "traits": "묵직한 尺(6)과 날렵한 締め를 모두 좋아함",
+          "favoriteTaiko": "締め",
+          "oneLiner": "같이 신나게 두드려 봐요!"
+        }
+      }
     }
   },
   {
     "id": "m09",
     "nickname": "ニキ",
-    "role": "尺(5)",
+    "role": "尺(4)",
     "illustration": "/images/characters/m09.webp",
     "appearance": {
       "groupId": "group_tsurukamekai",
       "hair": "hair_spiky",
-      "equippedInstrument": "shaku_5",
+      "equippedInstrument": "shaku_4",
       "face": {
         "eyes": "round",
         "eyeScale": 1.02,
@@ -331,12 +487,30 @@
     "route": "park_grass_a",
     "playableSongs": ["song_raion", "song_harunoibuki"],
     "profile": {
-      "experience": "太鼓歴5年",
-      "status": "技術大院2年",
+      "experience": "타이코력 5년",
+      "status": "기술대학원 2학년",
       "personality": "경력 5년 차의 안정감 있는 선배",
       "traits": "박자가 흔들릴 때 든든하게 잡아줌",
-      "favoriteTaiko": "尺(5)",
-      "oneLiner": "같이 신나게 두드려 봐요!"
+      "favoriteTaiko": "尺(4)",
+      "oneLiner": "같이 신나게 두드려 봐요!",
+      "i18n": {
+        "ja": {
+          "experience": "太鼓歴5年",
+          "status": "技術大院2年",
+          "personality": "太鼓歴5年の安定感ある先輩",
+          "traits": "テンポが揺れた時にしっかり支えてくれる",
+          "favoriteTaiko": "尺(4)",
+          "oneLiner": "一緒に楽しく叩きましょう！"
+        },
+        "ko": {
+          "experience": "타이코력 5년",
+          "status": "기술대학원 2학년",
+          "personality": "경력 5년 차의 안정감 있는 선배",
+          "traits": "박자가 흔들릴 때 든든하게 잡아줌",
+          "favoriteTaiko": "尺(4)",
+          "oneLiner": "같이 신나게 두드려 봐요!"
+        }
+      }
     }
   },
   {
@@ -370,12 +544,30 @@
       "song_tobehaneru"
     ],
     "profile": {
-      "experience": "太鼓歴3年",
-      "status": "造形大3年",
+      "experience": "타이코력 3년",
+      "status": "조형대학 3학년",
       "personality": "즐겁게 타이코를 치는 멤버",
       "traits": "경쾌한 尺(2)와 沖 리듬을 즐겨 침",
       "favoriteTaiko": "沖",
-      "oneLiner": "같이 신나게 두드려 봐요!"
+      "oneLiner": "같이 신나게 두드려 봐요!",
+      "i18n": {
+        "ja": {
+          "experience": "太鼓歴3年",
+          "status": "造形大3年",
+          "personality": "楽しく太鼓を叩くメンバー",
+          "traits": "軽快な尺2と沖のリズムを楽しんで叩く",
+          "favoriteTaiko": "沖",
+          "oneLiner": "一緒に楽しく叩きましょう！"
+        },
+        "ko": {
+          "experience": "타이코력 3년",
+          "status": "조형대 3학년",
+          "personality": "즐겁게 타이코를 치는 멤버",
+          "traits": "경쾌한 尺(2)와 沖 리듬을 즐겨 침",
+          "favoriteTaiko": "沖",
+          "oneLiner": "같이 신나게 두드려 봐요!"
+        }
+      }
     }
   },
   {
@@ -409,12 +601,30 @@
       "song_tobehaneru"
     ],
     "profile": {
-      "experience": "太鼓歴2年",
-      "status": "造形大2年",
+      "experience": "타이코력 2년",
+      "status": "조형대학 2학년",
       "personality": "즐겁게 타이코를 치는 멤버",
       "traits": "묵직한 尺6 타격감이 매력 포인트",
       "favoriteTaiko": "尺6",
-      "oneLiner": "같이 신나게 두드려 봐요!"
+      "oneLiner": "같이 신나게 두드려 봐요!",
+      "i18n": {
+        "ja": {
+          "experience": "太鼓歴2年",
+          "status": "造形大2年",
+          "personality": "楽しく太鼓を叩くメンバー",
+          "traits": "重厚な尺6の響きがチャームポイント",
+          "favoriteTaiko": "尺6",
+          "oneLiner": "一緒に楽しく叩きましょう！"
+        },
+        "ko": {
+          "experience": "타이코력 2년",
+          "status": "조형대 2학년",
+          "personality": "즐겁게 타이코를 치는 멤버",
+          "traits": "묵직한 尺6 타격감이 매력 포인트",
+          "favoriteTaiko": "尺6",
+          "oneLiner": "같이 신나게 두드려 봐요!"
+        }
+      }
     }
   },
   {
@@ -450,12 +660,30 @@
       "song_carol_taiko"
     ],
     "profile": {
-      "experience": "太鼓歴4年",
-      "status": "造形大4年",
+      "experience": "타이코력 4년",
+      "status": "조형대학 4학년",
       "personality": "상쾌하고 믿음직한 4학년 선배",
       "traits": "尺(4)로 다양한 転太鼓舞 곡을 폭넓게 소화함",
       "favoriteTaiko": "尺(4)",
-      "oneLiner": "같이 신나게 두드려 봐요!"
+      "oneLiner": "같이 신나게 두드려 봐요!",
+      "i18n": {
+        "ja": {
+          "experience": "太鼓歴4年",
+          "status": "造形大4年",
+          "personality": "爽やかで頼れる4年生の先輩",
+          "traits": "尺4で転太鼓舞の多彩な楽曲を幅広くこなす",
+          "favoriteTaiko": "尺(4)",
+          "oneLiner": "一緒に楽しく叩きましょう！"
+        },
+        "ko": {
+          "experience": "타이코력 4년",
+          "status": "조형대 4학년",
+          "personality": "상쾌하고 믿음직한 4학년 선배",
+          "traits": "尺(4)로 다양한 転太鼓舞 곡을 폭넓게 소화함",
+          "favoriteTaiko": "尺(4)",
+          "oneLiner": "같이 신나게 두드려 봐요!"
+        }
+      }
     }
   }
 ]

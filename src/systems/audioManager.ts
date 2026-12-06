@@ -200,10 +200,33 @@ class AudioManager {
 
   /**
    * 수동 타이코 연주 모드(돈/카) 타격음을 즉시 재생하는 함수
+   * @param hitType - 'don' (면 중앙) 또는 'ka' (나무 테두리)
+   * @param soundUrl - 선택적 실제 녹음 파일 경로
+   * @param trackId - 체험 중인 악기 종류 (기본값: 'odaiko')
    */
-  public playTaikoHit(hitType: TaikoHitType, soundUrl?: string): void {
-    const note = hitType === 'don' ? 'どん' : 'かっ';
-    this.playTrackNote('oki', note, { soundUrl, isNpc: false, volume: 1 });
+  public playTaikoHit(
+    hitType: TaikoHitType,
+    soundUrl?: string,
+    trackId: TrackInstrumentId = 'odaiko'
+  ): void {
+    const note =
+      trackId === 'shime'
+        ? hitType === 'don'
+          ? 'う'
+          : 'さ'
+        : trackId === 'shaku_2' || trackId === 'shaku_4' || trackId === 'shaku_6'
+          ? hitType === 'don'
+            ? 'う'
+            : 'かっ'
+          : trackId === 'taru'
+            ? hitType === 'don'
+              ? 'とん'
+              : 'かっ'
+            : hitType === 'don'
+              ? 'どん'
+              : 'かっ';
+
+    this.playTrackNote(trackId, note, { soundUrl, isNpc: false, volume: 1 });
   }
 
   /**
@@ -250,25 +273,35 @@ class AudioManager {
     }
 
     // 2) 악기별 임시 Web Audio 합성음 분기 (転太鼓舞 · 鶴亀会 전체 보유 악기 대응)
-    if (
-      instrumentId === 'shaku_2' ||
-      instrumentId === 'shaku_4' ||
-      instrumentId === 'shaku_5' ||
-      instrumentId === 'shaku_6' ||
-      instrumentId === 'katsugi'
-    ) {
-      this.synthesizeShaku(this.context, noteGain, note);
+    if (instrumentId === 'shaku_2') {
+      this.synthesizeShaku(this.context, noteGain, note, 1.24);
       return;
     }
 
-    if (
-      instrumentId === 'oki' ||
-      instrumentId === 'eisa' ||
-      instrumentId === 'odaiko' ||
-      instrumentId === 'chu' ||
-      instrumentId === 'hira'
-    ) {
-      this.synthesizeOki(this.context, noteGain, note);
+    if (instrumentId === 'shaku_4') {
+      this.synthesizeShaku(this.context, noteGain, note, 1.0);
+      return;
+    }
+
+    if (instrumentId === 'shaku_6') {
+      this.synthesizeShaku(this.context, noteGain, note, 0.82);
+      return;
+    }
+
+    if (instrumentId === 'oki' || instrumentId === 'odaiko') {
+      this.synthesizeOki(this.context, noteGain, note, 1);
+      return;
+    }
+
+    if (instrumentId === 'chu') {
+      // 추다이코(中): 오다이코보다 한 톤 가볍고 또렷한 중저음
+      this.synthesizeOki(this.context, noteGain, note, 1.24);
+      return;
+    }
+
+    if (instrumentId === 'hira') {
+      // 히라다이코(平): 넓고 얇은 북통 특유의 조금 더 높고 퍼지는 울림
+      this.synthesizeOki(this.context, noteGain, note, 1.38);
       return;
     }
 
@@ -300,12 +333,17 @@ class AudioManager {
     this.synthesizeOki(this.context, noteGain, note);
   }
 
-  /** 尺(2, 4, 6) — 어깨에 매고 양손으로 치는 타이코 (う / さ / かっ) */
-  private synthesizeShaku(ctx: AudioContext, destination: AudioNode, note: string): void {
+  /** 尺(2, 4, 6) — 어깨북 또는 据台 거치대 위에서 치는 오케도 타이코 (う / さ / かっ) */
+  private synthesizeShaku(
+    ctx: AudioContext,
+    destination: AudioNode,
+    note: string,
+    pitchScale = 1
+  ): void {
     const now = ctx.currentTime;
 
     if (note === 'かっ' || note === '카') {
-      this.synthesizeRim(ctx, destination, 1020, 650, 0.42);
+      this.synthesizeRim(ctx, destination, 1020 * pitchScale, 650 * pitchScale, 0.42);
       return;
     }
 
@@ -313,8 +351,8 @@ class AudioManager {
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = isSa ? 'triangle' : 'sine';
-    osc.frequency.setValueAtTime(isSa ? 225 : 185, now);
-    osc.frequency.exponentialRampToValueAtTime(isSa ? 105 : 84, now + 0.14);
+    osc.frequency.setValueAtTime((isSa ? 225 : 185) * pitchScale, now);
+    osc.frequency.exponentialRampToValueAtTime((isSa ? 105 : 84) * pitchScale, now + 0.14);
 
     gain.gain.setValueAtTime(0.001, now);
     gain.gain.linearRampToValueAtTime(isSa ? 0.46 : 0.56, now + 0.004);
@@ -326,21 +364,26 @@ class AudioManager {
     osc.stop(now + 0.25);
   }
 
-  /** 沖(오키) — 어깨에 매는 큰 타이코, 묵직하고 웅장한 큰 음 (どん / かっ) */
-  private synthesizeOki(ctx: AudioContext, destination: AudioNode, note: string): void {
+  /** 沖(오키) / 大太鼓 · 中太鼓 · 平太鼓 — 묵직하고 웅장한 큰 음 (どん / かっ) */
+  private synthesizeOki(
+    ctx: AudioContext,
+    destination: AudioNode,
+    note: string,
+    pitchScale = 1
+  ): void {
     const now = ctx.currentTime;
 
     if (note === 'かっ' || note === '카') {
-      this.synthesizeRim(ctx, destination, 820, 500, 0.5);
+      this.synthesizeRim(ctx, destination, 820 * pitchScale, 500 * pitchScale, 0.5);
       return;
     }
 
     const bodyOsc = ctx.createOscillator();
     const bodyGain = ctx.createGain();
     bodyOsc.type = 'sine';
-    bodyOsc.frequency.setValueAtTime(142, now);
-    bodyOsc.frequency.exponentialRampToValueAtTime(52, now + 0.16);
-    bodyOsc.frequency.exponentialRampToValueAtTime(36, now + 0.54);
+    bodyOsc.frequency.setValueAtTime(142 * pitchScale, now);
+    bodyOsc.frequency.exponentialRampToValueAtTime(52 * pitchScale, now + 0.16);
+    bodyOsc.frequency.exponentialRampToValueAtTime(36 * pitchScale, now + 0.54);
 
     bodyGain.gain.setValueAtTime(0.001, now);
     bodyGain.gain.linearRampToValueAtTime(0.95, now + 0.005);
@@ -354,8 +397,8 @@ class AudioManager {
     const punchOsc = ctx.createOscillator();
     const punchGain = ctx.createGain();
     punchOsc.type = 'triangle';
-    punchOsc.frequency.setValueAtTime(260, now);
-    punchOsc.frequency.exponentialRampToValueAtTime(80, now + 0.06);
+    punchOsc.frequency.setValueAtTime(260 * pitchScale, now);
+    punchOsc.frequency.exponentialRampToValueAtTime(80 * pitchScale, now + 0.06);
 
     punchGain.gain.setValueAtTime(0.45, now);
     punchGain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);

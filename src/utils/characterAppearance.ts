@@ -1,10 +1,16 @@
 import groupsData from '../data/groups.json';
+import accessoriesData from '../data/accessories.json';
 import type {
+  AccessoryCatalogItem,
+  AccessorySlot,
+  CharacterAccessoriesConfig,
   CharacterAppearance,
   CharacterFaceConfig,
   CharacterHairStyle,
   EquippedInstrumentId,
+  FaceCheekStyle,
   FaceEyeStyle,
+  FaceEyebrowStyle,
   FaceMouthStyle,
   FaceNoseStyle,
   TaikoGroupConfig,
@@ -15,6 +21,72 @@ const GUEST_APPEARANCE_STORAGE_KEY = 'taikoworld_guest_appearance_v1';
 
 /** src/data/groups.json에서 불러온 지역 타이코 단체 목록 */
 export const TAIKO_GROUPS: TaikoGroupConfig[] = groupsData as TaikoGroupConfig[];
+
+/** src/data/accessories.json에서 불러온 모듈식 캐릭터 장식 카탈로그 */
+export const CHARACTER_ACCESSORIES: AccessoryCatalogItem[] =
+  accessoriesData as AccessoryCatalogItem[];
+
+/** 장식 장착 슬롯 순서 */
+export const ACCESSORY_SLOTS: readonly AccessorySlot[] = [
+  'eyewear',
+  'ear',
+  'sleeve',
+  'back',
+  'fullHead',
+] as const;
+
+const ACCESSORY_BY_ID = new Map<string, AccessoryCatalogItem>(
+  CHARACTER_ACCESSORIES.map((item) => [item.id, item])
+);
+
+/**
+ * ID로 장식 카탈로그 메타데이터를 조회하는 함수 ('none' 또는 미등록 ID면 null 반환)
+ */
+export function getAccessoryById(id?: string | null): AccessoryCatalogItem | null {
+  if (!id || id === 'none') return null;
+  return ACCESSORY_BY_ID.get(id) ?? null;
+}
+
+/**
+ * 특정 슬롯에 착용 가능한 장식 목록을 반환하는 함수
+ */
+export function getAccessoriesBySlot(
+  slot: AccessorySlot,
+  options?: { guestOnly?: boolean }
+): AccessoryCatalogItem[] {
+  return CHARACTER_ACCESSORIES.filter(
+    (item) => item.slot === slot && (!options?.guestOnly || item.guestSelectable)
+  );
+}
+
+/**
+ * CharacterAccessoriesConfig에서 실제 착용 중인 장식 메타데이터 배열과 숨김 옵션을 추출하는 공용 헬퍼
+ */
+export function resolveActiveAccessories(accessories?: CharacterAccessoriesConfig): {
+  items: AccessoryCatalogItem[];
+  hidesHair: boolean;
+  hidesEars: boolean;
+} {
+  const items: AccessoryCatalogItem[] = [];
+  if (accessories) {
+    for (const slot of ACCESSORY_SLOTS) {
+      const item = getAccessoryById(accessories[slot]);
+      if (item && item.slot === slot) {
+        items.push(item);
+      }
+    }
+  }
+
+  const hidesHair = items.some((item) => item.hidesHair);
+  const hidesEars = items.some((item) => item.hidesEars);
+
+  return {
+    // 풀헬멧 착용 중 귀를 숨길 때는 귀 장식(나비/리본)도 함께 표시하지 않음
+    items: hidesEars ? items.filter((item) => item.slot !== 'ear') : items,
+    hidesHair,
+    hidesEars,
+  };
+}
 
 /** 커스터마이징과 랜덤 생성에서 선택 가능한 파츠 옵션 목록 */
 export const HAIR_STYLE_OPTIONS: readonly CharacterHairStyle[] = [
@@ -30,23 +102,10 @@ export const EQUIPPED_INSTRUMENT_OPTIONS: readonly EquippedInstrumentId[] = [
   'none',
   'shaku_2',
   'shaku_4',
-  'shaku_5',
   'shaku_6',
   'oki',
-  'eisa',
-  'katsugi',
-  'shime',
-  'hira',
-  'chu',
-  'odaiko',
-  'taru',
   'paranku',
-  'fue',
   'chappa',
-  'jangara',
-  'chiki',
-  'suzu',
-  'uchiwa',
 ] as const;
 
 export const FACE_EYE_OPTIONS: readonly FaceEyeStyle[] = [
@@ -54,6 +113,10 @@ export const FACE_EYE_OPTIONS: readonly FaceEyeStyle[] = [
   'happy',
   'sleepy',
   'sparkle',
+  'wink',
+  'determined',
+  'star',
+  'cool',
 ] as const;
 
 export const FACE_NOSE_OPTIONS: readonly FaceNoseStyle[] = [
@@ -67,6 +130,26 @@ export const FACE_MOUTH_OPTIONS: readonly FaceMouthStyle[] = [
   'cat',
   'calm',
   'grin',
+  'open_o',
+  'smirk',
+  'tongue',
+  'wavy',
+] as const;
+
+export const FACE_EYEBROW_OPTIONS: readonly FaceEyebrowStyle[] = [
+  'none',
+  'soft',
+  'thick',
+  'determined',
+  'worried',
+] as const;
+
+export const FACE_CHEEK_OPTIONS: readonly FaceCheekStyle[] = [
+  'none',
+  'blush',
+  'star',
+  'heart',
+  'bandaid',
 ] as const;
 
 /**
@@ -110,18 +193,17 @@ export function createRandomAppearance(): CharacterAppearance {
       ? ['rabbit', 'rabbit', 'dot']
       : ['dot', 'dot', 'triangle'];
 
-  // 처음 입장할 때 빈손보다 이미 제작된 GLB나 귀여운 휴대 악기를 들고 나오면 더 즐거움
+  // 처음 입장할 때 캐릭터가 장착 가능한 휴대형 악기(尺 2·4·6, 沖, パーランクー, チャッパ) 중 하나를 랜덤 배정
   const starterInstruments: readonly EquippedInstrumentId[] = [
     'shaku_2',
     'shaku_4',
     'shaku_6',
     'oki',
-    'shime',
     'paranku',
-    'fue',
     'chappa',
   ];
 
+  const hasBlush = Math.random() < 0.78;
   const face: CharacterFaceConfig = {
     eyes: pickRandom(FACE_EYE_OPTIONS),
     eyeScale: randomRange(0.9, 1.15),
@@ -133,7 +215,9 @@ export function createRandomAppearance(): CharacterAppearance {
     mouth: pickRandom(FACE_MOUTH_OPTIONS),
     mouthScale: randomRange(0.9, 1.15),
     mouthY: Math.round(randomRange(-4, 4)),
-    blush: Math.random() < 0.78,
+    blush: hasBlush,
+    eyebrows: 'none',
+    cheekStyle: hasBlush ? 'blush' : 'none',
   };
 
   return {
@@ -141,6 +225,7 @@ export function createRandomAppearance(): CharacterAppearance {
     hair: pickRandom(HAIR_STYLE_OPTIONS),
     equippedInstrument: pickRandom(starterInstruments),
     face,
+    accessories: {},
   };
 }
 
@@ -169,14 +254,44 @@ function sanitizeAppearance(raw: unknown): CharacterAppearance | null {
     ? (candidate.hair as CharacterHairStyle)
     : 'hair_hachimaki';
 
+  // 기존 저장 데이터 호환: 통합/제외된 예전 악기 ID를 현재 장착 가능 목록으로 안전하게 변환
+  const rawInst = candidate.equippedInstrument as string | undefined;
+  const normalizedInst =
+    rawInst === 'eisa'
+      ? 'oki'
+      : rawInst === 'shaku_5' || rawInst === 'katsugi'
+        ? 'shaku_4'
+        : rawInst === 'shime' ||
+            rawInst === 'hira' ||
+            rawInst === 'chu' ||
+            rawInst === 'odaiko' ||
+            rawInst === 'taru' ||
+            rawInst === 'fue' ||
+            rawInst === 'jangara' ||
+            rawInst === 'chiki' ||
+            rawInst === 'suzu' ||
+            rawInst === 'uchiwa'
+          ? 'none'
+          : rawInst;
+
   const equippedInstrument = EQUIPPED_INSTRUMENT_OPTIONS.includes(
-    candidate.equippedInstrument as EquippedInstrumentId
+    normalizedInst as EquippedInstrumentId
   )
-    ? (candidate.equippedInstrument as EquippedInstrumentId)
+    ? (normalizedInst as EquippedInstrumentId)
     : 'shaku_4';
 
   const rawFace = candidate.face as Partial<CharacterFaceConfig> | undefined;
   if (!rawFace || typeof rawFace !== 'object') return null;
+
+  const blush = typeof rawFace.blush === 'boolean' ? rawFace.blush : true;
+  const eyebrows = FACE_EYEBROW_OPTIONS.includes(rawFace.eyebrows as FaceEyebrowStyle)
+    ? (rawFace.eyebrows as FaceEyebrowStyle)
+    : 'none';
+  const cheekStyle = FACE_CHEEK_OPTIONS.includes(rawFace.cheekStyle as FaceCheekStyle)
+    ? (rawFace.cheekStyle as FaceCheekStyle)
+    : blush
+      ? 'blush'
+      : 'none';
 
   const face: CharacterFaceConfig = {
     eyes: FACE_EYE_OPTIONS.includes(rawFace.eyes as FaceEyeStyle)
@@ -210,14 +325,29 @@ function sanitizeAppearance(raw: unknown): CharacterAppearance | null {
         : 1,
     mouthY:
       typeof rawFace.mouthY === 'number' ? clamp(rawFace.mouthY, -10, 10) : 0,
-    blush: typeof rawFace.blush === 'boolean' ? rawFace.blush : true,
+    blush: cheekStyle === 'blush',
+    eyebrows,
+    cheekStyle,
   };
+
+  // 슬롯별 장식 ID 검증 및 정규화
+  const accessories: CharacterAccessoriesConfig = {};
+  if (candidate.accessories && typeof candidate.accessories === 'object') {
+    for (const slot of ACCESSORY_SLOTS) {
+      const rawAccId = candidate.accessories[slot];
+      const item = getAccessoryById(rawAccId);
+      if (item && item.slot === slot) {
+        accessories[slot] = item.id;
+      }
+    }
+  }
 
   return {
     groupId: migratedGroupId,
     hair,
     equippedInstrument,
     face,
+    accessories,
   };
 }
 

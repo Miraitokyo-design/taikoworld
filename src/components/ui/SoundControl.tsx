@@ -67,20 +67,14 @@ export function SoundControl({
 
   const effectivePlayerOn = isPlayerSoundOn && playerVolume > 0;
   const effectiveNpcOn = isNpcSoundOn && npcVolume > 0;
+  const isMutedAll = !effectivePlayerOn && !effectiveNpcOn;
+  const isAllOn = effectivePlayerOn && effectiveNpcOn;
 
-  const soundIcon =
-    !effectivePlayerOn && !effectiveNpcOn
-      ? '🔇'
-      : effectivePlayerOn && effectiveNpcOn
-      ? '🔊'
-      : '🔉';
-
-  const soundLabel =
-    !effectivePlayerOn && !effectiveNpcOn
-      ? t('sound.statusMuted')
-      : effectivePlayerOn && effectiveNpcOn
-      ? t('sound.statusAll')
-      : t('sound.statusPartial');
+  const soundLabel = isMutedAll
+    ? t('sound.statusMuted')
+    : isAllOn
+    ? t('sound.statusAll')
+    : t('sound.statusPartial');
 
   return (
     <div
@@ -95,7 +89,33 @@ export function SoundControl({
         aria-expanded={isOpen}
         aria-label={t('sound.openAria')}
       >
-        <span aria-hidden="true">{soundIcon}</span>
+        {/* 이모지 대신 선형 SVG 아이콘으로 음소거/부분/전체 소리 상태 표현 */}
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+          {isMutedAll ? (
+            <>
+              <line x1="22" y1="9" x2="16" y2="15" />
+              <line x1="16" y1="9" x2="22" y2="15" />
+            </>
+          ) : isAllOn ? (
+            <>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+            </>
+          ) : (
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+          )}
+        </svg>
         <span className="mute-toggle-label">{soundLabel}</span>
       </button>
 

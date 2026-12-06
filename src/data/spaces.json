@@ -12,11 +12,12 @@
     },
     "obstacles": [
       { "id": "main_taiko", "type": "circle", "x": -6.0, "z": 0.5, "radius": 1.15 },
-      { "id": "taiko_slot_01", "type": "circle", "x": -8.4, "z": -4.0, "radius": 0.72 },
-      { "id": "taiko_slot_02", "type": "circle", "x": -3.8, "z": -2.6, "radius": 0.72 },
-      { "id": "taiko_slot_03", "type": "circle", "x": -11.0, "z": 0.4, "radius": 0.72 },
-      { "id": "taiko_slot_04", "type": "circle", "x": -8.1, "z": 5.0, "radius": 0.72 },
-      { "id": "taiko_slot_05", "type": "circle", "x": -2.8, "z": 3.0, "radius": 0.72 },
+      { "id": "taiko_slot_01", "type": "circle", "x": -8.4, "z": -4.0, "radius": 0.85 },
+      { "id": "taiko_slot_04", "type": "circle", "x": -8.1, "z": 5.0, "radius": 0.65 },
+      { "id": "taiko_slot_05", "type": "circle", "x": -2.8, "z": 3.0, "radius": 0.8 },
+      { "id": "taiko_shaku_2_01", "type": "circle", "x": -9.8, "z": 7.6, "radius": 0.55 },
+      { "id": "taiko_shaku_4_01", "type": "circle", "x": -7.5, "z": 7.95, "radius": 0.6 },
+      { "id": "taiko_shaku_6_01", "type": "circle", "x": -5.1, "z": 7.5, "radius": 0.65 },
       { "id": "hideout_tsurukamekai", "type": "circle", "x": -8.2, "z": -10.8, "radius": 2.2 },
       { "id": "hideout_tentaikomai", "type": "circle", "x": 3.2, "z": -11.8, "radius": 2.6 },
       { "id": "hideout_koala_upcoming", "type": "circle", "x": 12.4, "z": -3.2, "radius": 2.1 },
@@ -29,38 +30,7 @@
       { "id": "tree_07", "type": "circle", "x": 11.4, "z": 5.6, "radius": 0.85 },
       { "id": "tree_08", "type": "circle", "x": 11.8, "z": 1.2, "radius": 0.85 }
     ],
-    "zonePlaceholders": [
-      {
-        "id": "taiko_slot_01",
-        "position": [-8.4, 0, -4.0],
-        "size": [0.95, 1.35, 0.95],
-        "color": "#8ea8c3"
-      },
-      {
-        "id": "taiko_slot_02",
-        "position": [-3.8, 0, -2.6],
-        "size": [0.95, 1.35, 0.95],
-        "color": "#8ea8c3"
-      },
-      {
-        "id": "taiko_slot_03",
-        "position": [-11.0, 0, 0.4],
-        "size": [0.95, 1.35, 0.95],
-        "color": "#8ea8c3"
-      },
-      {
-        "id": "taiko_slot_04",
-        "position": [-8.1, 0, 5.0],
-        "size": [1.0, 0.98, 1.0],
-        "color": "#c5937a"
-      },
-      {
-        "id": "taiko_slot_05",
-        "position": [-2.8, 0, 3.0],
-        "size": [1.0, 0.98, 1.0],
-        "color": "#c5937a"
-      }
-    ],
+    "zonePlaceholders": [],
     "hideouts": [
       {
         "id": "hideout_tsurukamekai",

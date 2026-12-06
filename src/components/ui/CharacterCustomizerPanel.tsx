@@ -1,21 +1,35 @@
 import { useEffect, useState } from 'react';
 import type {
+  AccessorySlot,
+  CharacterAccessoriesConfig,
   CharacterAppearance,
   CharacterFaceConfig,
   CharacterHairStyle,
   EquippedInstrumentId,
+  FaceCheekStyle,
   FaceEyeStyle,
+  FaceEyebrowStyle,
   FaceMouthStyle,
   FaceNoseStyle,
 } from '../../types/content';
 import { useI18n } from '../../i18n/I18nContext';
 import { localizeGroup } from '../../i18n/localizeData';
 import {
+  ACCESSORY_SLOTS,
+  FACE_CHEEK_OPTIONS,
+  FACE_EYEBROW_OPTIONS,
+  FACE_EYE_OPTIONS,
+  FACE_MOUTH_OPTIONS,
+  FACE_NOSE_OPTIONS,
   TAIKO_GROUPS,
   createRandomAppearance,
+  getAccessoriesBySlot,
   getTaikoGroupById,
 } from '../../utils/characterAppearance';
-import { serializeFaceCode } from '../../utils/memberSheetLoader';
+import {
+  serializeAccessoryCode,
+  serializeFaceCode,
+} from '../../utils/memberSheetLoader';
 
 interface CharacterCustomizerPanelProps {
   /** 현재 게스트 캐릭터의 5-레이어 외형 설정 */
@@ -32,43 +46,32 @@ interface CharacterCustomizerPanelProps {
   onClose: () => void;
 }
 
-type CustomizerTab = 'group' | 'face' | 'hair' | 'instrument';
+type CustomizerTab = 'group' | 'face' | 'hair' | 'accessory' | 'instrument';
 
-const HAIR_OPTIONS: Array<{ id: CharacterHairStyle; emoji: string }> = [
-  { id: 'hair_hachimaki', emoji: '🎀' },
-  { id: 'hair_bun', emoji: '🍡' },
-  { id: 'hair_bob', emoji: '💇' },
-  { id: 'hair_spiky', emoji: '⚡' },
-  { id: 'hair_cap', emoji: '🧢' },
-  { id: 'hair_none', emoji: '✨' },
+const HAIR_OPTIONS: Array<{ id: CharacterHairStyle }> = [
+  { id: 'hair_hachimaki' },
+  { id: 'hair_bun' },
+  { id: 'hair_bob' },
+  { id: 'hair_spiky' },
+  { id: 'hair_cap' },
+  { id: 'hair_none' },
 ];
 
 const INSTRUMENT_IDS: readonly EquippedInstrumentId[] = [
   'shaku_2',
   'shaku_4',
-  'shaku_5',
   'shaku_6',
   'oki',
-  'eisa',
-  'katsugi',
-  'shime',
-  'hira',
-  'chu',
-  'odaiko',
-  'taru',
   'paranku',
-  'fue',
   'chappa',
-  'jangara',
-  'chiki',
-  'suzu',
-  'uchiwa',
   'none',
 ];
 
-const EYE_IDS: readonly FaceEyeStyle[] = ['round', 'sparkle', 'happy', 'sleepy'];
-const NOSE_IDS: readonly FaceNoseStyle[] = ['rabbit', 'dot', 'triangle'];
-const MOUTH_IDS: readonly FaceMouthStyle[] = ['smile', 'cat', 'grin', 'calm'];
+const EYE_IDS: readonly FaceEyeStyle[] = FACE_EYE_OPTIONS;
+const NOSE_IDS: readonly FaceNoseStyle[] = FACE_NOSE_OPTIONS;
+const MOUTH_IDS: readonly FaceMouthStyle[] = FACE_MOUTH_OPTIONS;
+const EYEBROW_IDS: readonly FaceEyebrowStyle[] = FACE_EYEBROW_OPTIONS;
+const CHEEK_IDS: readonly FaceCheekStyle[] = FACE_CHEEK_OPTIONS;
 
 /**
  * 화면 하단 [🎨 꾸미기] 버튼을 눌렀을 때 열리는 실시간 3D 캐릭터 커스터마이징 패널 컴포넌트
@@ -84,6 +87,7 @@ export function CharacterCustomizerPanel({
   const { lang, t } = useI18n();
   const [activeTab, setActiveTab] = useState<CustomizerTab>('group');
   const [copyFeedback, setCopyFeedback] = useState<string | null>(null);
+  const [accCopyFeedback, setAccCopyFeedback] = useState<string | null>(null);
 
   const currentGroup = localizeGroup(getTaikoGroupById(appearance.groupId), lang);
 
@@ -122,6 +126,40 @@ export function CharacterCustomizerPanel({
       setCopyFeedback(t('customizer.copyShown'));
     }
     window.setTimeout(() => setCopyFeedback(null), 2600);
+  };
+
+  const updateAccessorySlot = (slot: AccessorySlot, itemId: string | null) => {
+    const nextAccessories: CharacterAccessoriesConfig = {
+      ...(appearance.accessories ?? {}),
+    };
+    if (!itemId || itemId === 'none') {
+      delete nextAccessories[slot];
+    } else {
+      nextAccessories[slot] = itemId;
+    }
+    onChangeAppearance({
+      ...appearance,
+      accessories: nextAccessories,
+    });
+  };
+
+  const handleClearAccessories = () => {
+    onChangeAppearance({
+      ...appearance,
+      accessories: {},
+    });
+  };
+
+  const handleCopyAccessoryCode = async () => {
+    const accCode = serializeAccessoryCode(appearance.accessories);
+    try {
+      await navigator.clipboard.writeText(accCode);
+      setAccCopyFeedback(t('customizer.copyAccessorySuccess'));
+    } catch {
+      window.prompt(t('customizer.copyAccessoryPrompt'), accCode);
+      setAccCopyFeedback(t('customizer.copyAccessoryShown'));
+    }
+    window.setTimeout(() => setAccCopyFeedback(null), 2600);
   };
 
   return (
@@ -193,7 +231,7 @@ export function CharacterCustomizerPanel({
           </div>
         </div>
 
-        {/* 4개 카테고리 탭 */}
+        {/* 5개 카테고리 탭 */}
         <div className="customizer-tabs" role="tablist">
           <button
             type="button"
@@ -221,6 +259,15 @@ export function CharacterCustomizerPanel({
             onClick={() => setActiveTab('hair')}
           >
             {t('customizer.tabHair')}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'accessory'}
+            className={`customizer-tab-btn ${activeTab === 'accessory' ? 'is-active' : ''}`}
+            onClick={() => setActiveTab('accessory')}
+          >
+            {t('customizer.tabAccessory')}
           </button>
           <button
             type="button"
@@ -337,6 +384,25 @@ export function CharacterCustomizerPanel({
               </div>
 
               <div className="customizer-block">
+                <div className="customizer-label">{t('customizer.eyebrowLabel')}</div>
+                <div className="customizer-chip-grid customizer-chip-grid--3">
+                  {EYEBROW_IDS.map((browId) => {
+                    const currentBrow = appearance.face.eyebrows ?? 'none';
+                    return (
+                      <button
+                        key={browId}
+                        type="button"
+                        className={`customizer-chip ${currentBrow === browId ? 'is-selected' : ''}`}
+                        onClick={() => updateFace({ eyebrows: browId })}
+                      >
+                        {t(`customizer.eyebrows.${browId}`)}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="customizer-block">
                 <div className="customizer-label">{t('customizer.noseLabel')}</div>
                 <div className="customizer-chip-grid customizer-chip-grid--3">
                   {NOSE_IDS.map((noseId) => (
@@ -415,14 +481,29 @@ export function CharacterCustomizerPanel({
                   </label>
                 </div>
 
-                <label className="customizer-toggle-row">
-                  <span>{t('customizer.blushToggle')}</span>
-                  <input
-                    type="checkbox"
-                    checked={appearance.face.blush}
-                    onChange={(e) => updateFace({ blush: e.target.checked })}
-                  />
-                </label>
+                <div className="customizer-label">{t('customizer.cheekLabel')}</div>
+                <div className="customizer-chip-grid customizer-chip-grid--3">
+                  {CHEEK_IDS.map((cheekId) => {
+                    const currentCheek =
+                      appearance.face.cheekStyle ??
+                      (appearance.face.blush ? 'blush' : 'none');
+                    return (
+                      <button
+                        key={cheekId}
+                        type="button"
+                        className={`customizer-chip ${currentCheek === cheekId ? 'is-selected' : ''}`}
+                        onClick={() =>
+                          updateFace({
+                            cheekStyle: cheekId,
+                            blush: cheekId === 'blush',
+                          })
+                        }
+                      >
+                        {t(`customizer.cheeks.${cheekId}`)}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
               <div className="customizer-sheet-helper">
@@ -449,7 +530,7 @@ export function CharacterCustomizerPanel({
                   <button
                     key={opt.id}
                     type="button"
-                    className={`customizer-chip customizer-chip--tall ${
+                    className={`customizer-chip ${
                       appearance.hair === opt.id ? 'is-selected' : ''
                     }`}
                     onClick={() =>
@@ -459,7 +540,6 @@ export function CharacterCustomizerPanel({
                       })
                     }
                   >
-                    <span className="customizer-chip-emoji">{opt.emoji}</span>
                     <span>{t(`customizer.hair.${opt.id}`)}</span>
                   </button>
                 ))}
@@ -467,7 +547,64 @@ export function CharacterCustomizerPanel({
             </div>
           )}
 
-          {/* 4) 장비 타이코 / 악기 탭 */}
+          {/* 4) 귀·소매·안경·등·풀헬멧 장식 탭 */}
+          {activeTab === 'accessory' && (
+            <div className="customizer-section">
+              <p className="customizer-hint">{t('customizer.accessoryHint')}</p>
+              {ACCESSORY_SLOTS.map((slot) => {
+                const slotItems = getAccessoriesBySlot(slot, { guestOnly: true });
+                const currentId = appearance.accessories?.[slot] ?? 'none';
+                return (
+                  <div key={slot} className="customizer-block">
+                    <div className="customizer-label">
+                      {t(`customizer.accessorySlots.${slot}`)}
+                    </div>
+                    <div className="customizer-chip-grid customizer-chip-grid--3">
+                      <button
+                        type="button"
+                        className={`customizer-chip ${currentId === 'none' ? 'is-selected' : ''}`}
+                        onClick={() => updateAccessorySlot(slot, 'none')}
+                      >
+                        {t('customizer.accessories.none')}
+                      </button>
+                      {slotItems.map((item) => (
+                        <button
+                          key={item.id}
+                          type="button"
+                          className={`customizer-chip ${currentId === item.id ? 'is-selected' : ''}`}
+                          onClick={() => updateAccessorySlot(slot, item.id)}
+                        >
+                          {t(`customizer.accessories.${item.id}`)}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
+
+              <div className="customizer-sheet-helper" style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                <button
+                  type="button"
+                  className="customizer-preview-btn"
+                  onClick={handleClearAccessories}
+                >
+                  {t('customizer.clearAccessories')}
+                </button>
+                <button
+                  type="button"
+                  className="customizer-copy-btn"
+                  onClick={() => void handleCopyAccessoryCode()}
+                >
+                  {t('customizer.copyAccessoryCodeBtn')}
+                </button>
+                {accCopyFeedback && (
+                  <div className="customizer-copy-feedback">{accCopyFeedback}</div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* 5) 장비 타이코 / 악기 탭 */}
           {activeTab === 'instrument' && (
             <div className="customizer-section">
               <p className="customizer-hint">{t('customizer.instrumentHint')}</p>

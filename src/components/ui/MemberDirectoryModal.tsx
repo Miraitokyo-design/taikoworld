@@ -52,7 +52,6 @@ export function MemberDirectoryModal({
       >
         <div className="modal-header">
           <div>
-            <div className="modal-kicker">{t('members.directoryKicker')}</div>
             <h2 className="modal-title">{t('members.directoryTitle')}</h2>
           </div>
           <div className="modal-header-actions">

@@ -1,0 +1,121 @@
+/**
+ * Taiko World — Hallmark "Washi · Sumi · Shu" 디자인 토큰 (Tokens Only)
+ * -------------------------------------------------------------------------
+ * 왜 이렇게 분리하나요?
+ * - 웹사이트 전역에서 사용하는 색상·글꼴·둥근 모서리·그림자 값을 이 파일 맨 위(:root)에
+ *   한 번만 약속해 두면, 3,000줄이 넘는 CSS 곳곳에 임의의 색상 코드(#...)를 중복해서
+ *   적지 않아도 되고 나중에 분위기를 바꿀 때도 여기만 수정하면 전체가 통일됩니다.
+ * - 컨셉: 화지(和紙 · 따뜻한 미색 종이) + 먹색(墨 · 짙은 잉크) + 주홍(朱 · 타이코 인장)
+ */
+
+:root {
+  /* ========================================
+     1. 배경 & 표면 (Surfaces · 화지 질감)
+     ======================================== */
+  /** 3D 캔버스 로딩 전 기본 하늘 배경색 */
+  --surface-sky: #cde9f6;
+  /** 모달과 카드의 기본 화지(와시) 배경 */
+  --surface-paper: #fbf8f1;
+  /** 3D 월드 위에 뜨는 반투명 화지 HUD 배경 */
+  --surface-paper-glass: rgba(251, 248, 241, 0.92);
+  /** 입력창, 선택된 탭, 강조 카드의 밝은 표면 */
+  --surface-elevated: #ffffff;
+  /** 캘린더 바, 보조 패널 등 한 단계 안쪽 배경 */
+  --surface-subtle: #f3ede0;
+  /** 닫기 버튼, 비활성 태그 등 차분한 미색 표면 */
+  --surface-muted: #eae1cf;
+  /** 주홍(朱) 강조 영역의 연한 배경 틴트 */
+  --surface-tint-shu: #fdf1ec;
+  /** 카메(龜 · 청록) 보조 영역의 연한 배경 틴트 */
+  --surface-tint-kame: #edf7f5;
+  /** 따뜻한 황토빛 배지/안내 배경 틴트 */
+  --surface-tint-ochre: #f7efe0;
+
+  /* ========================================
+     2. 텍스트 먹색 (Ink)
+     ======================================== */
+  /** 제목 및 핵심 본문용 짙은 먹색 */
+  --ink-primary: #231e19;
+  /** 부연 설명과 목록 라벨용 중간 먹색 */
+  --ink-secondary: #544a40;
+  /** 보조 힌트, 단축키, 비활성 설명용 옅은 먹색 */
+  --ink-muted: #7c7063;
+  /** 진한 주홍/청록 버튼 위의 밝은 글씨 */
+  --ink-inverse: #fbf8f1;
+
+  /* ========================================
+     3. 포인트 색상 (Accents · 주홍 & 청록)
+     ======================================== */
+  /** 대표 강조색 — 타이코 붉은 북테·인장 느낌의 주홍(朱) */
+  --accent-shu: #c83e2b;
+  /** 주홍 호버/눌림 진한 톤 */
+  --accent-shu-hover: #a93121;
+  /** 주홍 배경 위 진한 대비 텍스트용 톤 */
+  --accent-shu-deep: #7a2216;
+  /** 보조 강조색 — 鶴亀会 시메·소나무 계열의 청록(緑青) */
+  --accent-kame: #237a70;
+  /** 청록 호버/진한 톤 */
+  --accent-kame-hover: #1a6159;
+  /** 뱃지·나무 테두리용 따뜻한 황토 포인트 */
+  --accent-ochre: #8f5426;
+  /** 캘린더 토요일 등 차분한 청색 포인트 */
+  --accent-sat: #2f6db8;
+
+  /* ========================================
+     4. 테두리 & 구분선 (Borders)
+     ======================================== */
+  /** 아주 얇은 먹선 구분선 */
+  --border-hairline: rgba(35, 30, 25, 0.1);
+  /** 기본 카드·버튼 테두리 */
+  --border-subtle: #e3d8c5;
+  /** 입력창 포커스·활성 요소 테두리 */
+  --border-strong: #cbbba2;
+  /** 주홍 계열 카드/칩 테두리 */
+  --border-shu: rgba(200, 62, 43, 0.3);
+  /** 청록 계열 카드/칩 테두리 */
+  --border-kame: rgba(35, 122, 112, 0.3);
+
+  /* ========================================
+     5. 타이포그래피 (Fonts · Scale · Leading)
+     ======================================== */
+  /** 이전 버전과 비교하기 위해 기존 시스템 기본 고딕 계열을 유지 (추후 필요 시 명조/웹폰트 전환 가능) */
+  --font-display: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo',
+    'Pretendard', 'Noto Sans KR', sans-serif;
+  /** 본문 및 UI 조작 요소용 시스템 기본 고딕 계열 */
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo',
+    'Pretendard', 'Noto Sans KR', sans-serif;
+  /** 단축키 캡·수치 코드용 고정폭 글꼴 */
+  --font-mono: 'SFMono-Regular', ui-monospace, 'Menlo', 'Monaco', monospace;
+
+  --text-xs: 11px;
+  --text-sm: 12.5px;
+  --text-base: 14px;
+  --text-md: 16px;
+  --text-lg: 20px;
+  --text-xl: 26px;
+
+  --leading-tight: 1.25;
+  --leading-normal: 1.55;
+  --leading-relaxed: 1.65;
+
+  /* ========================================
+     6. 둥글기 · 그림자 · 모션 (Shape & Depth)
+     ======================================== */
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+
+  --shadow-sm: 0 2px 8px rgba(35, 30, 25, 0.08);
+  --shadow-md: 0 8px 22px rgba(35, 30, 25, 0.14);
+  --shadow-lg: 0 20px 44px rgba(26, 22, 18, 0.24);
+  --shadow-shu: 0 8px 20px rgba(200, 62, 43, 0.28);
+
+  /** 모달/입장 화면 뒤 반투명 먹빛 가림막 */
+  --backdrop-scrim: rgba(26, 22, 18, 0.42);
+
+  --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 140ms;
+  --duration-base: 220ms;
+}

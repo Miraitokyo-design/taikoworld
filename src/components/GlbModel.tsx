@@ -1,9 +1,9 @@
 import { Component, Suspense, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
-import { useThree } from '@react-three/fiber';
+import { createPortal, useThree } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
 import { Mesh, MeshStandardMaterial, PMREMGenerator } from 'three';
-import type { Material, Texture, WebGLRenderer } from 'three';
+import type { Material, Object3D, Texture, WebGLRenderer } from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { applyRimLightToObject } from '../utils/rimLight';
 
@@ -138,6 +138,80 @@ function getOrCreateMetallicEnvMap(gl: WebGLRenderer): Texture {
 }
 
 /**
+ * 정적 GLB 씬을 안전 복제하고, 림라이트 · 금속 반사맵 · metalnessMap 과발광 방지를 한 번에 준비하는 공용 헬퍼
+ * - LoadedGlbMesh와 LoadedSocketMountedGlb가 동일한 재질 처리 규칙을 공유합니다.
+ */
+function prepareStaticGlbScene(
+  sourceScene: Object3D,
+  gl: WebGLRenderer,
+  rimLight: boolean
+): { clonedScene: Object3D; disposableMaterials: Material[] } {
+  const cloned = sourceScene.clone(true);
+  const tracked: Material[] = rimLight ? applyRimLightToObject(cloned) : [];
+  const alreadyCloned = new Set<Material>(tracked);
+  const clonedForMetal = new Map<Material, Material>();
+
+  /**
+   * 금속 재질 반사맵 적용 및 텍스처 기반(metalnessMap) 재질 과발광 방지 처리
+   * - metalnessMap이 있는 악기(沖, 締め, 尺 据台 등)에 RoomEnvironment envMap을 씌우면
+   *   환경광·Bloom에 휩쓸려 하얗게 타므로 envMap은 제외하고 metalness 상한만 0.45로 낮춥니다.
+   * - 단색 금속 소품(metalnessMap 없음, 예: 크리스마스 오너먼트)은 RoomEnvironment 반사맵을 유지합니다.
+   */
+  const configureMaterialReflection = (mat: Material): Material => {
+    if (!(mat instanceof MeshStandardMaterial)) return mat;
+
+    if (mat.metalnessMap) {
+      if (alreadyCloned.has(mat)) {
+        mat.metalness = Math.min(mat.metalness, 0.45);
+        mat.needsUpdate = true;
+        return mat;
+      }
+
+      const cached = clonedForMetal.get(mat);
+      if (cached) return cached;
+
+      const matClone = mat.clone();
+      matClone.metalness = Math.min(matClone.metalness, 0.45);
+      matClone.needsUpdate = true;
+      clonedForMetal.set(mat, matClone);
+      tracked.push(matClone);
+      return matClone;
+    }
+
+    if (mat.metalness <= 0.35 || mat.envMap) return mat;
+
+    if (alreadyCloned.has(mat)) {
+      mat.envMap = getOrCreateMetallicEnvMap(gl);
+      mat.envMapIntensity = 0.9;
+      mat.needsUpdate = true;
+      return mat;
+    }
+
+    const cached = clonedForMetal.get(mat);
+    if (cached) return cached;
+
+    const matClone = mat.clone();
+    matClone.envMap = getOrCreateMetallicEnvMap(gl);
+    matClone.envMapIntensity = 0.9;
+    matClone.needsUpdate = true;
+    clonedForMetal.set(mat, matClone);
+    tracked.push(matClone);
+    return matClone;
+  };
+
+  cloned.traverse((obj) => {
+    if (!(obj instanceof Mesh) || !obj.material) return;
+    if (Array.isArray(obj.material)) {
+      obj.material = obj.material.map((m) => configureMaterialReflection(m));
+    } else {
+      obj.material = configureMaterialReflection(obj.material);
+    }
+  });
+
+  return { clonedScene: cloned, disposableMaterials: tracked };
+}
+
+/**
  * 실제 GLB 파일을 drei의 useGLTF로 불러와 복제(clone)해 렌더링하는 내부 컴포넌트
  * - 정적 모델(공간·아지트·소품·무기)용으로 clone(true)을 사용합니다.
  * - 뼈대가 있는 스킨드 캐릭터는 SkinnedCharacterGlb(SkeletonUtils.clone)를 사용합니다.
@@ -155,46 +229,10 @@ function LoadedGlbMesh({
   const { scene } = useGLTF(url);
 
   // 원본 GLTF 캐시를 보호하기 위해 씬을 복제하고, 경량 림라이트 및 금속 반사맵을 안전하게 주입
-  const { clonedScene, disposableMaterials } = useMemo(() => {
-    const cloned = scene.clone(true);
-    const tracked: Material[] = rimLight ? applyRimLightToObject(cloned) : [];
-    const alreadyCloned = new Set<Material>(tracked);
-    const clonedForMetal = new Map<Material, Material>();
-
-    const ensureMetalEnvMap = (mat: Material): Material => {
-      if (!(mat instanceof MeshStandardMaterial)) return mat;
-      if (mat.metalness <= 0.35 || mat.envMap) return mat;
-
-      if (alreadyCloned.has(mat)) {
-        mat.envMap = getOrCreateMetallicEnvMap(gl);
-        mat.envMapIntensity = 0.9;
-        mat.needsUpdate = true;
-        return mat;
-      }
-
-      const cached = clonedForMetal.get(mat);
-      if (cached) return cached;
-
-      const matClone = mat.clone();
-      matClone.envMap = getOrCreateMetallicEnvMap(gl);
-      matClone.envMapIntensity = 0.9;
-      matClone.needsUpdate = true;
-      clonedForMetal.set(mat, matClone);
-      tracked.push(matClone);
-      return matClone;
-    };
-
-    cloned.traverse((obj) => {
-      if (!(obj instanceof Mesh) || !obj.material) return;
-      if (Array.isArray(obj.material)) {
-        obj.material = obj.material.map((m) => ensureMetalEnvMap(m));
-      } else {
-        obj.material = ensureMetalEnvMap(obj.material);
-      }
-    });
-
-    return { clonedScene: cloned, disposableMaterials: tracked };
-  }, [gl, scene, rimLight]);
+  const { clonedScene, disposableMaterials } = useMemo(
+    () => prepareStaticGlbScene(scene, gl, rimLight),
+    [gl, scene, rimLight]
+  );
 
   useEffect(() => {
     return () => {
@@ -205,6 +243,52 @@ function LoadedGlbMesh({
   }, [disposableMaterials]);
 
   return <primitive object={clonedScene} scale={scale} />;
+}
+
+/**
+ * 받침대 GLB(standUrl) 내부의 소켓 노드(예: "Socket_Drum")를 찾아
+ * 북 GLB(drumUrl)를 포털로 자동 결합하는 내부 컴포넌트
+ */
+function LoadedSocketMountedGlb({
+  standUrl,
+  drumUrl,
+  socketName = 'Socket_Drum',
+  scale = 1,
+  rimLight = false,
+}: {
+  standUrl: string;
+  drumUrl: string;
+  socketName?: string;
+  scale?: number;
+  rimLight?: boolean;
+}) {
+  const gl = useThree((s) => s.gl);
+  const { scene } = useGLTF(standUrl);
+
+  const { clonedScene, disposableMaterials, drumSocket } = useMemo(() => {
+    const prepared = prepareStaticGlbScene(scene, gl, rimLight);
+    const foundSocket = prepared.clonedScene.getObjectByName(socketName) ?? null;
+    return { ...prepared, drumSocket: foundSocket };
+  }, [gl, scene, rimLight, socketName]);
+
+  useEffect(() => {
+    return () => {
+      for (const mat of disposableMaterials) {
+        mat.dispose();
+      }
+    };
+  }, [disposableMaterials]);
+
+  return (
+    <group scale={scale}>
+      <primitive object={clonedScene} />
+      {drumSocket &&
+        createPortal(
+          <GlbModel url={drumUrl} rimLight={rimLight} fallback={null} />,
+          drumSocket
+        )}
+    </group>
+  );
 }
 
 /**
@@ -222,6 +306,55 @@ export function GlbModel({ url, fallback, scale = 1, rimLight = false }: GlbMode
     <ModelErrorBoundary fallback={fallback}>
       <Suspense fallback={fallback}>
         <LoadedGlbMesh url={url} scale={scale} rimLight={rimLight} />
+      </Suspense>
+    </ModelErrorBoundary>
+  );
+}
+
+interface SocketMountedGlbProps {
+  /** 받침대 GLB 경로 (예: "/models/instruments/stand_shaku_6.glb") */
+  standUrl: string;
+  /** 받침대 위 Socket_Drum 노드에 올릴 북 GLB 경로 (예: "/models/instruments/inst_shaku_6.glb") */
+  drumUrl: string;
+  /** 받침대 내부 소켓 노드 이름 (기본값: "Socket_Drum") */
+  socketName?: string;
+  /** 전체 조립 모델 스케일 배율 (기본값 1) */
+  scale?: number;
+  /** 경량 프레넬 림라이트 적용 여부 */
+  rimLight?: boolean;
+  /** 어느 한쪽이라도 파일이 아직 없거나 로드 실패 시 표시할 대체 컴포넌트 */
+  fallback: ReactNode;
+}
+
+/**
+ * 받침대 GLB(`stand_shaku_*.glb`)를 로드한 뒤 내부 `Socket_Drum` 소켓에 북 GLB(`inst_shaku_*.glb`)를 자동 결합하는 컴포넌트
+ * - 캐릭터의 5개 소켓(`Socket_Head` 등)과 동일한 포털 패턴으로 동작해, 북 모델을 정중앙 원점 `(0, 0, 0)` 그대로 재사용합니다.
+ */
+export function SocketMountedGlb({
+  standUrl,
+  drumUrl,
+  socketName = 'Socket_Drum',
+  scale = 1,
+  rimLight = false,
+  fallback,
+}: SocketMountedGlbProps) {
+  const isStandAvailable = useAssetAvailability(standUrl);
+  const isDrumAvailable = useAssetAvailability(drumUrl);
+
+  if (!standUrl || !drumUrl || !isStandAvailable || !isDrumAvailable) {
+    return <>{fallback}</>;
+  }
+
+  return (
+    <ModelErrorBoundary fallback={fallback}>
+      <Suspense fallback={fallback}>
+        <LoadedSocketMountedGlb
+          standUrl={standUrl}
+          drumUrl={drumUrl}
+          socketName={socketName}
+          scale={scale}
+          rimLight={rimLight}
+        />
       </Suspense>
     </ModelErrorBoundary>
   );

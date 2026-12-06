@@ -166,6 +166,20 @@ Rabbit_Control_Rig (Armature 루트)
 
 ---
 
+### Layer 4.5: 모듈식 캐릭터 장식 (`public/models/accessories/`)
+
+`src/data/accessories.json`에 등록하면 캐릭터의 귀·하피 소매·눈 앞·등·머리 전체에 여러 장식을 겹쳐 붙일 수 있으며, GLB 파일이 추가되기 전에는 임시 3D 도형이 자동 표시됩니다.
+
+| 슬롯 (`slot`) | 부착 본 / 소켓 (`attachTo`) | 기본 파일명 예시 (`public/models/accessories/`) | 제작 규격 & 비고 |
+| --- | --- | --- | --- |
+| `eyewear` | `Socket_Head` (`head`) | `acc_eye_sunglasses.glb`, `acc_eye_glasses.glb` | 원점 `[0,0,0]` 중심 (`accessories.json` 오프셋 `[0,-0.17,0.21]`), ≤ `300 tris` |
+| `ear` | `DEF-ear.L.002` / `DEF-ear.R.002` (`earL` / `earR`) | `acc_ear_butterfly.glb`, `acc_ear_ribbon.glb` | 귀 움직임을 따라 흔들리는 소형 장식, 노멀맵 생략 (`20~50 KB`) |
+| `sleeve` | `DEF-forearm.L.001` / `DEF-forearm.R.001` (`sleeveL` / `sleeveR`) | `acc_sleeve_goods_star.glb` | 하피 소매에 붙이는 굿즈·키링 참 (`20~50 KB`) |
+| `back` | `Socket_Back` (`back`) | `acc_back_ribbon.glb` | 등 뒤 장식 (어깨북과 겹치지 않는 위치 권장) |
+| `fullHead` | `Socket_Head` (`head`) | `acc_head_helmet.glb` | 풀헬멧류 — `hidesHair: true`, `hidesEars: true` 설정 시 헤어·토끼 귀 자동 숨김 |
+
+---
+
 ### Layer 5: 실제 보유 타이코 · 악기 · 받침대 제작 리스트 (중복 통합 정리)
 
 `taiko_list`와 Google Drive 실제 악기 사진(17장)을 대조해 **이름만 다르고 같은 악기인 항목은 1개 모델로 통합**했습니다. 중복 모델링 없이 아래 순서대로 제작하면 됩니다.
@@ -174,17 +188,16 @@ Rabbit_Control_Rig (Armature 루트)
 
 | 상태 | 제작 파일명 (`public/models/instruments/`) | 연결 악기 / 통합 대상 | 크기 · 형태 & 실제 사진 레퍼런스 기준 배치 |
 | --- | --- | --- | --- |
-| ✅ 완료 | `inst_shaku_2.glb` | **尺2** (1척 2촌 桶胴太鼓) | 중심 원점, 밧줄 조임 통북(지름 `~0.27~0.36m`). 왼쪽 허리 카츠기 또는 `2据台(桶立台)` 거치 |
-| ✅ 완료 | `inst_shaku_4.glb` | **尺4** (1척 4촌 桶胴太鼓) | 중심 원점, 밧줄 조임 표준 어깨북(지름 `~0.33~0.42m`). 카츠기 양면 타격 |
-| ⬜ 예정 | `inst_shaku_5.glb` | **尺5** *(+ 鶴亀会 `担ぎ` 겸용 가능)* | 중심 원점, 尺4와 尺6 사이 크기(`~0.36~0.45m`). `担ぎ`는 별도 북이 아니라 카츠기 연주 호칭이므로 같은 모델 공유 가능 |
-| ✅ 완료 | `inst_shaku_6.glb` | **尺6** (1척 6촌 桶胴太鼓) | 중심 원점, 대형 오케도 다이코(지름 `~0.39~0.48m`). 카츠기 또는 `6据台(桶立台)` 세로 거치 |
-| ✅ 완료 | `inst_oki.glb` | **沖 · エイサー** (통합!) | 중심 원점, 붉은 칠 + 검은 징(`鋲打ち`) 오키나와 에이사 대북(`~0.45m`). `沖`과 `エイサー`는 동일 악기이므로 `inst_eisa.glb` 중복 제작 불필요 |
-| ✅ 완료 | `inst_shime.glb` | **〆 · 締め** (공통 시메다이코) | 바닥 원점(`y=0`), 밧줄 조임 납작 북 + X형/사각 받침대(`〆立足`/`〆座足`) 포함 높이 `~0.48m` |
-| ⬜ 예정 | `inst_strap_katsugi.glb` | **카츠기 어깨 띠** *(단색/문양 커스텀용)* | 어깨북(`尺2·4·5·6`, `沖`)용 천 스트랩 전용 모델(임시 도넛 메쉬 대체). 머티리얼 슬롯 **`Mat_Strap`** + **`0~1` 직사각형 UV**로 제작하면 웹 코드에서 단색·문양 자동 교체 지원 예정 |
-| ⬜ 예정 | `inst_hira.glb` | **平** (평태고 · 転太鼓舞) | 바닥 원점(`y=0`), 징 박기 방식의 얇고 넓은 북 + 낮은 받침대 |
-| ⬜ 예정 | `inst_paranku.glb` | **パーランクー** (파란쿠 · 転太鼓舞) | `Socket_Hand_L` (지름 `~0.21m` 붉은 테두리 + 검은 징의 얇은 **한 면** 오키나와 손북) |
-| ⬜ 예정 | `inst_fue.glb` | **笛** (시노부에 가로피리) | `Socket_Hand_R` (길이 `~0.40m`, 대나무 가로피리) |
-| ⬜ 예정 | `inst_chappa.glb` | **チャッパ** (공통 미니 심벌즈) | `Socket_Hand_L` & `R` (지름 `~0.14m` 놋쇠 미니 심벌즈) |
+| ✅ 완료 | `inst_shaku_2.glb` | **尺2** (1척 2촌 桶胴太鼓 · 캐릭터 장착용) | `33.1 KB` (Draco+WebP), 중심 원점 `[0,0,0]`, 지름 `0.266m`. 빨강 통북, 왼쪽 허리 메기 / `2据台` |
+| ✅ 완료 | `inst_shaku_4.glb` | **尺4** (1척 4촌 桶胴太鼓 · 캐릭터 장착용) | `33.6 KB` (Draco+WebP), 중심 원점 `[0,0,0]`, 지름 `0.328m`. 노랑 통북, 표준 어깨북 |
+| ✅ 완료 | `inst_shaku_6.glb` | **尺6** (1척 6촌 桶胴太鼓 · 캐릭터 장착용) | `30.8 KB` (Draco+WebP), 중심 원점 `[0,0,0]`, 대형 오케도 다이코(지름 `0.389m`). 어깨북 또는 `stand_shaku_6`의 `Socket_Drum` 거치 겸용 |
+| ✅ 완료 | `inst_oki.glb` | **沖** (오키나와 에이사 대북 · 캐릭터 장착용) | `40.8 KB` (Draco+WebP), 중심 원점 `[0,0,0]`, 크기 `0.36×0.40×0.44m`. *(문헌상의 エイサー 호칭도 沖 모델로 통일)* |
+| ✅ 완료 | `inst_shime.glb` | **〆 · 締め** (받침대 체험존 전용) | `179.6 KB` (Draco+WebP), 바닥 원점(`y=0`), 높이 `0.706m`. **받침대 포함 거치형이므로 캐릭터 장착에서 제외하고 왼편 체험존(`taiko_shime_01`)에 배치** |
+| ⬜ 예정 | `inst_strap_katsugi.glb` | **어깨북 띠** *(단색/문양 커스텀용)* | 어깨북(`尺2·4·6`, `沖`)용 천 스트랩 전용 모델(임시 도넛 메쉬 대체). 머티리얼 슬롯 **`Mat_Strap`** + **`0~1` 직사각형 UV**로 제작하면 웹 코드에서 단색·문양 자동 교체 지원 예정 |
+| ⬜ 예정 | `inst_hira.glb` | **平** (평태고 · 받침대 체험존 전용) | 바닥 원점(`y=0`), 징 박기 방식의 얇고 넓은 북 + 낮은 받침대 (`taiko_hira_01` 체험존 배치) |
+| ⬜ 예정 | `inst_paranku.glb` | **パーランクー** (파란쿠 · 캐릭터 장착용) | `Socket_Hand_L` (지름 `~0.21m` 붉은 테두리 + 검은 징의 얇은 **한 면** 오키나와 손북) |
+| ⬜ 예정 | `inst_fue.glb` | **笛** (시노부에 가로피리 · 추후 추가) | `Socket_Hand_R` (길이 `~0.40m`, 대나무 가로피리) |
+| ⬜ 예정 | `inst_chappa.glb` | **チャッパ** (공통 미니 심벌즈 · 캐릭터 장착용) | `Socket_Hand_L` & `R` (지름 `~0.14m` 놋쇠 미니 심벌즈) |
 | ⬜ 예정 | `inst_jangara.glb` | **ジャンガラ** (공통 대형 심벌즈/징) | `Socket_Hand_L` & `R` (지름 `~0.20m` 두꺼운 대형 놋쇠 징) |
 | ⬜ 예정 | `inst_chiki.glb` | **チキ** (공통 아타리가네 꽹과리) | `Socket_Hand_L` (지름 `~0.12m` 작은 놋쇠 꽹과리) |
 | ⬜ 예정 | `inst_suzu.glb` | **鈴** (방울 · 転太鼓舞) | `Socket_Hand_R` (길이 `~0.20m` 손잡이 + 금색 방울) |
@@ -195,14 +208,40 @@ Rabbit_Control_Rig (Armature 루트)
 
 | 상태 | 제작 파일명 | 악기 / 받침대 이름 | 구조 & 크기 · 배치 참고 |
 | --- | --- | --- | --- |
-| ✅ 완료 | `inst_taiko_nagado.glb` | **광장 중앙 체험 나가도 다이코** | `58.1 KB` / `2,736 tris`, 높이 `1.156m`, `Y=0` 원점 (`Odaiko_Drum` + `Odaiko_Stand`, WebP `tex_nagado_atlas` 내장). **`大(odaiko)`·`中(chu)` 장착 시에도 크기별 공유 폴백 적용 완료** |
-| ✅ 완료 | `stand_oosueashi.glb` | **大据足 (거치용 X형 받침대)** | `44.1 KB` / `292 tris`, 높이 `0.695m`, `Y=0` 원점 (`Odaiko_Stand`). 추후 공간/무대 단독 배치용 |
-| ⬜ 예정 | `inst_chu.glb` | **中 (중태고 · 長胴太鼓)** | 바닥 원점(`y=0`), `中足` 받침대 포함 높이 `~0.95m`. 통나무 징북 + 측면 링 고리(`カン`) |
+| ✅ 완료 | `inst_taiko_nagado.glb` | **체험존 메인 오다이코 (`taiko_nagado_01`)** | `58.1 KB` / `2,736 tris`, 높이 `1.156m`, `Y=0` 원점 (`Odaiko_Drum` + `Odaiko_Stand`, WebP `tex_nagado_atlas` 내장). **받침대 거치형 체험존 전용이며 `taiko_chu_01` 보조 모델로도 공유** |
+| ✅ 완료 | `stand_oosueashi.glb` | **大据足 (거치용 X형 받침대)** | `44.1 KB`, 높이 `0.695m`, `Y=0` 원점 (`Odaiko_Stand`). 추후 공간/무대 단독 배치용 |
+| ✅ 완료 | `stand_shime.glb` | **시메다이코 전용 받침대** | `62.4 KB` (Draco+WebP), 높이 `0.638m`, `Y=0` 원점 (`stand_shime`). 무대/공간 단독 받침대 배치용 |
+| ✅ 완료 | `stand_shaku_2.glb` | **尺2 据台 (桶立台 2据台)** | `26.9 KB`, `1,024 tris` (Draco L6 + WebP Q85), `Y_min = 0.0000`, 정면 `-Y`(웹 `+Z`), Drive ID: `1hytK5ieIAjWok9udvNpnDUeDojshvkka` · 자식 소켓 **`Socket_Drum`** 포함 |
+| ✅ 완료 | `stand_shaku_4.glb` | **尺4 据台 (桶立台 4据台)** | `26.8 KB`, `1,024 tris` (Draco L6 + WebP Q85), `Y_min = 0.0000`, 정면 `-Y`(웹 `+Z`), Drive ID: `1zGILgy16kLN-0cnPu-8dSn4WapzEZNNm` · 자식 소켓 **`Socket_Drum`** 포함 |
+| ✅ 완료 | `stand_shaku_6.glb` | **尺6 据台 (桶立台 6据台)** | `26.8 KB`, `1,024 tris` (Draco L6 + WebP Q85), `Y_min = 0.0000`, 정면 `-Y`(웹 `+Z`), Drive ID: `1frufKZrFs-Gbzwf7_C6VvdlmH4Vu7tRn` · 자식 소켓 **`Socket_Drum`** 포함 |
+| ⬜ 예정 | `inst_chu.glb` | **中 (중태고 · 체험존 `taiko_chu_01`)** | 바닥 원점(`y=0`), `中足` 받침대 포함 높이 `~0.95m`. 통나무 징북 + 측면 링 고리(`カン`) |
 | ⬜ 예정 | `inst_odaiko.glb` | **大 (대태고 · 長胴太鼓)** | 바닥 원점(`y=0`), 대형 X형 받침대(`大据足` / `斜め置台`) 또는 `三宅台` 포함 높이 `~1.25m` |
-| ⬜ 예정 | `inst_taru.glb` | **たる (樽太鼓 · 大/小)** | 바닥 원점(`y=0`), 일본 술통(대나무 띠) 형태의 통북 + 받침대 |
-| ⬜ 예정 | `stand_*.glb` *(선택)* | **추가 받침대 계열** | ① **桶立台 (`2据台·6据台`)**: 4각 세로 거치 프레임 / ② **저상·삼각 (`中足·大足·乙足·〆座足`)**: 앉거나 낮게 치는 받침대 / ③ **三宅台**: 북을 낮게 눕혀 놓고 양쪽에서 치는 대 |
+| ⬜ 예정 | `inst_taru.glb` | **たる (樽太鼓)** | 바닥 원점(`y=0`), 일본 술통(대나무 띠) 형태의 통북 + 받침대 *(현재 체험존에서는 임시 제외, 도감·악보 트랙 유지)* |
+| ⬜ 예정 | `stand_*.glb` *(선택)* | **추가 받침대 계열** | ① **저상·삼각 (`中足·大足·乙足·〆座足`)**: 앉거나 낮게 치는 받침대 / ② **三宅台**: 북을 낮게 눕혀 놓고 양쪽에서 치는 대 |
 
-> ※ `taikoTracks.json`의 악보 호환용 ID(`eisa`, `katsugi`)는 기존 곡·시트 연동을 위해 유지하되, 3D 모델은 각각 `inst_oki.glb`와 `inst_shaku_4/5/6.glb` 디자인을 공유하도록 정리해 불필요한 중복 모델링을 없앴습니다.
+> ※ **장착 vs 체험존 기준**: 캐릭터가 메거나 손에 드는 악기만 캐릭터 장착 가능(`EquippedInstrumentId`: 현재 `shaku_2`, `shaku_4`, `shaku_6`, `oki`, `paranku`, `chappa` 6종 + `none`, 추후 추가 예정)으로 제한하고, 받침대 거치형 타이코(`大`, `中`, `締め`, `平`) 4종은 왼편 **타이코 체험존(`instruments.json`)**에 배치해 직접 다가가 연주할 수 있도록 분리했습니다. (`たる`는 체험존 배치에서 임시 제외, `エイサー`는 `沖` 설명 텍스트 안에만 유지)
+
+#### 3) 받침대 소켓(`Socket_Drum`) 규격 & Three.js/R3F 조립 패턴
+
+`inst_shaku_2.glb`, `inst_shaku_4.glb`, `inst_shaku_6.glb`는 캐릭터 가슴 소켓(`Socket_Instrument_Chest`) 장착 겸용이므로 **북 정중앙 원점 `(0, 0, 0)`** 을 그대로 유지합니다. 대신 `stand_shaku_2/4/6.glb` 내부에 북 거치 위치와 기울기를 담은 자식 노드 **`Socket_Drum`** 을 포함해 내보냈습니다.
+
+- **공통 규격**: 바닥 중심 `(0, 0, 0)` (`Y_min = 0.0000`), 정면 `-Y`(웹 `+Z`), `Ctrl+A → All Transforms` (`Scale = 1,1,1`), 각 `1,024 tris`, `Draco Level 6 + WebP Q85`, 애니메이션 없음
+
+| 받침대 파일명 (`/models/instruments/`) | Drive ID | 용량 | `Socket_Drum` 위치 `[X, Y, Z]` | `Socket_Drum` 회전 쿼터니언 `[x, y, z, w]` |
+| --- | --- | --- | --- | --- |
+| `stand_shaku_2.glb` | `1hytK5ieIAjWok9udvNpnDUeDojshvkka` | `26.9 KB` | `[0.0009, 0.2672, 0.0075]` | `[0.092829, 0.092473, -0.699665, 0.702354]` |
+| `stand_shaku_4.glb` | `1zGILgy16kLN-0cnPu-8dSn4WapzEZNNm` | `26.8 KB` | `[0.0011, 0.3288, 0.0092]` | `[0.092829, 0.092473, -0.699665, 0.702354]` |
+| `stand_shaku_6.glb` | `1frufKZrFs-Gbzwf7_C6VvdlmH4Vu7tRn` | `26.8 KB` | `[0.0013, 0.3905, 0.0109]` | `[0.092829, 0.092473, -0.699665, 0.702354]` |
+
+* **웹 로더 패턴 (캐릭터 `Socket_Head` 등 5개 소켓과 동일한 포털 방식)**:
+  - **순수 Three.js**:
+    ```ts
+    const stand = standGltf.scene.clone();
+    const drum = drumGltf.scene.clone();
+    stand.getObjectByName('Socket_Drum')?.add(drum);
+    ```
+  - **Taiko World R3F 컴포넌트 (`src/components/GlbModel.tsx` → `SocketMountedGlb`)**:
+    `InstrumentConfig`(`src/data/instruments.json`)에 `standModelPath`(받침대 GLB)와 `modelPath`(북 GLB)를 함께 지정하면 [`src/components/Taiko.tsx`](../src/components/Taiko.tsx)가 자동으로 `SocketMountedGlb`를 사용해 `stand.getObjectByName(drumSocketName ?? 'Socket_Drum')`에 북 모델을 `createPortal`로 부착합니다. (`Mat_Stand_Suedai`의 `metalnessMap`도 `prepareStaticGlbScene`에서 자동 보정됨)
 
 ---
 
@@ -236,7 +275,8 @@ Blender **Action Editor → Push Down (NLA Track)**에 아래 이름으로 등�
 | — | **외곽 구름 경계** | 반지름 `16.9~19.2m` | 360° 이동 불가 경계 표현 *(앞쪽은 시야 확보용 낮춤)* | *(코드 저폴리 기본 구름)* |
 | — | **플레이어 스폰 위치** | `[0, 0, 5.2]` | *(비워둘 것)* | — |
 | ✅ 완료 | **왼편 체험 존 · 중앙 나가도 타이코** | `[-6.0, 0, 0.5]` | 장애물 반경 `1.15m` (상호작용 `2.2m`, 코드 `scale: 2.1`) | `/models/instruments/inst_taiko_nagado.glb` (`58.1 KB`) |
-| ⬜ 예정 | **왼편 받침대형 타이코 자리 5개** | `[-8.4,-4.0]`, `[-3.8,-2.6]`, `[-11.0,0.4]`, `[-8.1,5.0]`, `[-2.8,3.0]` | 장애물 반경 `0.72m` *(임시 파스텔 큐브)* | *(추후 `instruments.json`으로 교체)* |
+| ✅ 완료 | **왼편 체험 존 · 시메다이코 (`taiko_shime_01`)** | `[-8.1, 0, 5.0]` | 장애물 반경 `0.65m` (상호작용 `1.9m`, 코드 `scale: 1.5`) | `/models/instruments/inst_shime.glb` (`179.6 KB`) |
+| ⬜ 예정 | **왼편 받침대형 타이코 자리 4개** | `[-8.4,-4.0]`, `[-3.8,-2.6]`, `[-11.0,0.4]`, `[-2.8,3.0]` | 장애물 반경 `0.72m` *(임시 파스텔 큐브)* | *(추후 `instruments.json`으로 교체)* |
 | ⬜ 예정 | **오른편 이벤트 시즌 존 · 파티 가구** | `[5.8, 0, 0.2]` | 메인 오브제(`~1.25m`) + 파티 의자 6·테이블 4(`r: 0.45m`) | `themes.json` 시즌 소품 GLB |
 | ⬜ 예정 | **鶴亀会 아지트 (좌뒤 · 학 조형물)** | `[-8.2, 0, -10.8]` | 장애물 반경 `2.2m` (상호작용 `3.4m`) | `/models/props/hideout_tsurukamekai.glb` |
 | ⬜ 예정 | **転太鼓舞 아지트 (중앙뒤 · 토끼 돔)** | `[3.2, 0, -11.8]` | 장애물 반경 `2.6m` (상호작용 `3.8m`) | `/models/props/hideout_tentaikomai.glb` |
@@ -254,17 +294,16 @@ Blender **Action Editor → Push Down (NLA Track)**에 아래 이름으로 등�
 | `obon` | ⬜ 예정 | `08-01 ~ 08-20` | `prop_obon_yagura.glb` | `[5.8, 0, 0.2]`, 여름 축제 목조 야구라 + 붉은 제등 |
 | `summer` | ⬜ 예정 | `07-01 ~ 07-31` | `prop_summer_decor.glb` | `[5.8, 0, 0.2]`, 해바라기 화단 · 파라솔 소품 |
 
-### 오디오 파일 경로표 (`src/data/taikoTracks.json` 18개 트랙 일치)
+### 오디오 파일 경로표 (`src/data/taikoTracks.json` 15개 트랙 일치)
 > **MP3 (128kbps, 모노 권장, 앞쪽 무음 0ms 트림)**로 저장해 `public/audio/taiko/`에 넣으면 합성음 대신 실제 녹음 소리가 즉시 재생됩니다.
 
 | 악기 (트랙 ID) | 파일 경로 (`public/audio/taiko/`) |
 | --- | --- |
-| **중앙 체험 나가도** (`instruments.json`) | `nagado_don.mp3`, `nagado_ka.mp3` |
+| **체험존 메인 나가도** (`instruments.json`) | `nagado_don.mp3`, `nagado_ka.mp3` |
 | **笛 · 피리 전체 11음계** (`fue`) | `fue_do.mp3`, `fue_re.mp3`, `fue_mi.mp3`, `fue_fa.mp3`, `fue_so.mp3`, `fue_ra.mp3`, `fue_si.mp3`, `fue_do_hi.mp3`, `fue_re_hi.mp3`, `fue_mi_hi.mp3`, `fue_so_hi.mp3` |
 | **〆 · 시메다이코** (`shime`) | `shime_u.mp3`, `shime_sa.mp3` |
-| **尺 2 · 4 · 5 · 6** (`shaku_2/4/5/6`) | `shaku2_u.mp3`, `shaku2_sa.mp3`, `shaku2_ka.mp3` *(4·5·6도 동일: `shaku4_*`, `shaku5_*`, `shaku6_*`)* |
-| **担ぎ · 카츠기** (`katsugi`) | `katsugi_u.mp3`, `katsugi_sa.mp3`, `katsugi_ka.mp3` *(필요 시 `shaku` 녹음본 복사 겸용 가능)* |
-| **沖 · エイサー** (`oki`, `eisa`) | `oki_don.mp3`, `oki_ka.mp3` / `eisa_don.mp3`, `eisa_ka.mp3` |
+| **尺 2 · 4 · 6** (`shaku_2/4/6`) | `shaku2_u.mp3`, `shaku2_sa.mp3`, `shaku2_ka.mp3` *(4·6도 동일: `shaku4_*`, `shaku6_*`)* |
+| **沖 · 오키나와 에이사 대북** (`oki`) | `oki_don.mp3`, `oki_ka.mp3` |
 | **平 / 中 / 大 / たる** | `hira_don/ka.mp3`, `chu_don/ka.mp3`, `odaiko_don/ka.mp3`, `taru_don/ton/ka.mp3` |
 | **パーランクー** (`paranku`) | `paranku_ton.mp3`, `paranku_ka.mp3` |
 | **チャッパ / ジャンガラ / チキ / 鈴** | `chappa_chan/chi.mp3`, `jangara_jan/chi.mp3`, `chiki_chiki/kon.mp3`, `suzu_shan.mp3` |
@@ -316,9 +355,9 @@ Blender **Action Editor → Push Down (NLA Track)**에 아래 이름으로 등�
 ## 6. 단계별 교체 테스트 워크플로우 (현재 진행 현황)
 
 1. ✅ **캐릭터 토끼 + 하피 + 하치마키 (`char_body_rabbit.glb` `83.5KB`, `char_happi_base.glb` `81.8KB`, `hair_hachimaki.glb` `97.8KB`, `happi_tentaikomai.png`)** — 40본 스켈레톤 결합, `walk` 모션, 2D 얼굴 커스터마이징, 경량 림라이트 실기 연동 완료
-2. ✅ **어깨북 · 시메 · 중앙 체험 나가도 타이코 · X형 받침대 7종 (`inst_shaku_2/4/6.glb`, `inst_oki.glb`, `inst_shime.glb`, `inst_taiko_nagado.glb`, `stand_oosueashi.glb`)** — 광장 중앙 북 & 카츠기/`大·中` 캐릭터 공유 연동 완료
+2. ✅ **어깨북 · 시메 · 체험존 나가도 타이코 · 받침대 11종 (`inst_shaku_2/4/6.glb`, `stand_shaku_2/4/6.glb`, `inst_oki.glb`, `inst_shime.glb`, `stand_shime.glb`, `inst_taiko_nagado.glb`, `stand_oosueashi.glb`)** — 캐릭터 장착 어깨북, `Socket_Drum` 받침대 결합 로더(`SocketMountedGlb`), 체험존 거치형 타이코 연동 완료
 3. ⬜ **다음 추천 A — 토끼 연주 모션(`play_strong`, `play_weak`) & 거북이 바디(`char_body_turtle.glb`)**: 鶴亀会 거북이 모델 추가 시 모든 캐릭터가 3D 모델로 전환됨
 4. ⬜ **다음 추천 B — 단체 아지트 2종(`hideout_tentaikomai.glb`, `hideout_tsurukamekai.glb`) & 원형 잔디 공원(`space_park_grass.glb`)**: 광장 배경 랜드마크 완성
-5. ⬜ **다음 추천 C — 잔여 소형 악기(`shaku_5`, `hira`, `paranku`, `fue`, `chappa`, `jangara`, `chiki`, `suzu`, `uchiwa`, `bachi`, `taru`) & 시즌 소품 + 실제 녹음 MP3**
+5. ⬜ **다음 추천 C — 잔여 체험존/소형 악기(`chu`, `taru`, `hira`, `paranku`, `fue`, `chappa`, `jangara`, `chiki`, `suzu`, `uchiwa`, `bachi`) & 시즌 소품 + 실제 녹음 MP3**
 
 > **문제 해결 팁**: `.glb`를 넣었는데 모델이 안 보이거나 크기가 이상하면 ① `Apply Scale (Ctrl+A)` 누락, ② 원점 `(0, 0, 0)` 이탈, ③ `char_body_rabbit.glb`와 본 이름이 불일치할 가능성이 가장 높습니다.

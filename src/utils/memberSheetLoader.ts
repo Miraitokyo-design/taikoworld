@@ -1,19 +1,27 @@
 import type {
+  CharacterAccessoriesConfig,
   CharacterFaceConfig,
   CharacterHairStyle,
   CharacterSpecies,
   EquippedInstrumentId,
+  FaceCheekStyle,
   FaceEyeStyle,
+  FaceEyebrowStyle,
   FaceMouthStyle,
   FaceNoseStyle,
   MemberConfig,
   SongConfig,
 } from '../types/content';
 import {
+  ACCESSORY_SLOTS,
+  CHARACTER_ACCESSORIES,
+  FACE_CHEEK_OPTIONS,
+  FACE_EYEBROW_OPTIONS,
   FACE_EYE_OPTIONS,
   FACE_MOUTH_OPTIONS,
   FACE_NOSE_OPTIONS,
   TAIKO_GROUPS,
+  getAccessoryById,
   getTaikoGroupById,
 } from './characterAppearance';
 import { parseCsvRows } from './scheduleSheetLoader';
@@ -110,6 +118,8 @@ function resolveHairStyle(rawHair: string): CharacterHairStyle {
 
 /**
  * 시트의 장비악기 입력값(드롭다운 라벨 또는 트랙 ID)을 EquippedInstrumentId로 변환하는 함수
+ * - 현재 캐릭터 장착 가능 악기: shaku_2, shaku_4, shaku_6, oki, paranku, chappa, none
+ * - 받침대형 북(締め·平·中·大·たる)과 추후 추가 예정 악기는 장착 목록에서 제외되어 'none'으로 변환됩니다.
  */
 function resolveEquippedInstrument(rawInstrument: string): EquippedInstrumentId {
   const normalized = rawInstrument.trim().toLowerCase().replace(/\s+/g, '');
@@ -119,77 +129,44 @@ function resolveEquippedInstrument(rawInstrument: string): EquippedInstrumentId 
   if (normalized.includes('shaku_2') || normalized.includes('尺(2)') || normalized.includes('샤쿠2') || normalized === '尺2') {
     return 'shaku_2';
   }
-  if (normalized.includes('shaku_5') || normalized.includes('尺(5)') || normalized.includes('샤쿠5') || normalized === '尺5') {
-    return 'shaku_5';
-  }
   if (normalized.includes('shaku_6') || normalized.includes('尺(6)') || normalized.includes('샤쿠6') || normalized === '尺6') {
     return 'shaku_6';
   }
-  if (normalized.includes('shaku_4') || normalized.includes('尺(4)') || normalized.includes('샤쿠4') || normalized.includes('尺') || normalized.includes('샤쿠')) {
+  if (
+    normalized.includes('shaku_4') ||
+    normalized.includes('尺(4)') ||
+    normalized.includes('샤쿠4') ||
+    normalized === '尺4' ||
+    normalized.includes('shaku_5') ||
+    normalized.includes('尺(5)') ||
+    normalized.includes('샤쿠5') ||
+    normalized === '尺5' ||
+    normalized.includes('katsugi') ||
+    normalized.includes('担ぎ') ||
+    normalized.includes('카츠기') ||
+    normalized.includes('尺') ||
+    normalized.includes('샤쿠')
+  ) {
     return 'shaku_4';
   }
-  if (normalized.includes('eisa') || normalized.includes('エイサー') || normalized.includes('에이사')) {
-    return 'eisa';
-  }
-  if (normalized.includes('katsugi') || normalized.includes('担ぎ') || normalized.includes('카츠기')) {
-    return 'katsugi';
-  }
-  if (normalized.includes('oki') || normalized.includes('沖') || normalized.includes('오키')) {
+  if (
+    normalized.includes('oki') ||
+    normalized.includes('沖') ||
+    normalized.includes('오키') ||
+    normalized.includes('eisa') ||
+    normalized.includes('エイサー') ||
+    normalized.includes('에이사')
+  ) {
     return 'oki';
-  }
-  if (
-    normalized.includes('shime') ||
-    normalized.includes('締め') ||
-    normalized === '〆' ||
-    normalized.includes('小太鼓') ||
-    normalized.includes('시메')
-  ) {
-    return 'shime';
-  }
-  if (normalized.includes('hira') || normalized.includes('平') || normalized.includes('평태고')) {
-    return 'hira';
-  }
-  if (
-    normalized.includes('odaiko') ||
-    normalized.includes('大太鼓') ||
-    normalized === '大' ||
-    normalized.includes('대태고')
-  ) {
-    return 'odaiko';
-  }
-  if (
-    normalized.includes('chu') ||
-    normalized.includes('中太鼓') ||
-    normalized === '中' ||
-    normalized.includes('중태고')
-  ) {
-    return 'chu';
-  }
-  if (normalized.includes('taru') || normalized.includes('たる') || normalized.includes('타루')) {
-    return 'taru';
   }
   if (normalized.includes('paranku') || normalized.includes('パーランクー') || normalized.includes('파란쿠')) {
     return 'paranku';
   }
-  if (normalized.includes('fue') || normalized.includes('笛') || normalized.includes('피리') || normalized.includes('후에')) {
-    return 'fue';
-  }
-  if (normalized.includes('jangara') || normalized.includes('ジャンガラ') || normalized.includes('쟝가라')) {
-    return 'jangara';
-  }
-  if (normalized.includes('chiki') || normalized.includes('チキ') || normalized.includes('치키')) {
-    return 'chiki';
-  }
   if (normalized.includes('chappa') || normalized.includes('チャッパ') || normalized.includes('차파')) {
     return 'chappa';
   }
-  if (normalized.includes('suzu') || normalized.includes('鈴') || normalized.includes('방울')) {
-    return 'suzu';
-  }
-  if (normalized.includes('uchiwa') || normalized.includes('うちわ') || normalized.includes('부채')) {
-    return 'uchiwa';
-  }
-  return 'shaku_4';
+  // 받침대형 타이코(締め·平·中·大·たる) 및 추후 추가 예정 소형 악기는 캐릭터 미장착('none') 처리
+  return 'none';
 }
 
 /**
@@ -269,7 +246,67 @@ function createDefaultFaceForMember(
     mouthScale: 1,
     mouthY: 0,
     blush: true,
+    eyebrows: 'none',
+    cheekStyle: 'blush',
   };
+}
+
+/**
+ * 시트의 `장식` 셀 문자열("나비, 선글라스" 또는 "acc_ear_butterfly, acc_eye_sunglasses")을
+ * CharacterAccessoriesConfig 맵으로 변환하는 함수
+ */
+export function resolveAccessories(rawAccessories: string): CharacterAccessoriesConfig {
+  const result: CharacterAccessoriesConfig = {};
+  const trimmed = rawAccessories.trim();
+  if (!trimmed) return result;
+
+  const tokens = trimmed
+    .split(/[,、/|·+;&\n]+/)
+    .map((token) => token.trim())
+    .filter((token) => token.length > 0);
+
+  for (const token of tokens) {
+    const normalized = token.toLowerCase().replace(/\s+/g, '');
+    if (normalized === '없음' || normalized === 'none' || normalized === 'なし') {
+      continue;
+    }
+
+    // 1) ID 또는 별칭(sheetAliases)으로 정확 일치 우선 탐색
+    let matched = CHARACTER_ACCESSORIES.find(
+      (item) =>
+        item.id.toLowerCase() === normalized ||
+        item.sheetAliases?.some((alias) => alias.toLowerCase().replace(/\s+/g, '') === normalized)
+    );
+
+    // 2) 정확 일치가 없을 때 2글자 이상 부분 키워드 매칭 허용
+    if (!matched && normalized.length >= 2) {
+      matched = CHARACTER_ACCESSORIES.find((item) =>
+        item.sheetAliases?.some((alias) => {
+          const cleanAlias = alias.toLowerCase().replace(/\s+/g, '');
+          return cleanAlias.length >= 2 && (normalized.includes(cleanAlias) || cleanAlias.includes(normalized));
+        })
+      );
+    }
+
+    if (matched) {
+      result[matched.slot] = matched.id;
+    }
+  }
+
+  return result;
+}
+
+/**
+ * CharacterAccessoriesConfig 객체를 구글 시트 `장식` 칸에 붙여넣을 수 있는 문자열로 직렬화하는 함수
+ */
+export function serializeAccessoryCode(accessories?: CharacterAccessoriesConfig): string {
+  if (!accessories) return '';
+  const ids: string[] = [];
+  for (const slot of ACCESSORY_SLOTS) {
+    const item = getAccessoryById(accessories[slot]);
+    if (item) ids.push(item.id);
+  }
+  return ids.join(', ');
 }
 
 /**
@@ -279,6 +316,7 @@ function createDefaultFaceForMember(
  * @returns "eyes=sparkle;eyeScale=1.08;..." 형식의 문자열
  */
 export function serializeFaceCode(face: CharacterFaceConfig): string {
+  const cheekStyle = face.cheekStyle ?? (face.blush ? 'blush' : 'none');
   return [
     `eyes=${face.eyes}`,
     `eyeScale=${face.eyeScale}`,
@@ -290,7 +328,9 @@ export function serializeFaceCode(face: CharacterFaceConfig): string {
     `mouth=${face.mouth}`,
     `mouthScale=${face.mouthScale}`,
     `mouthY=${face.mouthY}`,
-    `blush=${face.blush}`,
+    `eyebrows=${face.eyebrows ?? 'none'}`,
+    `cheekStyle=${cheekStyle}`,
+    `blush=${cheekStyle === 'blush'}`,
   ].join(';');
 }
 
@@ -349,6 +389,18 @@ export function parseFaceCode(
     blush = rawMap.blush.toLowerCase() !== 'false' && rawMap.blush !== '0';
   }
 
+  const rawBrow = rawMap.eyebrows ?? rawMap.eb;
+  const eyebrows = FACE_EYEBROW_OPTIONS.includes(rawBrow as FaceEyebrowStyle)
+    ? (rawBrow as FaceEyebrowStyle)
+    : base.eyebrows ?? 'none';
+
+  const rawCheek = rawMap.cheekStyle ?? rawMap.ck;
+  const cheekStyle = FACE_CHEEK_OPTIONS.includes(rawCheek as FaceCheekStyle)
+    ? (rawCheek as FaceCheekStyle)
+    : blush
+      ? 'blush'
+      : 'none';
+
   return {
     eyes,
     eyeScale: readNumber('eyeScale', base.eyeScale, 0.75, 1.3),
@@ -360,7 +412,9 @@ export function parseFaceCode(
     mouth,
     mouthScale: readNumber('mouthScale', base.mouthScale, 0.75, 1.3),
     mouthY: readNumber('mouthY', base.mouthY, -10, 10),
-    blush,
+    blush: cheekStyle === 'blush',
+    eyebrows,
+    cheekStyle,
   };
 }
 
@@ -390,6 +444,9 @@ export function parseMembersCsv(
     const found = headerRow.findIndex((header) => candidates.includes(header));
     return found >= 0 ? found : fallbackIdx;
   };
+  /** 선택 다국어 열처럼 없을 수도 있는 헤더를 찾는 보조 함수 (없으면 -1 반환) */
+  const findOptionalCol = (candidates: string[]): number =>
+    headerRow.findIndex((header) => candidates.includes(header));
 
   const nicknameCol = findCol(['닉네임', 'nickname', '이름', '별명'], 0);
   const groupCol = findCol(['소속단체', '단체', 'group', 'groupid'], 1);
@@ -405,6 +462,27 @@ export function parseMembersCsv(
   const instrumentCol = findCol(['장비악기', '장비타이코', '악기', 'instrument', 'equippedinstrument'], 11);
   const faceCol = findCol(['얼굴코드', '얼굴', 'face', 'facecode'], 12);
   const illustrationCol = findCol(['일러스트경로', '일러스트', 'illustration'], 13);
+  const accessoriesCol = findOptionalCol([
+    '장식',
+    '액세서리',
+    '악세서리',
+    '装飾',
+    'アクセサリー',
+    'accessories',
+    'accessory',
+  ]);
+
+  // 선택 다국어 열(_JA / _KO): 시트에 해당 열이 없으면 -1
+  const expJaCol = findOptionalCol(['타이코력_ja', 'experience_ja']);
+  const expKoCol = findOptionalCol(['타이코력_ko', 'experience_ko']);
+  const statusJaCol = findOptionalCol(['소속학년_ja', '소속/학년_ja', 'status_ja']);
+  const statusKoCol = findOptionalCol(['소속학년_ko', '소속/학년_ko', 'status_ko']);
+  const personalityJaCol = findOptionalCol(['성격_ja', 'personality_ja']);
+  const personalityKoCol = findOptionalCol(['성격_ko', 'personality_ko']);
+  const traitsJaCol = findOptionalCol(['특징_ja', 'traits_ja']);
+  const traitsKoCol = findOptionalCol(['특징_ko', 'traits_ko']);
+  const oneLinerJaCol = findOptionalCol(['한마디_ja', 'oneliner_ja']);
+  const oneLinerKoCol = findOptionalCol(['한마디_ko', 'oneliner_ko']);
 
   const defaultRoutes = ['park_grass_a', 'park_grass_b', 'park_grass_c', 'park_grass_d'];
   const parsedMembers: MemberConfig[] = [];
@@ -414,6 +492,13 @@ export function parseMembersCsv(
     if (maxMembers !== undefined && parsedMembers.length >= maxMembers) break;
 
     const row = rows[rowIndex];
+    const readOpt = (colIdx: number): string => {
+      if (colIdx < 0) return '';
+      const val = (row[colIdx] ?? '').trim();
+      // 구글 시트 번역 수식 오류 토큰(#ERROR! 등)은 무시해 기본값으로 폴백
+      return val.startsWith('#') ? '' : val;
+    };
+
     const nickname = (row[nicknameCol] ?? '').trim();
     // 닉네임이 비어 있는 빈 행은 안전하게 건너뜀
     if (!nickname) continue;
@@ -427,18 +512,48 @@ export function parseMembersCsv(
     const equippedInstrument = resolveEquippedInstrument(resolvedInstrumentSource);
     const hair = resolveHairStyle(row[hairCol] ?? '');
     const face = parseFaceCode(row[faceCol] ?? '', nickname, group.species);
+    const accessories = resolveAccessories(readOpt(accessoriesCol));
     const playableSongs = resolvePlayableSongs(row[songsCol] ?? '', songs);
 
     const role = (row[roleCol] ?? '').trim() || '타이코 멤버';
-    const experience = (row[expCol] ?? '').trim() || '타이코력 1년';
-    const status = (row[statusCol] ?? '').trim() || group.affiliation;
-    const personality = (row[personalityCol] ?? '').trim() || '즐겁게 타이코를 치는 멤버';
-    const traits = (row[traitsCol] ?? '').trim() || '북소리가 들리면 달려옴';
+    const rawExp = (row[expCol] ?? '').trim();
+    const rawStatus = (row[statusCol] ?? '').trim();
+    const rawPersonality = (row[personalityCol] ?? '').trim();
+    const rawTraits = (row[traitsCol] ?? '').trim();
     const favoriteTaiko = (row[favTaikoCol] ?? '').trim() || role;
-    const oneLiner = (row[oneLinerCol] ?? '').trim() || '같이 신나게 두드려 봐요!';
+    const rawOneLiner = (row[oneLinerCol] ?? '').trim();
+
+    const defaultStatusJa =
+      groupId === 'group_tsurukamekai'
+        ? '長岡技術科学大学 鶴亀会'
+        : '長岡造形大学 転太鼓舞';
+    const defaultStatusKo = group.affiliation;
+
+    const experience = rawExp || '타이코력 1년';
+    const status = rawStatus || defaultStatusKo;
+    const personality = rawPersonality || '즐겁게 타이코를 치는 멤버';
+    const traits = rawTraits || '북소리가 들리면 달려옴';
+    const oneLiner = rawOneLiner || '같이 신나게 두드려 봐요!';
     const illustration =
       (row[illustrationCol] ?? '').trim() ||
       `/images/characters/m${String(rowIndex).padStart(2, '0')}.webp`;
+
+    const i18nJa = {
+      experience: readOpt(expJaCol) || rawExp || '太鼓歴1年',
+      status: readOpt(statusJaCol) || rawStatus || defaultStatusJa,
+      personality: readOpt(personalityJaCol) || rawPersonality || '楽しく太鼓を叩くメンバー',
+      traits: readOpt(traitsJaCol) || rawTraits || '太鼓の音が聞こえると駆けつける',
+      favoriteTaiko,
+      oneLiner: readOpt(oneLinerJaCol) || rawOneLiner || '一緒に楽しく叩きましょう！',
+    };
+    const i18nKo = {
+      experience: readOpt(expKoCol) || experience,
+      status: readOpt(statusKoCol) || status,
+      personality: readOpt(personalityKoCol) || personality,
+      traits: readOpt(traitsKoCol) || traits,
+      favoriteTaiko,
+      oneLiner: readOpt(oneLinerKoCol) || oneLiner,
+    };
 
     parsedMembers.push({
       id: `sheet-m${rowIndex}`,
@@ -450,6 +565,7 @@ export function parseMembersCsv(
         hair,
         equippedInstrument,
         face,
+        accessories,
       },
       route: defaultRoutes[(rowIndex - 1) % defaultRoutes.length],
       playableSongs,
@@ -460,6 +576,10 @@ export function parseMembersCsv(
         traits,
         favoriteTaiko,
         oneLiner,
+        i18n: {
+          ja: i18nJa,
+          ko: i18nKo,
+        },
       },
     });
   }

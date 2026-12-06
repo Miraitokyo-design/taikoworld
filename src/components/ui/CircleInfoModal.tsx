@@ -11,18 +11,45 @@ interface CircleInfoModalProps {
   onClose: () => void;
 }
 
-function getLinkIcon(type: CircleLink['type']): string {
+/**
+ * 외부 링크 타입별 단색 선형 SVG 아이콘 컴포넌트 (이모지 대신 깔끔한 16px 라인 아이콘 사용)
+ */
+function CircleLinkIcon({ type }: { type: CircleLink['type'] }) {
   switch (type) {
     case 'instagram':
-      return '📸';
+      return (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+          <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+          <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+        </svg>
+      );
     case 'university':
-      return '🎓';
+      return (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+          <path d="M6 12v5c3 3 9 3 12 0v-5" />
+        </svg>
+      );
     case 'chat':
-      return '💬';
+      return (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+        </svg>
+      );
     case 'youtube':
-      return '▶️';
+      return (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <polygon points="6 4 20 12 6 20 6 4" />
+        </svg>
+      );
     default:
-      return '🔗';
+      return (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+          <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+        </svg>
+      );
   }
 }
 
@@ -70,7 +97,6 @@ export function CircleInfoModal({
       >
         <div className="modal-header">
           <div>
-            <div className="modal-kicker">{t('circle.kicker')}</div>
             <h2 className="modal-title">{circle.name}</h2>
           </div>
           <div className="modal-header-actions">
@@ -121,7 +147,12 @@ export function CircleInfoModal({
                   ) : (
                     <div className="circle-qr-placeholder">
                       <span className="circle-qr-placeholder-icon" aria-hidden="true">
-                        📸
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                          <rect x="3" y="3" width="7" height="7" />
+                          <rect x="14" y="3" width="7" height="7" />
+                          <rect x="3" y="14" width="7" height="7" />
+                          <path d="M14 14h3v3h-3zM20 14v7M14 20h3" />
+                        </svg>
                       </span>
                       <span className="circle-qr-placeholder-title">
                         {t('circle.instaQrFallback')}
@@ -149,7 +180,11 @@ export function CircleInfoModal({
                   ) : (
                     <div className="circle-qr-placeholder">
                       <span className="circle-qr-placeholder-icon" aria-hidden="true">
-                        🌐
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                          <circle cx="12" cy="12" r="10" />
+                          <line x1="2" y1="12" x2="22" y2="12" />
+                          <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+                        </svg>
                       </span>
                       <span className="circle-qr-placeholder-title">
                         {t('circle.siteQrFallback')}
@@ -179,7 +214,7 @@ export function CircleInfoModal({
                 className={`circle-link-btn circle-link-btn--${link.type}`}
               >
                 <span className="circle-link-left">
-                  <span aria-hidden="true">{getLinkIcon(link.type)}</span>
+                  <CircleLinkIcon type={link.type} />
                   <span>{link.label}</span>
                 </span>
                 <span className="circle-link-arrow" aria-hidden="true">

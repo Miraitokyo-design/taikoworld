@@ -638,7 +638,6 @@ export function SongBookModal({
         {/* 모달 헤더 */}
         <div className="modal-header">
           <div>
-            <div className="modal-kicker">{t('songBook.kicker')}</div>
             <h2 className="modal-title">{t('songBook.title')}</h2>
           </div>
           <div className="modal-header-actions">
@@ -1003,7 +1002,17 @@ export function SongBookModal({
                             isLayerMuted ? t('songBook.unmute') : t('songBook.mute')
                           }`}
                         >
-                          {isLayerMuted ? '🔇' : '🔊'}
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                            {isLayerMuted ? (
+                              <>
+                                <line x1="22" y1="9" x2="16" y2="15" />
+                                <line x1="16" y1="9" x2="22" y2="15" />
+                              </>
+                            ) : (
+                              <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                            )}
+                          </svg>
                         </button>
                       </div>
                       <input

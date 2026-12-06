@@ -96,13 +96,19 @@ export function TaikoPlayOverlay({ instrument, onHit, onExit }: TaikoPlayOverlay
 
   return (
     <div className="taiko-play-overlay" data-ui-interactive="true">
-      {/* 상단 중앙: 현재 연주 중인 악기 이름 */}
+      {/* 상단 바: 좌측 악기 이름 + 우측 나가기 버튼 (하단 연타와 겹치지 않도록 상단 배치) */}
       <div className="taiko-play-header">
-        <div className="taiko-play-title">🥁 {instrument.name}</div>
+        <div className="taiko-play-title">{instrument.name}</div>
+        <button type="button" className="taiko-exit-btn" onClick={onExit}>
+          <span>{t('taikoPlay.exitButton')}</span>
+          <span className="key-cap">Space</span>
+        </button>
       </div>
 
-      {/* 중앙 원형 타격 패드: 바깥쪽 = 카(테두리), 안쪽 = 돈(중앙) */}
+      {/* 하단 반원형 타격 패드: 바깥쪽 아치 = 카(테두리), 안쪽 반원 = 돈(중앙) */}
       <div className="taiko-pad-area">
+        <div className="taiko-play-guide">{t('taikoPlay.guideText')}</div>
+
         <div className="taiko-effect-layer" aria-hidden="true">
           {effects.map((effect) => (
             <span
@@ -114,7 +120,7 @@ export function TaikoPlayOverlay({ instrument, onHit, onExit }: TaikoPlayOverlay
           ))}
         </div>
 
-        {/* 바깥 테두리 (카 / Ka) */}
+        {/* 바깥 테두리 아치 (카 / Ka) */}
         <div
           role="button"
           tabIndex={0}
@@ -124,7 +130,7 @@ export function TaikoPlayOverlay({ instrument, onHit, onExit }: TaikoPlayOverlay
         >
           <span className="taiko-rim-label">{t('taikoPlay.rimLabel')}</span>
 
-          {/* 안쪽 가죽 중앙 (돈 / Don) */}
+          {/* 안쪽 가죽 반원 (돈 / Don) */}
           <div
             role="button"
             tabIndex={0}
@@ -137,15 +143,6 @@ export function TaikoPlayOverlay({ instrument, onHit, onExit }: TaikoPlayOverlay
           </div>
         </div>
       </div>
-
-      {/* 하단 중앙 나가기 버튼 + Space 단축키 */}
-      <button type="button" className="taiko-exit-btn" onClick={onExit}>
-        <span>{t('taikoPlay.exitButton')}</span>
-        <span className="key-cap">Space</span>
-      </button>
-
-      {/* 하단 조작 안내 */}
-      <div className="taiko-play-guide">{t('taikoPlay.guideText')}</div>
     </div>
   );
 }

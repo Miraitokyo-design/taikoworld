@@ -138,11 +138,16 @@ export const VolumetricLightBeams = memo(function VolumetricLightBeams({
         ? '#ffd2a6'
         : '#fff6d6';
 
-    // 1) 왼편 체험 존 대타이코 스포트라이트 빛기둥
-    instruments.forEach((inst) => {
+    // 1) 왼편 체험 존 중앙 대타이코 스포트라이트 빛기둥
+    const centerpieceInstrument = instruments[0];
+    if (centerpieceInstrument) {
       list.push({
-        id: `beam_inst_${inst.id}`,
-        position: [inst.position[0], inst.position[1], inst.position[2]],
+        id: `beam_inst_${centerpieceInstrument.id}`,
+        position: [
+          centerpieceInstrument.position[0],
+          centerpieceInstrument.position[1],
+          centerpieceInstrument.position[2],
+        ],
         rotation: isNightSeason ? [0, 0, 0] : [0.08, 0, -0.1],
         topRadius: 0.68,
         bottomRadius: 2.75,
@@ -150,7 +155,7 @@ export const VolumetricLightBeams = memo(function VolumetricLightBeams({
         color: mainRayColor,
         opacity: isNightSeason ? 0.16 : 0.095,
       });
-    });
+    }
 
     // 2) 오른편 시즌 상징 오브제(크리스마스 트리·아치·야구라 등) 메인 빛기둥
     atmosphere.seasonTheme.props.forEach((prop) => {

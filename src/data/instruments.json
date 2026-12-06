@@ -3,6 +3,7 @@
     "id": "taiko_nagado_01",
     "name": "타이코",
     "modelPath": "/models/instruments/inst_taiko_nagado.glb",
+    "trackId": "odaiko",
     "scale": 2.1,
     "position": [
       -6.0,
@@ -13,6 +14,124 @@
     "sounds": {
       "don": "/audio/taiko/nagado_don.mp3",
       "ka": "/audio/taiko/nagado_ka.mp3"
+    }
+  },
+  {
+    "id": "taiko_chu_01",
+    "name": "추다이코 (中)",
+    "modelPath": "/models/instruments/inst_chu.glb",
+    "fallbackModelPath": "/models/instruments/inst_taiko_nagado.glb",
+    "placeholderVariant": "nagado",
+    "trackId": "chu",
+    "scale": 1.45,
+    "rotationY": 0.35,
+    "position": [
+      -8.4,
+      0,
+      -4.0
+    ],
+    "interactRadius": 1.9,
+    "sounds": {
+      "don": "/audio/taiko/chu_don.mp3",
+      "ka": "/audio/taiko/chu_ka.mp3"
+    }
+  },
+  {
+    "id": "taiko_shime_01",
+    "name": "시메다이코 (締め)",
+    "modelPath": "/models/instruments/inst_shime.glb",
+    "placeholderVariant": "shime",
+    "trackId": "shime",
+    "scale": 1.5,
+    "rotationY": 0.45,
+    "position": [
+      -8.1,
+      0,
+      5.0
+    ],
+    "interactRadius": 1.9,
+    "sounds": {
+      "don": "/audio/taiko/shime_u.mp3",
+      "ka": "/audio/taiko/shime_sa.mp3"
+    }
+  },
+  {
+    "id": "taiko_hira_01",
+    "name": "히라다이코 (平)",
+    "modelPath": "/models/instruments/inst_hira.glb",
+    "placeholderVariant": "hira",
+    "trackId": "hira",
+    "scale": 1.0,
+    "rotationY": -0.55,
+    "position": [
+      -2.8,
+      0,
+      3.0
+    ],
+    "interactRadius": 1.9,
+    "sounds": {
+      "don": "/audio/taiko/hira_don.mp3",
+      "ka": "/audio/taiko/hira_ka.mp3"
+    }
+  },
+  {
+    "id": "taiko_shaku_2_01",
+    "name": "尺2 (거치대)",
+    "modelPath": "/models/instruments/inst_shaku_2.glb",
+    "standModelPath": "/models/instruments/stand_shaku_2.glb",
+    "drumSocketName": "Socket_Drum",
+    "trackId": "shaku_2",
+    "scale": 1.6,
+    "rotationY": 0.24,
+    "position": [
+      -9.8,
+      0,
+      7.6
+    ],
+    "interactRadius": 1.55,
+    "sounds": {
+      "don": "/audio/taiko/shaku2_u.mp3",
+      "ka": "/audio/taiko/shaku2_ka.mp3"
+    }
+  },
+  {
+    "id": "taiko_shaku_4_01",
+    "name": "尺4 (거치대)",
+    "modelPath": "/models/instruments/inst_shaku_4.glb",
+    "standModelPath": "/models/instruments/stand_shaku_4.glb",
+    "drumSocketName": "Socket_Drum",
+    "trackId": "shaku_4",
+    "scale": 1.6,
+    "rotationY": 0.06,
+    "position": [
+      -7.5,
+      0,
+      7.95
+    ],
+    "interactRadius": 1.6,
+    "sounds": {
+      "don": "/audio/taiko/shaku4_u.mp3",
+      "ka": "/audio/taiko/shaku4_ka.mp3"
+    }
+  },
+  {
+    "id": "taiko_shaku_6_01",
+    "name": "尺6 (거치대)",
+    "modelPath": "/models/instruments/inst_shaku_6.glb",
+    "standModelPath": "/models/instruments/stand_shaku_6.glb",
+    "drumSocketName": "Socket_Drum",
+    "trackId": "shaku_6",
+    "scale": 1.6,
+    "rotationY": -0.22,
+    "position": [
+      -5.1,
+      0,
+      7.5
+    ],
+    "interactRadius": 1.65,
+    "sounds": {
+      "don": "/audio/taiko/shaku6_u.mp3",
+      "ka": "/audio/taiko/shaku6_ka.mp3"
     }
   }
 ]

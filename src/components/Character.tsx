@@ -1,5 +1,5 @@
 import { Suspense, memo, useEffect, useMemo, useRef } from 'react';
-import type { MutableRefObject, ReactNode } from 'react';
+import type { MutableRefObject } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { CanvasTexture, SRGBColorSpace } from 'three';
 import type { Group } from 'three';
@@ -11,12 +11,13 @@ import type {
   TaikoGroupConfig,
 } from '../types/content';
 import type { PlayerAction } from '../types/world';
-import { getTaikoGroupById } from '../utils/characterAppearance';
+import { getTaikoGroupById, resolveActiveAccessories } from '../utils/characterAppearance';
 import {
   FACE_CANVAS_SIZE,
   drawFaceToCanvas,
 } from '../systems/faceCanvasRenderer';
 import type { FaceExpression } from '../systems/faceCanvasRenderer';
+import { CharacterAccessoryPart } from './CharacterAccessoryPart';
 import { GlbModel, ModelErrorBoundary, useAssetAvailability } from './GlbModel';
 import { SkinnedCharacterGlb } from './SkinnedCharacterGlb';
 
@@ -147,7 +148,7 @@ export function CharacterHairPart({
 }
 
 /**
- * Layer 5 (몸통 부착): 카츠기(担ぎ) 자세로 캐릭터 왼쪽 허리(+X, 보는 사람 기준 오른쪽)에 비스듬히 매는 어깨북(尺 2/4/6, 沖)
+ * Layer 5 (몸통 부착): 어깨에 비스듬히 매는 어깨북(尺 2·4·6, 沖)
  * - 북 GLB 모델 자체는 정중앙 원점(0, 0, 0)을 유지하고, 여기서 위치·각도와 사선 어깨 끈만 적용합니다.
  * - public/models/instruments/inst_shaku_2.glb 등이 존재하면 실제 Blender GLB를 자동 표시합니다.
  */
@@ -159,11 +160,8 @@ export function CharacterChestInstrument({
   if (
     instrument === 'shaku_2' ||
     instrument === 'shaku_4' ||
-    instrument === 'shaku_5' ||
     instrument === 'shaku_6' ||
-    instrument === 'oki' ||
-    instrument === 'eisa' ||
-    instrument === 'katsugi'
+    instrument === 'oki'
   ) {
     // 북 크기별 왼쪽 허리(+X) 배치 오프셋 (큰 북일수록 몸통과 겹치지 않게 바깥/앞으로 여유 확보)
     const sizeMap = {
@@ -179,29 +177,11 @@ export function CharacterChestInstrument({
         bodyColor: '#a85a2b',
         pos: [0.28, 0.39, 0.21] as [number, number, number],
       },
-      shaku_5: {
-        radius: 0.173,
-        depth: 0.18,
-        bodyColor: '#9f5227',
-        pos: [0.295, 0.385, 0.215] as [number, number, number],
-      },
       shaku_6: {
         radius: 0.185,
         depth: 0.19,
         bodyColor: '#964c24',
         pos: [0.31, 0.38, 0.22] as [number, number, number],
-      },
-      katsugi: {
-        radius: 0.18,
-        depth: 0.21,
-        bodyColor: '#1f2937',
-        pos: [0.31, 0.38, 0.22] as [number, number, number],
-      },
-      eisa: {
-        radius: 0.2,
-        depth: 0.22,
-        bodyColor: '#a62c2b',
-        pos: [0.325, 0.375, 0.225] as [number, number, number],
       },
       oki: {
         radius: 0.22,
@@ -213,11 +193,11 @@ export function CharacterChestInstrument({
     const spec = sizeMap[instrument];
     const glbUrl = `/models/instruments/inst_${instrument}.glb`;
 
-    // 카츠기 자세 회전: 앞쪽 가죽면(-X)이 정면-오른쪽(+Z, -X)을 향하면서 약간 위를 보도록 비스듬히 기울임
+    // 어깨에 메는 자세 회전: 앞쪽 가죽면(-X)이 정면-오른쪽(+Z, -X)을 향하면서 약간 위를 보도록 비스듬히 기울임
     const slungRotation: [number, number, number] = [0.12, 0.58, -0.34];
 
     const placeholderDrum = (
-      <group position={spec.pos} rotation={slungRotation}>
+      <group>
         {/* 북 나무 몸통 (X축 방향 원기둥) */}
         <mesh rotation={[0, 0, Math.PI / 2]}>
           <cylinderGeometry args={[spec.radius, spec.radius, spec.depth, 16]} />
@@ -250,93 +230,15 @@ export function CharacterChestInstrument({
           <meshStandardMaterial color="#23304f" roughness={0.85} />
         </mesh>
 
-        {/* 실제 Blender GLB(존재 시 자동 로드 — 왼쪽 허리 카츠기 자세로 배치) */}
+        {/* 실제 Blender GLB(존재 시 자동 로드, 미존재 시 임시 도형 폴백) */}
         <group position={spec.pos} rotation={slungRotation}>
-          <GlbModel url={glbUrl} rimLight fallback={null} />
+          <GlbModel url={glbUrl} rimLight fallback={placeholderDrum} />
         </group>
-
-        {/* GLB가 없을 때만 임시 도형 표시 */}
-        <FallbackWhenMissing url={glbUrl} fallback={placeholderDrum} />
       </group>
     );
   }
 
   return null;
-}
-
-/**
- * Layer 5 (바닥 받침대형): 締め(〆), 平, 中, 大, たる처럼 바닥 y = 0에 받침대를 두고 치는 악기
- * - public/models/instruments/inst_*.glb의 원점이 바닥(y = 0)이므로 캐릭터 앞쪽 바닥에 그대로 배치합니다.
- */
-export function CharacterFloorInstrument({
-  instrument,
-}: {
-  instrument: EquippedInstrumentId;
-}) {
-  if (
-    instrument !== 'shime' &&
-    instrument !== 'hira' &&
-    instrument !== 'chu' &&
-    instrument !== 'odaiko' &&
-    instrument !== 'taru'
-  ) {
-    return null;
-  }
-
-  const glbUrl = `/models/instruments/inst_${instrument}.glb`;
-  const specMap = {
-    shime: { radius: 0.155, depth: 0.1, y: 0.36, z: 0.48, color: '#c94632' },
-    hira: { radius: 0.24, depth: 0.12, y: 0.44, z: 0.56, color: '#9c522b' },
-    chu: { radius: 0.24, depth: 0.3, y: 0.52, z: 0.62, color: '#7e3b24' },
-    odaiko: { radius: 0.31, depth: 0.38, y: 0.62, z: 0.68, color: '#6b291e' },
-    taru: { radius: 0.2, depth: 0.32, y: 0.46, z: 0.56, color: '#8f6237' },
-  } as const;
-  const spec = specMap[instrument];
-
-  const placeholderFloorDrum = (
-    <group position={[0, spec.y, 0]} rotation={[0.48, 0, 0]}>
-      <mesh rotation={[Math.PI / 2, 0, 0]}>
-        <cylinderGeometry args={[spec.radius, spec.radius, spec.depth, 16]} />
-        <meshStandardMaterial color={spec.color} roughness={0.76} />
-      </mesh>
-      <mesh position={[0, 0, spec.depth / 2 + 0.004]} rotation={[Math.PI / 2, 0, 0]}>
-        <cylinderGeometry args={[spec.radius * 0.9, spec.radius * 0.9, 0.01, 16]} />
-        <meshStandardMaterial color="#fbf2e0" roughness={0.78} />
-      </mesh>
-    </group>
-  );
-
-  // 大(odaiko)와 中(chu)는 전용 GLB가 아직 없을 때 광장용 나가도 다이코(inst_taiko_nagado.glb)를 크기별로 자동 공유
-  const effectiveFallback =
-    instrument === 'odaiko' || instrument === 'chu' ? (
-      <GlbModel
-        url="/models/instruments/inst_taiko_nagado.glb"
-        scale={instrument === 'odaiko' ? 0.85 : 0.72}
-        rimLight
-        fallback={placeholderFloorDrum}
-      />
-    ) : (
-      placeholderFloorDrum
-    );
-
-  return (
-    <group position={[0, 0, spec.z]}>
-      <GlbModel url={glbUrl} rimLight fallback={effectiveFallback} />
-    </group>
-  );
-}
-
-/** 지정 URL의 GLB가 존재하지 않을 때만 fallback 도형을 그리는 경량 헬퍼 */
-function FallbackWhenMissing({
-  url,
-  fallback,
-}: {
-  url: string;
-  fallback: ReactNode;
-}) {
-  const exists = useAssetAvailability(url);
-  if (exists) return null;
-  return <>{fallback}</>;
 }
 
 /**
@@ -356,7 +258,20 @@ export const Character = memo(function Character({
 }: CharacterProps) {
   const group = getTaikoGroupById(appearance.groupId);
   const { species } = group;
-  const { face, hair, equippedInstrument } = appearance;
+  const { face, hair, equippedInstrument, accessories } = appearance;
+
+  // 장착 중인 모듈식 장식(귀·소매·안경·등·풀헬멧) 및 숨김 옵션 계산
+  const {
+    items: activeAccessories,
+    hidesHair,
+    hidesEars,
+  } = useMemo(() => resolveActiveAccessories(accessories), [accessories]);
+  const headAccessories = activeAccessories.filter((item) => item.attachTo === 'head');
+  const earLeftAccessories = activeAccessories.filter((item) => item.attachTo === 'earL');
+  const earRightAccessories = activeAccessories.filter((item) => item.attachTo === 'earR');
+  const sleeveLeftAccessories = activeAccessories.filter((item) => item.attachTo === 'sleeveL');
+  const sleeveRightAccessories = activeAccessories.filter((item) => item.attachTo === 'sleeveR');
+  const backAccessories = activeAccessories.filter((item) => item.attachTo === 'back');
 
   // public/models/characters/char_body_rabbit.glb 또는 char_body_turtle.glb 존재 여부 자동 감지
   const hasBodyGlb = useAssetAvailability(group.bodyModelPath);
@@ -411,23 +326,15 @@ export const Character = memo(function Character({
     faceResources.texture.needsUpdate = true;
   }, [face, faceResources, group.bodyColor, hasBodyGlb]);
 
-  // 북채(바치)를 쓰는 악기인지 판별 (피리·차파·쟝가라·방울·부채는 자체 손 악기/소품 사용)
-  const usesBachi =
-    equippedInstrument !== 'fue' &&
-    equippedInstrument !== 'chappa' &&
-    equippedInstrument !== 'jangara' &&
-    equippedInstrument !== 'suzu' &&
-    equippedInstrument !== 'uchiwa';
+  // 북채(바치)를 쓰는 타이코 악기인지 판별 (차파·미장착 제외)
+  const usesBachi = equippedInstrument !== 'none' && equippedInstrument !== 'chappa';
 
-  // 왼쪽 허리에 비스듬히 매는 카츠기 어깨북(尺 2·4·5·6, 沖, エイサー, 担ぎ) 여부
+  // 왼쪽 허리에 비스듬히 매는 어깨북(尺 2·4·6, 沖) 여부
   const isSideSlungTaiko =
     equippedInstrument === 'shaku_2' ||
     equippedInstrument === 'shaku_4' ||
-    equippedInstrument === 'shaku_5' ||
     equippedInstrument === 'shaku_6' ||
-    equippedInstrument === 'oki' ||
-    equippedInstrument === 'eisa' ||
-    equippedInstrument === 'katsugi';
+    equippedInstrument === 'oki';
 
   useFrame((_, rawDelta) => {
     const delta = Math.min(rawDelta, 0.05);
@@ -521,26 +428,18 @@ export const Character = memo(function Character({
       targetHeadRotZ = Math.sin(phase * 0.5) * 0.08;
       targetEarSwing = Math.sin(phase - 0.5) * 0.3;
 
-      if (equippedInstrument === 'fue') {
-        // 피리 연주: 양팔을 입 쪽으로 올려 가로로 부는 자세
-        targetLeftArmX = -1.15 + Math.sin(phase * 0.5) * 0.08;
-        targetRightArmX = -1.25 + Math.sin(phase * 0.5) * 0.08;
-      } else if (equippedInstrument === 'chappa' || equippedInstrument === 'jangara') {
-        // 차파·쟝가라 연주: 양팔을 앞으로 모아 박자에 맞춰 짝짝 맞부딪힘
+      if (equippedInstrument === 'chappa') {
+        // 차파 연주: 양팔을 앞으로 모아 박자에 맞춰 짝짝 맞부딪힘
         targetLeftArmX = -0.95 + Math.sin(phase) * 0.38;
         targetRightArmX = -0.95 + Math.sin(phase) * 0.38;
-      } else if (equippedInstrument === 'suzu' || equippedInstrument === 'uchiwa') {
-        // 방울·부채: 신나게 팔을 들어 좌우로 흔듦
-        targetLeftArmX = -0.5 + Math.sin(phase) * 0.3;
-        targetRightArmX = -1.25 + Math.sin(phase * 1.4) * 0.45;
       } else if (isSideSlungTaiko) {
-        // 카츠기 어깨북 연주: 오른팔(-X)이 왼쪽 허리 북 앞면으로 대각선 스윙, 왼팔(+X)이 바깥면 리듬 타격
+        // 어깨북 연주: 오른팔(-X)이 왼쪽 허리 북 앞면으로 대각선 스윙, 왼팔(+X)이 바깥면 리듬 타격
         targetLeftArmX = -0.95 + Math.sin(phase) * 0.65;
         targetLeftArmZ = 0.42;
         targetRightArmX = -0.78 - Math.sin(phase) * 0.52;
         targetRightArmZ = 0.24;
       } else {
-        // 일반 타이코(시메 등) 연주: 양팔이 번갈아 위아래로 힘차게 타격
+        // 파란쿠 등 일반 타격: 양팔이 번갈아 위아래로 힘차게 타격
         targetLeftArmX = -0.88 + Math.sin(phase) * 0.62;
         targetRightArmX = -0.88 - Math.sin(phase) * 0.62;
       }
@@ -615,9 +514,6 @@ export const Character = memo(function Character({
         <meshBasicMaterial color="#3c6e47" transparent opacity={0.35} />
       </mesh>
 
-      {/* Layer 5 (바닥 받침대형): 시메다이코(締め) GLB — 바닥 y = 0에 안정적으로 배치 */}
-      <CharacterFloorInstrument instrument={equippedInstrument} />
-
       {/* 공통 애니메이션(스쿼시&스트레치 + 바운스)이 적용되는 캐릭터 본체 */}
       <group ref={bodyGroupRef}>
         {/* 왼발 / 오른발 (종족 피부색 + 어두운 버선/타비 신발) */}
@@ -690,7 +586,16 @@ export const Character = memo(function Character({
         {/* Layer 5: 가슴/허리 앞쪽 장비 타이코 (Socket_Instrument_Chest) */}
         <CharacterChestInstrument instrument={equippedInstrument} />
 
-        {/* 왼팔 + 손 + 북채(바치) / 차파(좌) */}
+        {/* 등 뒤 장식 (Socket_Back 기준, 임시 캐릭터 폴백) */}
+        {backAccessories.length > 0 && (
+          <group position={[0, 0.56, -0.06]}>
+            {backAccessories.map((item) => (
+              <CharacterAccessoryPart key={item.id} item={item} />
+            ))}
+          </group>
+        )}
+
+        {/* 왼팔 + 손 + 북채(바치) / 차파(좌) + 소매 장식 */}
         <group ref={leftArmRef} position={[-0.28, 0.65, 0]}>
           <mesh position={[0, -0.13, 0]}>
             <cylinderGeometry args={[0.068, 0.075, 0.28, 8]} />
@@ -700,6 +605,13 @@ export const Character = memo(function Character({
             <sphereGeometry args={[0.066, 10, 10]} />
             <meshStandardMaterial color={group.bodyColor} roughness={0.78} />
           </mesh>
+          {sleeveLeftAccessories.length > 0 && (
+            <group position={[-0.04, -0.21, 0]}>
+              {sleeveLeftAccessories.map((item) => (
+                <CharacterAccessoryPart key={item.id} item={item} />
+              ))}
+            </group>
+          )}
           {/* 연주 중 표시되는 왼손 나무 북채 */}
           <group ref={bachiLeftRef} visible={false} position={[0, -0.29, 0.14]}>
             <mesh rotation={[Math.PI / 2, 0, 0]}>
@@ -707,21 +619,14 @@ export const Character = memo(function Character({
               <meshStandardMaterial color="#e8c891" roughness={0.7} />
             </mesh>
           </group>
-          {/* 차파·쟝가라 장비 시 왼손 금속 심벌즈 */}
-          {(equippedInstrument === 'chappa' || equippedInstrument === 'jangara') && (
+          {/* 차파 장비 시 왼손 금속 심벌즈 */}
+          {equippedInstrument === 'chappa' && (
             <mesh position={[0.05, -0.29, 0.07]} rotation={[0, 0, Math.PI / 2]}>
-              <cylinderGeometry
-                args={[
-                  equippedInstrument === 'jangara' ? 0.115 : 0.085,
-                  equippedInstrument === 'jangara' ? 0.115 : 0.085,
-                  0.016,
-                  14,
-                ]}
-              />
+              <cylinderGeometry args={[0.085, 0.085, 0.016, 14]} />
               <meshStandardMaterial color="#e4b73d" metalness={0.55} roughness={0.35} />
             </mesh>
           )}
-          {/* 파란쿠(パーランクー) / 치키(チキ) 장비 시 왼손 소형 타악기 */}
+          {/* 파란쿠(パーランクー) 장비 시 왼손 소형 타악기 */}
           {equippedInstrument === 'paranku' && (
             <group position={[0.04, -0.29, 0.12]}>
               <mesh rotation={[Math.PI / 2, 0, 0]}>
@@ -734,15 +639,9 @@ export const Character = memo(function Character({
               </mesh>
             </group>
           )}
-          {equippedInstrument === 'chiki' && (
-            <mesh position={[0.04, -0.29, 0.1]} rotation={[Math.PI / 2, 0, 0]}>
-              <cylinderGeometry args={[0.075, 0.065, 0.035, 14]} />
-              <meshStandardMaterial color="#d4a73d" metalness={0.65} roughness={0.32} />
-            </mesh>
-          )}
         </group>
 
-        {/* 오른팔 + 손 + 북채(바치) / 피리(笛) / 차파·쟝가라 / 방울(鈴) / 부채(うちわ) */}
+        {/* 오른팔 + 손 + 북채(바치) / 차파 + 소매 장식 */}
         <group ref={rightArmRef} position={[0.28, 0.65, 0]}>
           <mesh position={[0, -0.13, 0]}>
             <cylinderGeometry args={[0.068, 0.075, 0.28, 8]} />
@@ -752,6 +651,13 @@ export const Character = memo(function Character({
             <sphereGeometry args={[0.066, 10, 10]} />
             <meshStandardMaterial color={group.bodyColor} roughness={0.78} />
           </mesh>
+          {sleeveRightAccessories.length > 0 && (
+            <group position={[0.04, -0.21, 0]}>
+              {sleeveRightAccessories.map((item) => (
+                <CharacterAccessoryPart key={item.id} item={item} />
+              ))}
+            </group>
+          )}
           {/* 연주 중 표시되는 오른손 나무 북채 */}
           <group ref={bachiRightRef} visible={false} position={[0, -0.29, 0.14]}>
             <mesh rotation={[Math.PI / 2, 0, 0]}>
@@ -759,62 +665,12 @@ export const Character = memo(function Character({
               <meshStandardMaterial color="#e8c891" roughness={0.7} />
             </mesh>
           </group>
-          {/* 피리(笛) 장비 시 가로 대나무 피리 */}
-          {equippedInstrument === 'fue' && (
-            <group position={[-0.08, -0.28, 0.1]} rotation={[0, 0, Math.PI / 2]}>
-              <mesh>
-                <cylinderGeometry args={[0.016, 0.018, 0.42, 8]} />
-                <meshStandardMaterial color="#d9b46c" roughness={0.62} />
-              </mesh>
-              <mesh position={[0, 0.08, 0]}>
-                <cylinderGeometry args={[0.019, 0.019, 0.03, 8]} />
-                <meshStandardMaterial color="#b53b2a" roughness={0.7} />
-              </mesh>
-            </group>
-          )}
-          {/* 차파·쟝가라 장비 시 오른손 금속 심벌즈 */}
-          {(equippedInstrument === 'chappa' || equippedInstrument === 'jangara') && (
+          {/* 차파 장비 시 오른손 금속 심벌즈 */}
+          {equippedInstrument === 'chappa' && (
             <mesh position={[-0.05, -0.29, 0.07]} rotation={[0, 0, Math.PI / 2]}>
-              <cylinderGeometry
-                args={[
-                  equippedInstrument === 'jangara' ? 0.115 : 0.085,
-                  equippedInstrument === 'jangara' ? 0.115 : 0.085,
-                  0.016,
-                  14,
-                ]}
-              />
+              <cylinderGeometry args={[0.085, 0.085, 0.016, 14]} />
               <meshStandardMaterial color="#e4b73d" metalness={0.55} roughness={0.35} />
             </mesh>
-          )}
-          {/* 방울(鈴) 장비 시 전통 방울 */}
-          {equippedInstrument === 'suzu' && (
-            <group position={[0, -0.29, 0.12]} rotation={[0.5, 0, 0]}>
-              <mesh>
-                <cylinderGeometry args={[0.018, 0.02, 0.16, 8]} />
-                <meshStandardMaterial color="#a83228" roughness={0.7} />
-              </mesh>
-              <mesh position={[0, 0.1, 0]}>
-                <sphereGeometry args={[0.055, 10, 10]} />
-                <meshStandardMaterial color="#f2c94c" metalness={0.65} roughness={0.3} />
-              </mesh>
-            </group>
-          )}
-          {/* 부채(うちわ) 장비 시 전통 원형 부채 */}
-          {equippedInstrument === 'uchiwa' && (
-            <group position={[0, -0.28, 0.14]} rotation={[0.45, 0, 0]}>
-              <mesh>
-                <cylinderGeometry args={[0.014, 0.014, 0.14, 6]} />
-                <meshStandardMaterial color="#d9b46c" roughness={0.8} />
-              </mesh>
-              <mesh position={[0, 0.15, 0]} rotation={[Math.PI / 2, 0, 0]}>
-                <cylinderGeometry args={[0.13, 0.13, 0.012, 16]} />
-                <meshStandardMaterial color="#fff8eb" roughness={0.85} />
-              </mesh>
-              <mesh position={[0, 0.15, 0.008]} rotation={[Math.PI / 2, 0, 0]}>
-                <cylinderGeometry args={[0.06, 0.06, 0.006, 14]} />
-                <meshStandardMaterial color="#d94b38" roughness={0.8} />
-              </mesh>
-            </group>
           )}
         </group>
 
@@ -826,8 +682,8 @@ export const Character = memo(function Character({
             <meshStandardMaterial color={group.bodyColor} roughness={0.78} />
           </mesh>
 
-          {/* Layer 1 (머리 특징): 토끼 긴 귀 (시간차 오버랩 흔들림 적용) */}
-          {species === 'rabbit' && (
+          {/* Layer 1 (머리 특징): 토끼 긴 귀 (풀헬멧 등 hidesEars 착용 시 숨김) */}
+          {species === 'rabbit' && !hidesEars && (
             <>
               <group ref={leftEarRef} position={[-0.1, 1.19, -0.02]} rotation={[-0.08, 0, 0.14]}>
                 <mesh position={[0, 0.14, 0]} scale={[0.72, 1.35, 0.5]}>
@@ -838,6 +694,13 @@ export const Character = memo(function Character({
                   <capsuleGeometry args={[0.058, 0.11, 6, 8]} />
                   <meshStandardMaterial color={group.accentColor} roughness={0.82} />
                 </mesh>
+                {earLeftAccessories.length > 0 && (
+                  <group position={[0, 0.22, 0]}>
+                    {earLeftAccessories.map((item) => (
+                      <CharacterAccessoryPart key={item.id} item={item} />
+                    ))}
+                  </group>
+                )}
               </group>
               <group ref={rightEarRef} position={[0.1, 1.19, -0.02]} rotation={[-0.08, 0, -0.14]}>
                 <mesh position={[0, 0.14, 0]} scale={[0.72, 1.35, 0.5]}>
@@ -848,6 +711,13 @@ export const Character = memo(function Character({
                   <capsuleGeometry args={[0.058, 0.11, 6, 8]} />
                   <meshStandardMaterial color={group.accentColor} roughness={0.82} />
                 </mesh>
+                {earRightAccessories.length > 0 && (
+                  <group position={[0, 0.22, 0]}>
+                    {earRightAccessories.map((item) => (
+                      <CharacterAccessoryPart key={item.id} item={item} />
+                    ))}
+                  </group>
+                )}
               </group>
             </>
           )}
@@ -873,8 +743,19 @@ export const Character = memo(function Character({
             />
           </mesh>
 
-          {/* Layer 4: 교체 가능한 헤어 / 머리 장식 파츠 (Socket_Head) */}
-          <CharacterHairPart hair={hair} group={group} species={species} />
+          {/* Layer 4: 교체 가능한 헤어 / 머리 장식 파츠 (풀헬멧 등 hidesHair 착용 시 숨김) */}
+          {!hidesHair && (
+            <CharacterHairPart hair={hair} group={group} species={species} />
+          )}
+
+          {/* Layer 4.5: 머리/눈 앞 장식 & 풀헬멧 (Socket_Head 기준 [0, 1.15, 0]) */}
+          {headAccessories.length > 0 && (
+            <group position={[0, 1.15, 0]}>
+              {headAccessories.map((item) => (
+                <CharacterAccessoryPart key={item.id} item={item} />
+              ))}
+            </group>
+          )}
         </group>
       </group>
     </group>

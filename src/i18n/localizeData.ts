@@ -1,5 +1,7 @@
 import type {
   CircleInfo,
+  MemberConfig,
+  ScheduleEvent,
   SeasonThemeConfig,
   SongConfig,
   TaikoGroupConfig,
@@ -288,6 +290,52 @@ export function localizeTaikoTracks(
       ...track,
       fullName: pickLang(tr.fullName, lang, track.fullName),
       summary: pickLang(tr.summary, lang, track.summary),
+    };
+  });
+}
+
+/**
+ * 멤버 목록의 프로필(타이코력·소속·성격·특징·한마디)을 현재 언어(ja/ko)에 맞춰 변환하는 함수
+ * - 구글 시트 다국어 열이나 members.json의 profile.i18n을 우선 사용하고, 없으면 기본값을 유지합니다.
+ */
+export function localizeMembers(
+  members: MemberConfig[],
+  lang: SupportedLanguage
+): MemberConfig[] {
+  return members.map((member) => {
+    const tr = member.profile.i18n?.[lang];
+    if (!tr) return member;
+    return {
+      ...member,
+      profile: {
+        ...member.profile,
+        experience: tr.experience || member.profile.experience,
+        status: tr.status || member.profile.status,
+        personality: tr.personality || member.profile.personality,
+        traits: tr.traits || member.profile.traits,
+        favoriteTaiko: tr.favoriteTaiko || member.profile.favoriteTaiko,
+        oneLiner: tr.oneLiner || member.profile.oneLiner,
+      },
+    };
+  });
+}
+
+/**
+ * 연주 일정 목록(제목·장소·메모)을 현재 언어(ja/ko)에 맞춰 변환하는 함수
+ * - 구글 시트 다국어 열이나 schedule.json의 i18n을 우선 사용하고, 없으면 기본값을 유지합니다.
+ */
+export function localizeScheduleEvents(
+  events: ScheduleEvent[],
+  lang: SupportedLanguage
+): ScheduleEvent[] {
+  return events.map((event) => {
+    const tr = event.i18n?.[lang];
+    if (!tr) return event;
+    return {
+      ...event,
+      title: tr.title || event.title,
+      place: tr.place || event.place,
+      note: tr.note || event.note,
     };
   });
 }

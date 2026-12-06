@@ -63,26 +63,12 @@
     }
   },
   {
-    "id": "shaku_5",
-    "shortName": "尺5",
-    "fullName": "尺5 (桶胴太鼓 · 약 45cm)",
-    "category": "shoulder",
-    "color": "#d56f2c",
-    "summary": "1척 5촌 크기 오케도 다이코 — 카츠기와 거치 겸용으로 풍성한 중음을 내는 어깨북 (う·さ·かっ)",
-    "notes": ["う", "さ", "かっ"],
-    "audioFiles": {
-      "う": "/audio/taiko/shaku5_u.mp3",
-      "さ": "/audio/taiko/shaku5_sa.mp3",
-      "かっ": "/audio/taiko/shaku5_ka.mp3"
-    }
-  },
-  {
     "id": "shaku_6",
     "shortName": "尺6",
     "fullName": "尺6 (桶胴太鼓 · 약 48cm)",
     "category": "shoulder",
     "color": "#c96228",
-    "summary": "1척 6촌 크기 오케도 다이코 — 어깨 카츠기 또는 6据台(桶立台)에 세워 치는 박력 있는 저음 (う·さ·かっ)",
+    "summary": "1척 6촌 크기 오케도 다이코 — 어깨에 메고 치거나 6据台(桶立台)에 세워 치는 박력 있는 저음 (う·さ·かっ)",
     "notes": ["う", "さ", "かっ"],
     "audioFiles": {
       "う": "/audio/taiko/shaku6_u.mp3",
@@ -93,7 +79,7 @@
   {
     "id": "oki",
     "shortName": "沖",
-    "fullName": "沖 · エイサー (오키나와 에이사 대북)",
+    "fullName": "沖 (오키나와 에이사 대북)",
     "category": "shoulder",
     "color": "#c94632",
     "summary": "왼손으로 붉은 징북 테두리를 잡고 오른손 1바치로 도약하며 치는 오키나와 에이사 대북 (どん·かっ)",
@@ -101,33 +87,6 @@
     "audioFiles": {
       "どん": "/audio/taiko/oki_don.mp3",
       "かっ": "/audio/taiko/oki_ka.mp3"
-    }
-  },
-  {
-    "id": "eisa",
-    "shortName": "エイサー",
-    "fullName": "エイサー · 소형 (오키나와 에이사북 변형)",
-    "category": "shoulder",
-    "color": "#bf3f4a",
-    "summary": "沖와 같은 오키나와 에이사 징북 계열의 소형/사이즈 변형 파트 (どん·かっ)",
-    "notes": ["どん", "かっ"],
-    "audioFiles": {
-      "どん": "/audio/taiko/eisa_don.mp3",
-      "かっ": "/audio/taiko/eisa_ka.mp3"
-    }
-  },
-  {
-    "id": "katsugi",
-    "shortName": "担ぎ",
-    "fullName": "担ぎ (카츠기 오케도 · 鶴亀会)",
-    "category": "shoulder",
-    "color": "#2f5d8a",
-    "summary": "尺과 같은 桶胴太鼓를 어깨 끈으로 왼쪽 허리에 메고 양면 타격하는 鶴亀会 카츠기 파트 (う·さ·かっ)",
-    "notes": ["う", "さ", "かっ"],
-    "audioFiles": {
-      "う": "/audio/taiko/katsugi_u.mp3",
-      "さ": "/audio/taiko/katsugi_sa.mp3",
-      "かっ": "/audio/taiko/katsugi_ka.mp3"
     }
   },
   {

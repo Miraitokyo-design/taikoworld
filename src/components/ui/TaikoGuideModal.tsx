@@ -75,7 +75,6 @@ export function TaikoGuideModal({
       >
         <div className="modal-header">
           <div>
-            <div className="modal-kicker">{t('taikoGuide.kicker')}</div>
             <h2 className="modal-title">{t('taikoGuide.title')}</h2>
           </div>
           <div className="modal-header-actions">
@@ -157,7 +156,7 @@ export function TaikoGuideModal({
                     <span className="guide-tag">{item.soundsLabel}</span>
                   </div>
 
-                  <div className="guide-instrument-role">🎯 {item.role}</div>
+                  <div className="guide-instrument-role">{item.role}</div>
                   <p className="guide-instrument-desc">{item.description}</p>
                 </div>
               );

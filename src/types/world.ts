@@ -1,3 +1,5 @@
+import type { TrackInstrumentId } from './content';
+
 /**
  * 3D 공간 좌표 [x, y, z] 타입
  * - Blender 내보내기 규칙(+Y Up, 1 = 1m)과 동일하게 사용합니다.
@@ -114,8 +116,20 @@ export interface InstrumentConfig {
   id: string;
   name: string;
   modelPath: string;
+  /** 북이 올라가는 별도 받침대(据台 등) GLB 경로 — 지정 시 Socket_Drum 노드에 modelPath 북을 자동 부착 */
+  standModelPath?: string;
+  /** 받침대 GLB 안에서 북을 부착할 소켓 노드 이름 (기본값: "Socket_Drum") */
+  drumSocketName?: string;
+  /** 전용 GLB가 아직 없을 때 대신 불러올 공유 GLB 경로 (선택) */
+  fallbackModelPath?: string;
+  /** GLB가 없을 때 그릴 받침대형 북 임시 메쉬 종류 */
+  placeholderVariant?: 'nagado' | 'shime' | 'hira' | 'taru';
+  /** taikoTracks.json과 연결되는 악기 트랙 ID (연주 시 악기별 음색 구분용) */
+  trackId?: TrackInstrumentId;
   /** 3D GLB 모델 표시 배율 (기본값 1, 필요 시 중앙 북 크기 보정) */
   scale?: number;
+  /** 3D 모델 Y축 회전 각도 (라디안, 기본값 0) */
+  rotationY?: number;
   position: Vec3;
   interactRadius: number;
   sounds: InstrumentSounds;

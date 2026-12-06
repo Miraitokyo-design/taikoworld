@@ -116,16 +116,34 @@ export function Player({
     const delta = Math.min(rawDelta, 0.05);
     const player = playerStateRef.current;
 
-    // A) 연주 모드일 때: 이동 중지 + 플레이어 상태 'play' + 카메라를 북 앞쪽으로 클로즈업
+    // A) 연주 모드일 때: 이동 중지 + 플레이어 상태 'play' + 하단 반원 패드 위쪽(상단 55~60%)에 3D 북이 온전히 보이도록 카메라 프레이밍
     if (activeInstrument) {
       player.action = 'play';
       actionRef.current = 'play';
       const [ix, iy, iz] = activeInstrument.position;
+      const isMobilePortrait = state.size.width < 768;
+      const isLargeDrum = (activeInstrument.scale ?? 1) >= 1.8;
 
-      desiredCameraPosRef.current.set(ix, iy + 2.35, iz + 3.1);
+      const camDist = isLargeDrum
+        ? isMobilePortrait
+          ? 4.8
+          : 4.2
+        : isMobilePortrait
+          ? 3.5
+          : 3.0;
+      const camHeight = isLargeDrum ? 2.15 : 1.55;
+      const lookY = isLargeDrum
+        ? isMobilePortrait
+          ? 0.55
+          : 0.72
+        : isMobilePortrait
+          ? 0.12
+          : 0.26;
+
+      desiredCameraPosRef.current.set(ix, iy + camHeight, iz + camDist);
       state.camera.position.lerp(desiredCameraPosRef.current, Math.min(delta * 5, 1));
 
-      desiredLookAtRef.current.set(ix, iy + 0.88, iz);
+      desiredLookAtRef.current.set(ix, iy + lookY, iz);
       cameraLookAtRef.current.lerp(desiredLookAtRef.current, Math.min(delta * 6, 1));
       state.camera.lookAt(cameraLookAtRef.current);
       return;
@@ -164,14 +182,20 @@ export function Player({
     }
 
     // A-3) NPC 합주에 함께 참가 중일 때:
-    // - 이동 입력(WASD/방향키/조이스틱)을 주면 자동으로 합주에서 벗어나 다시 자유 탐색
+    // - 방향키(Arrow*) 또는 모바일 조이스틱 입력 시 합주에서 벗어나 다시 자유 탐색
+    // - 연주 키(D/F/J/K)와 겹치는 WASD(특히 D=카/보조음)는 합주 중 이동 종료로 처리하지 않음
     // - 아니면 NPC들과 같은 방향(facingRotationY)을 바라보며 연주('play') 자세와 리듬 링 표시
     if (joinedEnsemble && canMove) {
-      const keyDir = getKeyboardDirection(pressedKeysRef.current);
+      const pressed = pressedKeysRef.current;
+      const hasArrowMove =
+        pressed.has('ArrowUp') ||
+        pressed.has('ArrowDown') ||
+        pressed.has('ArrowLeft') ||
+        pressed.has('ArrowRight');
       const joyVec = joystickVectorRef.current;
       const joyMag = Math.hypot(joyVec.x, joyVec.z);
 
-      if (keyDir.x !== 0 || keyDir.z !== 0 || joyMag > 0.15) {
+      if (hasArrowMove || joyMag > 0.2) {
         onLeaveEnsemble();
       } else {
         player.action = 'play';
@@ -306,14 +330,15 @@ export function Player({
       rootGroupRef.current.rotation.y = player.rotationY;
     }
 
-    // 6) 근처 악기(interactRadius 이내) 감지 — 상태가 바뀔 때만 상위 콜백 호출
+    // 6) 근처 악기(interactRadius 이내) 중 가장 가까운 1개 감지 — 상태가 바뀔 때만 상위 콜백 호출
     const [px, , pz] = player.position;
     let foundNearby: InstrumentConfig | null = null;
+    let closestInstDist = Infinity;
     for (const inst of instruments) {
       const dist = getDistance2D(px, pz, inst.position[0], inst.position[2]);
-      if (dist <= inst.interactRadius) {
+      if (dist <= inst.interactRadius && dist < closestInstDist) {
         foundNearby = inst;
-        break;
+        closestInstDist = dist;
       }
     }
 

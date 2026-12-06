@@ -107,7 +107,6 @@ export function ScheduleCalendarModal({
       >
         <div className="modal-header">
           <div>
-            <div className="modal-kicker">{t('schedule.kicker')}</div>
             <h2 className="modal-title">{t('schedule.title')}</h2>
           </div>
           <div className="modal-header-actions">
@@ -217,8 +216,20 @@ export function ScheduleCalendarModal({
                 <div key={item.id} className="schedule-event-card">
                   <div className="schedule-event-title">{item.title}</div>
                   <div className="schedule-event-meta">
-                    <span>⏰ {item.time}</span>
-                    <span>📍 {item.place}</span>
+                    <span>
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10" />
+                        <polyline points="12 6 12 12 16 14" />
+                      </svg>
+                      {item.time}
+                    </span>
+                    <span>
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                        <circle cx="12" cy="10" r="3" />
+                      </svg>
+                      {item.place}
+                    </span>
                   </div>
                   {item.note && <p className="schedule-event-note">{item.note}</p>}
                 </div>

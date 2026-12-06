@@ -25,12 +25,11 @@ export function LandingOverlay({ onEnter }: LandingOverlayProps) {
               className={`landing-lang-pill ${lang === option.id ? 'is-active' : ''}`}
               onClick={() => setLang(option.id)}
             >
-              {option.flag} {option.nativeLabel}
+              {option.nativeLabel}
             </button>
           ))}
         </div>
 
-        <div className="landing-badge">{t('landing.badge')}</div>
         <h1 className="landing-title">{t('landing.title')}</h1>
         <p className="landing-desc">
           {t('landing.descriptionLine1')}

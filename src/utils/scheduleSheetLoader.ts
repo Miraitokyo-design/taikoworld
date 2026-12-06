@@ -116,6 +116,9 @@ export function parseScheduleCsv(csvText: string): ScheduleEvent[] {
     const found = headerRow.findIndex((header) => candidates.includes(header));
     return found >= 0 ? found : fallbackIndex;
   };
+  /** 선택 다국어 열처럼 없을 수도 있는 헤더를 찾는 보조 함수 (없으면 -1 반환) */
+  const findOptionalColumnIndex = (candidates: string[]): number =>
+    headerRow.findIndex((header) => candidates.includes(header));
 
   const dateCol = findColumnIndex(['date', '날짜', '일자', '공연일'], 0);
   const timeCol = findColumnIndex(['time', '시간', '시작시간'], 1);
@@ -123,24 +126,66 @@ export function parseScheduleCsv(csvText: string): ScheduleEvent[] {
   const placeCol = findColumnIndex(['place', 'location', '장소', '위치'], 3);
   const noteCol = findColumnIndex(['note', 'memo', '설명', '메모', '안내', '비고'], 4);
 
+  // 선택 다국어 열(_JA / _KO): 시트에 없으면 -1
+  const titleJaCol = findOptionalColumnIndex(['제목_ja', 'title_ja']);
+  const titleKoCol = findOptionalColumnIndex(['제목_ko', 'title_ko']);
+  const placeJaCol = findOptionalColumnIndex(['장소_ja', 'place_ja', 'location_ja']);
+  const placeKoCol = findOptionalColumnIndex(['장소_ko', 'place_ko', 'location_ko']);
+  const noteJaCol = findOptionalColumnIndex(['메모_ja', 'note_ja', 'memo_ja']);
+  const noteKoCol = findOptionalColumnIndex(['메모_ko', 'note_ko', 'memo_ko']);
+
   const parsedEvents: ScheduleEvent[] = [];
 
   // 2번째 행부터 실제 일정 데이터로 변환
   for (let rowIndex = 1; rowIndex < rows.length; rowIndex++) {
     const row = rows[rowIndex];
+    const readOpt = (colIdx: number): string => {
+      if (colIdx < 0) return '';
+      const val = (row[colIdx] ?? '').trim();
+      return val.startsWith('#') ? '' : val;
+    };
+
     const normalizedDate = normalizeSheetDate(row[dateCol] ?? '');
     const title = (row[titleCol] ?? '').trim();
+    const place = (row[placeCol] ?? '').trim();
+    const note = (row[noteCol] ?? '').trim();
 
     // 날짜나 제목이 비어 있거나 잘못된 행은 건너뛰어 달력이 깨지지 않게 보호
     if (!normalizedDate || !title) continue;
+
+    const jaTitle = readOpt(titleJaCol);
+    const jaPlace = readOpt(placeJaCol);
+    const jaNote = readOpt(noteJaCol);
+    const koTitle = readOpt(titleKoCol);
+    const koPlace = readOpt(placeKoCol);
+    const koNote = readOpt(noteKoCol);
+
+    const hasI18n =
+      Boolean(jaTitle || jaPlace || jaNote || koTitle || koPlace || koNote);
 
     parsedEvents.push({
       id: `sheet-${rowIndex}`,
       date: normalizedDate,
       time: normalizeSheetTime(row[timeCol] ?? ''),
       title,
-      place: (row[placeCol] ?? '').trim(),
-      note: (row[noteCol] ?? '').trim(),
+      place,
+      note,
+      ...(hasI18n
+        ? {
+            i18n: {
+              ja: {
+                title: jaTitle || title,
+                place: jaPlace || place,
+                note: jaNote || note,
+              },
+              ko: {
+                title: koTitle || title,
+                place: koPlace || place,
+                note: koNote || note,
+              },
+            },
+          }
+        : {}),
     });
   }
 

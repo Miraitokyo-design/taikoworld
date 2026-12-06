@@ -27,10 +27,11 @@ import type {
 import type { PlayerAction } from '../types/world';
 import {
   CharacterChestInstrument,
-  CharacterFloorInstrument,
   CharacterHairPart,
 } from './Character';
+import { CharacterAccessoryPart } from './CharacterAccessoryPart';
 import { GlbModel, useAssetAvailability } from './GlbModel';
+import { resolveActiveAccessories } from '../utils/characterAppearance';
 import { applyRimLightToMaterial } from '../utils/rimLight';
 
 interface SkinnedCharacterGlbProps {
@@ -294,7 +295,7 @@ export function SkinnedCharacterGlb({
   // 3) 단체 하피 외부 텍스처 파일 존재 여부 확인 (public/textures/happi/*.webp)
   const hasHappiTexture = useAssetAvailability(group.happiTexture);
 
-  // 4) Blender 내 소켓(Empty 또는 Bone) 탐색 — Rigify의 머리 본(DEF-spine.006)과 왼팔 본(DEF-upper_arm.L)도 함께 연결
+  // 4) Blender 내 소켓(Empty 또는 Bone) 탐색 — 머리/귀/팔소매/등 본 포함
   const sockets = useMemo(() => {
     const findSocket = (name: string): Object3D | null =>
       clonedScene.getObjectByName(name) ?? null;
@@ -307,8 +308,24 @@ export function SkinnedCharacterGlb({
       back: findSocket('Socket_Back'),
       headBone: findSocket('DEF-spine.006') ?? findSocket('Head'),
       leftUpperArm: findSocket('DEF-upper_arm.L'),
+      earL: findSocket('DEF-ear.L.002') ?? findSocket('DEF-ear.L'),
+      earR: findSocket('DEF-ear.R.002') ?? findSocket('DEF-ear.R'),
+      earRootL: findSocket('DEF-ear.L'),
+      earRootR: findSocket('DEF-ear.R'),
+      sleeveL: findSocket('DEF-forearm.L.001') ?? findSocket('DEF-forearm.L'),
+      sleeveR: findSocket('DEF-forearm.R.001') ?? findSocket('DEF-forearm.R'),
     };
   }, [clonedScene]);
+
+  // 장착된 장식 목록 및 풀헬멧 숨김 플래그 계산
+  const {
+    items: activeAccessories,
+    hidesHair,
+    hidesEars,
+  } = useMemo(
+    () => resolveActiveAccessories(appearance.accessories),
+    [appearance.accessories]
+  );
 
   // 5) Mat_Face(2D 캔버스 얼굴) 및 Mat_Happi(단체 공통 하피) 머티리얼 자동 바인딩
   useEffect(() => {
@@ -350,7 +367,7 @@ export function SkinnedCharacterGlb({
       const matNameLower = original.name.toLowerCase();
       const meshNameLower = meshName.toLowerCase();
 
-      // Layer 3: 얼굴 앞면 슬롯(Mat_Face) -> 피부 배경색이 채워진 256x256 2D CanvasTexture 자동 연결
+      // Layer 3: 얼굴 앞면 슬롯(Mat_Face) -> 피부 배경색 2D CanvasTexture 연결 + Mat_Skin과 동일한 림라이트·roughness(0.78)로 경계 이음새 제거
       if (matNameLower === 'mat_face' || meshNameLower === 'mat_face') {
         const cloned = original.clone();
         if (cloned instanceof MeshStandardMaterial) {
@@ -358,6 +375,9 @@ export function SkinnedCharacterGlb({
           cloned.color.set('#ffffff');
           cloned.transparent = false;
           cloned.alphaTest = 0;
+          // Mat_Skin(roughness: 0.78)과 동일한 재질·림라이트 셰이더를 적용해 턱 아래/볼 경계 명암 차이를 없앰
+          cloned.roughness = 0.78;
+          applyRimLightToMaterial(cloned);
           cloned.needsUpdate = true;
         }
         clonedMaterials.push(cloned);
@@ -375,7 +395,7 @@ export function SkinnedCharacterGlb({
         return cloned;
       }
 
-      // Layer 1: 토끼/거북이 바디 재질 -> 얼굴 선명도를 건드리지 않도록 Mat_Face를 제외한 재질에만 림라이트 적용
+      // Layer 1: 토끼/거북이 바디 재질 -> Mat_Skin·Mat_Face와 동일한 경량 림라이트 적용
       if (original instanceof MeshStandardMaterial) {
         const cloned = original.clone();
         applyRimLightToMaterial(cloned);
@@ -408,27 +428,10 @@ export function SkinnedCharacterGlb({
   const isChestInstrument =
     appearance.equippedInstrument === 'shaku_2' ||
     appearance.equippedInstrument === 'shaku_4' ||
-    appearance.equippedInstrument === 'shaku_5' ||
     appearance.equippedInstrument === 'shaku_6' ||
-    appearance.equippedInstrument === 'oki' ||
-    appearance.equippedInstrument === 'eisa' ||
-    appearance.equippedInstrument === 'katsugi';
-  const isFloorInstrument =
-    appearance.equippedInstrument === 'shime' ||
-    appearance.equippedInstrument === 'hira' ||
-    appearance.equippedInstrument === 'chu' ||
-    appearance.equippedInstrument === 'odaiko' ||
-    appearance.equippedInstrument === 'taru';
-  const isDualHandInstrument =
-    appearance.equippedInstrument === 'chappa' ||
-    appearance.equippedInstrument === 'jangara';
-  const isLeftHandInstrument =
-    appearance.equippedInstrument === 'paranku' ||
-    appearance.equippedInstrument === 'chiki';
-  const isRightHandInstrument =
-    appearance.equippedInstrument === 'fue' ||
-    appearance.equippedInstrument === 'suzu' ||
-    appearance.equippedInstrument === 'uchiwa';
+    appearance.equippedInstrument === 'oki';
+  const isDualHandInstrument = appearance.equippedInstrument === 'chappa';
+  const isLeftHandInstrument = appearance.equippedInstrument === 'paranku';
 
   // 6) 매 프레임 행동 상태(actionRef)에 따라 0.2초 크로스페이드 애니메이션 + 시선/어깨북 팔 간격/미세 탄력감 구동
   useFrame((_, rawDelta) => {
@@ -494,6 +497,11 @@ export function SkinnedCharacterGlb({
       }
     }
 
+    // 풀페이스 헬멧 등 hidesEars 장식 착용 시 토끼 귀 본이 뚫고 나오지 않도록 축소 숨김
+    const earScale = hidesEars ? 0.001 : 1;
+    if (sockets.earRootL) sockets.earRootL.scale.set(earScale, earScale, earScale);
+    if (sockets.earRootR) sockets.earRootR.scale.set(earScale, earScale, earScale);
+
     // Blender 애니메이션 위에 살짝 더해지는 귀여운 스쿼시&스트레치 보조 탄력감
     if (wrapperRef.current) {
       const smoothLerp = Math.min(delta * 12, 1);
@@ -524,13 +532,10 @@ export function SkinnedCharacterGlb({
       );
     }
 
-    // 연주 중 타이코 계열 악기일 때만 양손 소켓의 북채(바치) 표시
+    // 연주 중 타이코 계열 악기일 때만 양손 소켓의 북채(바치) 표시 (차파·미장착 제외)
     const usesBachi =
-      appearance.equippedInstrument !== 'fue' &&
-      appearance.equippedInstrument !== 'chappa' &&
-      appearance.equippedInstrument !== 'jangara' &&
-      appearance.equippedInstrument !== 'suzu' &&
-      appearance.equippedInstrument !== 'uchiwa';
+      appearance.equippedInstrument !== 'none' &&
+      appearance.equippedInstrument !== 'chappa';
     const showBachi = action === 'play' && usesBachi;
     if (bachiLeftRef.current) bachiLeftRef.current.visible = showBachi;
     if (bachiRightRef.current) bachiRightRef.current.visible = showBachi;
@@ -557,13 +562,9 @@ export function SkinnedCharacterGlb({
         <primitive object={clonedScene} />
       </group>
 
-      {/* Layer 5: 바닥 받침대형 타이코(締め·平·中·大·たる) -> 캐릭터 앞 바닥 y = 0에 배치 */}
-      {isFloorInstrument && (
-        <CharacterFloorInstrument instrument={appearance.equippedInstrument} />
-      )}
-
-      {/* Layer 4: 헤어 파츠 GLB -> Socket_Head([0, 1.15, 0]) 소켓에 포털 부착 (GLB가 아직 없는 헤어는 위치 보정된 임시 파츠 표시) */}
+      {/* Layer 4: 헤어 파츠 GLB -> Socket_Head([0, 1.15, 0]) 소켓에 포털 부착 (풀헬멧 등 hidesHair 착용 시 숨김) */}
       {sockets.head &&
+        !hidesHair &&
         hairUrl &&
         createPortal(
           <GlbModel
@@ -582,7 +583,30 @@ export function SkinnedCharacterGlb({
           sockets.head
         )}
 
-      {/* Layer 5: 카츠기 어깨북(尺 2·4·5·6, 沖 등) + 대각선 어깨 끈 -> Socket_Instrument_Chest([0, 0.56, 0.24])에 포털 부착 */}
+      {/* Layer 4.5: 모듈식 장식 (안경·귀 나비/리본·하피 소매 굿즈·등 장식·풀헬멧) */}
+      {activeAccessories.map((acc) => {
+        const targetSocket =
+          acc.attachTo === 'head'
+            ? sockets.head
+            : acc.attachTo === 'earL'
+              ? sockets.earL
+              : acc.attachTo === 'earR'
+                ? sockets.earR
+                : acc.attachTo === 'sleeveL'
+                  ? sockets.sleeveL
+                  : acc.attachTo === 'sleeveR'
+                    ? sockets.sleeveR
+                    : sockets.back;
+
+        if (!targetSocket) return null;
+
+        return createPortal(
+          <CharacterAccessoryPart key={acc.id} item={acc} />,
+          targetSocket
+        );
+      })}
+
+      {/* Layer 5: 어깨북(尺 2·4·6, 沖) + 대각선 어깨 끈 -> Socket_Instrument_Chest([0, 0.56, 0.24])에 포털 부착 */}
       {sockets.chest &&
         isChestInstrument &&
         createPortal(
@@ -592,19 +616,13 @@ export function SkinnedCharacterGlb({
           sockets.chest
         )}
 
-      {/* Layer 5: 오른손 휴대 악기/소품(笛·鈴·うちわ) -> Socket_Hand_R */}
-      {sockets.handR &&
-        isRightHandInstrument &&
-        instrumentUrl &&
-        createPortal(<GlbModel url={instrumentUrl} rimLight fallback={null} />, sockets.handR)}
-
-      {/* Layer 5: 왼손 휴대 악기(パーランクー·チキ) -> Socket_Hand_L */}
+      {/* Layer 5: 왼손 휴대 악기(パーランクー) -> Socket_Hand_L */}
       {sockets.handL &&
         isLeftHandInstrument &&
         instrumentUrl &&
         createPortal(<GlbModel url={instrumentUrl} rimLight fallback={null} />, sockets.handL)}
 
-      {/* Layer 5: 양손 금속 타악기(チャッパ·ジャンガラ) -> 양손 소켓 */}
+      {/* Layer 5: 양손 금속 타악기(チャッパ) -> 양손 소켓 */}
       {sockets.handL &&
         isDualHandInstrument &&
         instrumentUrl &&

@@ -451,13 +451,13 @@
   {
     "id": "song_essa",
     "title": "越佐",
-    "subtitle": "尺(5)·尺(6)의 묵직한 저음과 피리 선율이 어우러지는 힘찬 곡",
+    "subtitle": "尺(4)·尺(6)의 묵직한 저음과 피리 선율이 어우러지는 힘찬 곡",
     "bpm": 122,
     "difficulty": "중급",
     "minPlayers": 3,
     "stepsPerMeasure": 8,
     "totalSteps": 32,
-    "description": "조형대학 転太鼓舞가 오래전부터 이어온 전통적인 기백의 곡으로, 尺(5)·尺(6)의 박력 위에 맑은 피리 음색이 겹쳐집니다.",
+    "description": "조형대학 転太鼓舞가 오래전부터 이어온 전통적인 기백의 곡으로, 尺(4)·尺(6)의 박력 위에 맑은 피리 음색이 겹쳐집니다.",
     "layers": [
       {
         "instrumentId": "fue",
@@ -492,7 +492,7 @@
         ]
       },
       {
-        "instrumentId": "shaku_5",
+        "instrumentId": "shaku_4",
         "volume": 0.86,
         "steps": [
           "う", "-", "さ", "-", "かっ", "-", "う", "-",
@@ -646,7 +646,7 @@
         ]
       },
       {
-        "instrumentId": "shaku_5",
+        "instrumentId": "shaku_4",
         "volume": 0.86,
         "steps": [
           "う", "-", "さ", "う", "かっ", "-", "さ", "-",
@@ -983,7 +983,7 @@
     "minPlayers": 3,
     "stepsPerMeasure": 8,
     "totalSteps": 32,
-    "description": "대태고(大太鼓)와 중태고(中太鼓)의 묵직한 공명을 소태고(締め)·尺(5)·피리가 뒷받침하는 鶴亀会의 박력 넘치는 합주곡입니다.",
+    "description": "대태고(大太鼓)와 중태고(中太鼓)의 묵직한 공명을 소태고(締め)·尺(4)·피리가 뒷받침하는 鶴亀会의 박력 넘치는 합주곡입니다.",
     "layers": [
       {
         "instrumentId": "odaiko",
@@ -1034,7 +1034,7 @@
         ]
       },
       {
-        "instrumentId": "shaku_5",
+        "instrumentId": "shaku_4",
         "volume": 0.85,
         "steps": [
           "う", "-", "さ", "う", "かっ", "-", "さ", "-",
@@ -1076,7 +1076,7 @@
     "minPlayers": 3,
     "stepsPerMeasure": 8,
     "totalSteps": 32,
-    "description": "맑고 따뜻한 피리 선율과 大太鼓·中太鼓·小太鼓(締め)·尺(5)가 새싹이 돋아나듯 생동감 있게 어우러지는 鶴亀会의 곡입니다.",
+    "description": "맑고 따뜻한 피리 선율과 大太鼓·中太鼓·小太鼓(締め)·尺(4)가 새싹이 돋아나듯 생동감 있게 어우러지는 鶴亀会의 곡입니다.",
     "layers": [
       {
         "instrumentId": "fue",
@@ -1111,7 +1111,7 @@
         ]
       },
       {
-        "instrumentId": "shaku_5",
+        "instrumentId": "shaku_4",
         "volume": 0.84,
         "steps": [
           "う", "-", "さ", "-", "かっ", "-", "う", "さ",

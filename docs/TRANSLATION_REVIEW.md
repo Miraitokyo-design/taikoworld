@@ -4,13 +4,13 @@
 > 일본어와 한국어 표현이 어색한 부분을 찾으시면 해당 키 경로를 보고 `src/locales/*.json`의 `"ja"` 또는 `"ko"` 값을 바로 고치실 수 있습니다.
 > 추후 영어를 추가할 때도 같은 블록 안에 `"en": "..."` 한 줄만 추가하면 됩니다.
 
-- **총 검수 항목 수**: 455개
+- **총 검수 항목 수**: 469개
 - **누락 번역 키**: 0건
 
 ---
 
 ## 1. UI 화면 문구 (`src/locales/ui.json`)
-입장 화면, HUD, 메뉴바, 소리 설정, 캘린더, 멤버, 연주 패드, 꾸미기, 악보/작곡기 문구 (총 **261개** 항목)
+입장 화면, HUD, 메뉴바, 소리 설정, 캘린더, 멤버, 연주 패드, 꾸미기, 악보/작곡기 문구 (총 **275개** 항목)
 
 | 키 경로 (수정 위치) | 🇯🇵 일본어 (`ja`, 기본) | 🇰🇷 한국어 (`ko`) |
 | --- | --- | --- |
@@ -21,32 +21,32 @@
 | `common.volume` | 音量 | 볼륨 |
 | `common.closeWithKeyEOrEscPrefix` | で閉じる | 키로 닫기 |
 | `common.or` | または | 또는 |
-| `language.heading` | 🌐 言語設定 / 언어 | 🌐 언어 설정 / 言語 |
-| `language.jaLabel` | 🇯🇵 日本語 | 🇯🇵 日本語 (일본어) |
-| `language.koLabel` | 🇰🇷 한국어 | 🇰🇷 한국어 |
+| `language.heading` | 言語設定 / 언어 | 언어 설정 / 言語 |
+| `language.jaLabel` | 日本語 | 日本語 (일본어) |
+| `language.koLabel` | 한국어 | 한국어 |
 | `language.shortJa` | 日本語 | 日本語 |
 | `language.shortKo` | 한국어 | 한국어 |
-| `landing.badge` | 🥁 Taiko World | 🥁 Taiko World |
+| `landing.badge` | Taiko World | Taiko World |
 | `landing.title` | Taiko World | Taiko World |
 | `landing.descriptionLine1` | あたたかな芝生広場を歩きながら | 따뜻한 잔디 공원을 돌아다니며 |
 | `landing.descriptionLine2` | 和太鼓を自由に叩いてみよう！ | 직접 타이코를 두드려 보세요! |
 | `landing.enterButton` | 太鼓ワールドに入る | 타이코 월드 입장 |
-| `landing.audioNote` | 🔊 入場すると太鼓のサウンドが有効になります | 🔊 입장 시 북 연주 소리가 활성화됩니다 |
+| `landing.audioNote` | 入場すると太鼓のサウンドが有効になります | 입장 시 북 연주 소리가 활성화됩니다 |
 | `hud.menuButton` | メニュー | 메뉴 |
-| `hud.customizeButton` | 🎨 きせかえ | 🎨 꾸미기 |
-| `hud.circleButton` | 💬 サークル案内 | 💬 서클/문의 |
+| `hud.customizeButton` | きせかえ | 꾸미기 |
+| `hud.circleButton` | サークル案内 | 서클/문의 |
 | `hud.controlHint` | スマホ：タッチで移動 · PC：WASD · E（メンバー・拠点・合奏参加）· Space（演奏） | 모바일: 화면 터치 조이스틱 · PC: WASD · E(멤버·아지트·합주) · Space(연주) |
-| `hud.playInstrument` | 🥁 {name}を叩く | 🥁 {name} 연주하기 |
-| `hud.ensembleJoinPrompt` | 🥁 「{title}」の合奏に参加 | 🥁 「{title}」 합주 참가하기 |
+| `hud.playInstrument` | {name}を叩く | {name} 연주하기 |
+| `hud.ensembleJoinPrompt` | 「{title}」の合奏に参加 | 「{title}」 합주 참가하기 |
 | `hud.hideoutAria` | {name} 団体紹介を見る (ショートカット E) | {name} 단체 소개 보기 (단축키 E) |
-| `ensembleJam.playingStatus` | 🎵 「{title}」みんなで合奏中！ | 🎵 「{title}」 함께 합주 중! |
-| `ensembleJam.primaryHit` | 🥁 ドン（強打） | 🥁 강타 |
-| `ensembleJam.secondaryHit` | 🥢 カッ（縁） | 🥢 테두리 |
-| `ensembleJam.kakegoe` | 📣 かけ声 | 📣 추임새 |
+| `ensembleJam.playingStatus` | 「{title}」みんなで合奏中！ | 「{title}」 함께 합주 중! |
+| `ensembleJam.primaryHit` | ドン（強打） | 강타 |
+| `ensembleJam.secondaryHit` | カッ（縁） | 테두리 |
+| `ensembleJam.kakegoe` | かけ声 | 추임새 |
 | `ensembleJam.leave` | ぬける | 나가기 |
 | `menu.ariaLabel` | Taiko World メニュー | Taiko World 메뉴 |
 | `menu.closeAria` | メニューを閉じる | 메뉴 닫기 |
-| `menu.kicker` | 🌿 和太鼓3Dバーチャル広場 | 🌿 Taiko 3D 가상공간 |
+| `menu.kicker` | 和太鼓3Dバーチャル広場 | Taiko 3D 가상공간 |
 | `menu.title` | メニュー | 메뉴 |
 | `menu.scheduleTitle` | 演奏スケジュール | 연주 일정 캘린더 |
 | `menu.scheduleNextPrefix` | 次回の本番: {date} {title} | 다음 연주: {date} {title} |
@@ -60,31 +60,31 @@
 | `menu.taikoGuideDesc` | 桶胴·締·篠笛·チャッパや各団体（転太鼓舞·鶴亀会） | 어깨북·시메·피리·차파 특징과 지역 서클(転太鼓舞·鶴亀会) |
 | `menu.circleTitle` | サークル紹介 · お問い合わせ / QR | 서클 소개 · 문의 / 인스타 QR |
 | `menu.circleDesc` | 活動時間、Instagram QR、大学ページなど | 정기 연습 안내, 인스타그램 QR, 대학교 홈페이지 |
-| `menu.environmentHeading` | 🗺️ 背景テーマ | 🗺️ 배경 테마 |
-| `menu.seasonInProgress` | {emoji} {name}開催中 | {emoji} {name} 진행 중 |
-| `menu.soundHeading` | 🔊 サウンド · 音量 | 🔊 소리 · 볼륨 설정 |
-| `menu.graphicsHeading` | ✨ グラフィック効果 | ✨ 그래픽 효과 |
-| `menu.graphicsLabel` | 🌟 光のにじみ · ボケ · 光の柱 | 🌟 빛 번짐 · 거리 보케 · 볼륨 빛기둥 |
+| `menu.environmentHeading` | 背景テーマ | 배경 테마 |
+| `menu.seasonInProgress` | {name}開催中 | {name} 진행 중 |
+| `menu.soundHeading` | サウンド · 音量 | 소리 · 볼륨 설정 |
+| `menu.graphicsHeading` | グラフィック効果 | 그래픽 효과 |
+| `menu.graphicsLabel` | 光のにじみ · ボケ · 光の柱 | 빛 번짐 · 거리 보케 · 볼륨 빛기둥 |
 | `menu.graphicsDesc` | ジオラマのような奥行きと光演出（低スペック端末はOFF推奨） | 미니어처 같은 공간감과 빛 연출 (구형 스마트폰은 OFF 권장) |
 | `sound.openAria` | サウンド設定を開く | 소리 및 볼륨 설정 열기 |
 | `sound.dialogAria` | サウンド・音量設定 | 세부 소리 및 볼륨 설정 |
-| `sound.popoverTitle` | 🔊 サウンド · 音量設定 | 🔊 소리 · 볼륨 설정 |
+| `sound.popoverTitle` | サウンド · 音量設定 | 소리 · 볼륨 설정 |
 | `sound.statusMuted` | 消音 | 꺼짐 |
 | `sound.statusAll` | 音声 | 소리 |
 | `sound.statusPartial` | 一部 | 일부 |
-| `sound.playerLabel` | 🥁 自分の演奏音 | 🥁 직접 연주 소리 |
+| `sound.playerLabel` | 自分の演奏音 | 직접 연주 소리 |
 | `sound.playerShortDesc` | 太鼓体験 · 楽譜 · 作曲 | 북 체험 · 악보 · 작곡 |
 | `sound.playerMenuDesc` | 太鼓体験 · 楽譜試聴 · 作曲 | 북 체험 · 악보 미리듣기 · 작곡 |
-| `sound.npcLabel` | 👥 NPCの合奏音 | 👥 NPC 합주 소리 |
+| `sound.npcLabel` | NPCの合奏音 | NPC 합주 소리 |
 | `sound.npcShortDesc` | 広場のメンバー合奏 | 공원 멤버 배경 합주 |
 | `sound.npcMenuDesc` | 広場でメンバーが集まった時の合奏 | 공원에서 멤버들이 모였을 때 합주 |
 | `sound.playerVolumeAria` | 自分の演奏音量 | 직접 연주 소리 볼륨 |
 | `sound.npcVolumeAria` | NPCの合奏音量 | NPC 합주 소리 볼륨 |
 | `schedule.bannerAria` | 演奏スケジュールカレンダーを開く | 연주 일정 상세 캘린더 열기 |
-| `schedule.bannerPill` | 📅 次の本番 | 📅 다음 연주 |
+| `schedule.bannerPill` | 次の本番 | 다음 연주 |
 | `schedule.bannerFallback` | 演奏スケジュールを見る | 예정된 연주 일정 보기 |
 | `schedule.dialogAria` | 演奏スケジュールカレンダー | 연주 일정 캘린더 |
-| `schedule.kicker` | 🥁 P.Taiko 公演 · 体験案内 | 🥁 P.Taiko 공연 & 체험 안내 |
+| `schedule.kicker` | P.Taiko 公演 · 体験案内 | P.Taiko 공연 & 체험 안내 |
 | `schedule.title` | 演奏スケジュール | 연주 일정 캘린더 |
 | `schedule.closeAria` | スケジュールを閉じる | 일정 창 닫기 |
 | `schedule.prevMonthAria` | 前の月 | 이전 달 |
@@ -93,16 +93,16 @@
 | `schedule.emptyDay` | この日は予定された本番・イベントがありません。赤い点のある日付や下の一覧から確認できます。 | 선택한 날짜에는 예정된 연주 일정이 없습니다. 빨간 점이 표시된 날짜나 아래 다가오는 일정을 눌러 확인해 보세요! |
 | `schedule.upcomingHeading` | 今後の演奏予定ショートカット | 다가오는 연주 일정 바로가기 |
 | `members.directoryAria` | P.Taiko メンバー一覧 | P.Taiko 멤버 정보 목록 |
-| `members.directoryKicker` | 👥 メンバー図鑑 | 👥 멤버 도감 |
+| `members.directoryKicker` | メンバー図鑑 | 멤버 도감 |
 | `members.directoryTitle` | サークルメンバー | 서클 멤버 |
 | `members.directorySubtitle` | キャラクターカードをタップして詳しいプロフィールを見てみよう！ | 캐릭터 일러스트를 눌러 세부 프로필을 확인해 보세요! |
 | `members.directoryCloseAria` | メンバー図鑑を閉じる | 멤버 도감 닫기 |
 | `members.profileAriaSuffix` | のプロフィール |  멤버 프로필 |
 | `members.profileCloseAria` | プロフィールを閉じる | 멤버 프로필 닫기 |
-| `members.personalityLabel` | ✨ 性格 | ✨ 성격 |
-| `members.traitsLabel` | 👀 特徴 | 👀 특징 |
-| `members.favoriteTaikoLabel` | 🥁 お気に入りの太鼓 | 🥁 좋아하는 타이코 |
-| `members.playableSongsLabel` | 🎵 演奏できる曲 | 🎵 연주 가능 곡 |
+| `members.personalityLabel` | 性格 | 성격 |
+| `members.traitsLabel` | 特徴 | 특징 |
+| `members.favoriteTaikoLabel` | お気に入りの太鼓 | 좋아하는 타이코 |
+| `members.playableSongsLabel` | 演奏できる曲 | 연주 가능 곡 |
 | `taikoPlay.donPop` | ドン！ | 돈! |
 | `taikoPlay.kaPop` | カッ！ | 카! |
 | `taikoPlay.rimAria` | 太鼓の縁を叩く（カッ） | 북 테두리 치기 (카) |
@@ -113,18 +113,18 @@
 | `taikoPlay.exitButton` | ← 広場にもどる | ← 월드로 돌아가기 |
 | `taikoPlay.guideText` | 二本指ですばやく連打しても音が重なって響きます！ | 두 손가락으로 빠르게 연타해도 소리가 겹쳐 울려요! |
 | `taikoGuide.dialogAria` | 和太鼓の種類と地域団体の紹介 | 타이코 종류 및 지역 타이코 단체 소개 |
-| `taikoGuide.kicker` | 📖 和太鼓 & 地域サークル | 📖 타이코 & 지역 서클 |
+| `taikoGuide.kicker` | 和太鼓 & 地域サークル | 타이코 & 지역 서클 |
 | `taikoGuide.title` | 和太鼓の種類 · 地域団体 | 타이코 종류 · 지역 단체 |
 | `taikoGuide.closeAria` | 和太鼓ガイドを閉じる | 타이코 안내 창 닫기 |
-| `taikoGuide.tabTypes` | 🥁 和太鼓の種類 | 🥁 타이코의 종류 |
-| `taikoGuide.tabGroups` | 🏮 地域団体 | 🏮 지역 타이코 단체 |
-| `taikoGuide.listenSample` | 🔊 音を聴く | 🔊 소리 듣기 |
+| `taikoGuide.tabTypes` | 和太鼓の種類 | 타이코의 종류 |
+| `taikoGuide.tabGroups` | 地域団体 | 지역 타이코 단체 |
+| `taikoGuide.listenSample` | 音を聴く | 소리 듣기 |
 | `taikoGuide.posturePrefix` | 構え: {posture} | 자세: {posture} |
-| `taikoGuide.hereBadge` | 📍 いま見ている拠点 | 📍 지금 보고 있는 아지트 |
-| `circle.kicker` | 🥁 和太鼓サークル紹介 | 🥁 타이코 서클 소개 |
+| `taikoGuide.hereBadge` | いま見ている拠点 | 지금 보고 있는 아지트 |
+| `circle.kicker` | 和太鼓サークル紹介 | 타이코 서클 소개 |
 | `circle.dialogAriaSuffix` | サークル紹介・お問い合わせ |  서클 소개 및 문의 |
 | `circle.closeAria` | サークル紹介を閉じる | 서클 소개 창 닫기 |
-| `circle.practiceLabel` | 🗓️ 定期練習 | 🗓️ 정기 연습 |
+| `circle.practiceLabel` | 定期練習 | 정기 연습 |
 | `circle.linksHeading` | お知らせ · リンク | 소식 보기 · 바로가기 |
 | `circle.instaQrAlt` | Instagram QRコード | 인스타그램 QR코드 |
 | `circle.siteQrAlt` | Taiko World サイトQRコード | Taiko World 사이트 공유 QR코드 |
@@ -135,34 +135,56 @@
 | `customizer.rotateReset` | 正面 | 정면 |
 | `customizer.rotateRight` | 回転 ↻ | 회전 ↻ |
 | `customizer.poseBasic` | ⏸ 通常ポーズ | ⏸ 기본 자세 |
-| `customizer.posePlay` | 🥁 演奏ポーズ | 🥁 연주 포즈 |
+| `customizer.posePlay` | 演奏ポーズ | 연주 포즈 |
 | `customizer.autoSaveSuffix` | 自動保存 | 자동 저장 |
-| `customizer.title` | 🎨 きせかえ | 🎨 캐릭터 꾸미기 |
-| `customizer.randomBtn` | 🎲 おまかせ | 🎲 랜덤 |
+| `customizer.title` | きせかえ | 캐릭터 꾸미기 |
+| `customizer.randomBtn` | おまかせ | 랜덤 |
 | `customizer.randomTitle` | ランダムできせかえ | 랜덤으로 꾸미기 |
 | `customizer.doneBtn` | 完了 | 완료 |
-| `customizer.tabGroup` | 🏮 団体 | 🏮 단체 |
-| `customizer.tabFace` | 😊 お顔 | 😊 얼굴 |
-| `customizer.tabHair` | 🎀 ヘア | 🎀 헤어 |
-| `customizer.tabInstrument` | 🥁 太鼓 | 🥁 타이코 |
+| `customizer.tabGroup` | 団体 | 단체 |
+| `customizer.tabFace` | お顔 | 얼굴 |
+| `customizer.tabHair` | ヘア | 헤어 |
+| `customizer.tabAccessory` | 飾り | 장식 |
+| `customizer.tabInstrument` | 太鼓 | 타이코 |
 | `customizer.groupHint` | 団体を選ぶと、その団体の動物キャラクターとお揃いの法被（はっぴ）に着替えます。 | 단체를 선택하면 해당 단체의 동물 캐릭터와 공통 法被(하피)가 함께 적용됩니다. |
 | `customizer.commonHappi` | 共通法被 | 공통 法被 |
-| `customizer.eyesLabel` | 👀 目の形 | 👀 눈 모양 |
+| `customizer.eyesLabel` | 目の形 | 눈 모양 |
 | `customizer.eyeScale` | 目の大きさ | 눈 크기 |
 | `customizer.eyeY` | 目の高さ | 눈 높이 |
 | `customizer.eyeSpacing` | 目の間隔 | 눈 간격 |
-| `customizer.noseLabel` | 👃 鼻の形 | 👃 코 모양 |
+| `customizer.noseLabel` | 鼻の形 | 코 모양 |
 | `customizer.noseScale` | 鼻の大きさ | 코 크기 |
 | `customizer.noseY` | 鼻の高さ | 코 높이 |
-| `customizer.mouthLabel` | 👄 口の形・ほっぺ | 👄 입 모양 & 볼터치 |
+| `customizer.mouthLabel` | 口の形・ほっぺ | 입 모양 & 볼터치 |
 | `customizer.mouthScale` | 口の大きさ | 입 크기 |
 | `customizer.mouthY` | 口の高さ | 입 높이 |
-| `customizer.blushToggle` | 🌸 ピンクのほっぺを表示 | 🌸 분홍 볼터치 표시 |
-| `customizer.copyFaceCodeBtn` | 📋 スプレッドシート用の顔コードをコピー | 📋 시트용 얼굴코드 복사 (NPC 등록용) |
-| `customizer.copySuccess` | ✅ コピー完了！スプレッドシートの［얼굴코드］列に貼り付けできます。 | ✅ 복사 완료! 구글 시트 [얼굴코드] 칸에 붙여넣어 보세요. |
+| `customizer.blushToggle` | ピンクのほっぺを表示 | 분홍 볼터치 표시 |
+| `customizer.eyebrowLabel` | まゆげの形 | 눈썹 모양 |
+| `customizer.cheekLabel` | ほっぺポイント | 볼 포인트 |
+| `customizer.copyFaceCodeBtn` | スプレッドシート用の顔コードをコピー | 시트용 얼굴코드 복사 (NPC 등록용) |
+| `customizer.copySuccess` | コピー完了！スプレッドシートの［얼굴코드］列に貼り付けできます。 | 복사 완료! 구글 시트 [얼굴코드] 칸에 붙여넣어 보세요. |
 | `customizer.copyPrompt` | 以下の顔コードをコピーしてシートの［얼굴코드］列に貼り付けてください: | 아래 얼굴코드를 복사해 구글 시트 [얼굴코드] 칸에 붙여넣으세요: |
-| `customizer.copyShown` | 📋 顔コードを表示しました。 | 📋 얼굴코드를 표시했습니다. |
+| `customizer.copyShown` | 顔コードを表示しました。 | 얼굴코드를 표시했습니다. |
 | `customizer.hairHint` | うさぎの耳に重ならないヘアスタイル・飾りを試してみよう。 | 토끼 귀와 겹치지 않도록 호환 설계된 헤어·장식을 골라보세요. |
+| `customizer.accessoryHint` | 耳の蝶々や法被の袖グッズ、サングラス、フルヘルメットまで自由に重ね付けできます。 | 귀 나비, 하피 소매 굿즈, 선글라스, 풀헬멧까지 자유롭게 조합해 보세요. (풀헬멧 착용 시 귀가 숨겨집니다) |
+| `customizer.clearAccessories` | 飾りをすべて外す | 장식 모두 해제 |
+| `customizer.copyAccessoryCodeBtn` | スプレッドシート用の飾りコードをコピー | 시트용 장식코드 복사 (NPC 등록용) |
+| `customizer.copyAccessorySuccess` | コピー完了！スプレッドシートの［장식］列に貼り付けできます。 | 복사 완료! 구글 시트 [장식] 칸에 붙여넣어 보세요. |
+| `customizer.copyAccessoryPrompt` | 以下の飾りコードをコピーしてシートの［장식］列に貼り付けてください: | 아래 장식코드를 복사해 구글 시트 [장식] 칸에 붙여넣으세요: |
+| `customizer.copyAccessoryShown` | 飾りコードを表示しました。 | 장식코드를 표시했습니다. |
+| `customizer.accessorySlots.eyewear` | めがね・サングラス | 안경 · 선글라스 |
+| `customizer.accessorySlots.ear` | 耳の飾り | 귀 장식 |
+| `customizer.accessorySlots.sleeve` | 法被の袖グッズ | 하피 소매 굿즈 |
+| `customizer.accessorySlots.back` | 背中の飾り | 등 장식 |
+| `customizer.accessorySlots.fullHead` | フルヘルメット | 풀헬멧 (귀 숨김) |
+| `customizer.accessories.none` | なし | 없음 |
+| `customizer.accessories.acc_ear_butterfly` | 蝶々（右耳） | 나비 (오른귀) |
+| `customizer.accessories.acc_ear_ribbon` | リボン（左耳） | 리본 핀 (왼귀) |
+| `customizer.accessories.acc_eye_sunglasses` | サングラス | 선글라스 |
+| `customizer.accessories.acc_eye_glasses` | 丸めがね | 동그란 안경 |
+| `customizer.accessories.acc_sleeve_goods_star` | 星グッズチャーム | 별 굿즈 참 |
+| `customizer.accessories.acc_back_ribbon` | 大きなリボン | 큰 등 리본 |
+| `customizer.accessories.acc_head_helmet` | フルフェイスヘルメット | 풀페이스 헬멧 |
 | `customizer.instrumentHint` | 好きな太鼓や鳴り物を装備して芝生広場を歩こう！ | 마음에 드는 타이코나 피리를 몸에 장비하고 잔디 공원을 돌아다녀 보세요! |
 | `customizer.hair.hair_hachimaki` | 鉢巻 | 머리띠 |
 | `customizer.hair.hair_bun` | お団子 | 만두머리 |
@@ -174,6 +196,20 @@
 | `customizer.eyes.sparkle` | キラキラ目 | 반짝 눈 |
 | `customizer.eyes.happy` | にっこり目 | 웃는 눈 |
 | `customizer.eyes.sleepy` | おねむ目 | 나른한 눈 |
+| `customizer.eyes.wink` | ウィンク | 윙크 |
+| `customizer.eyes.determined` | 気合い目 | 열정 눈 |
+| `customizer.eyes.star` | キラ星目 | 별빛 눈 |
+| `customizer.eyes.cool` | クール目 | 시크 반눈 |
+| `customizer.eyebrows.none` | なし | 없음 |
+| `customizer.eyebrows.soft` | やわらか | 부드러움 |
+| `customizer.eyebrows.thick` | 太め | 진함 |
+| `customizer.eyebrows.determined` | きりっと | 의욕 넘침 |
+| `customizer.eyebrows.worried` | 困り眉 | 아련함 |
+| `customizer.cheeks.none` | なし | 없음 |
+| `customizer.cheeks.blush` | ほっぺ | 분홍 볼터치 |
+| `customizer.cheeks.star` | 星シール | 별 스티커 |
+| `customizer.cheeks.heart` | ハート | 하트 |
+| `customizer.cheeks.bandaid` | ばんそうこう | 반창고 |
 | `customizer.nose.rabbit` | うさぎ鼻 | 토끼 코 |
 | `customizer.nose.dot` | まる鼻 | 동그란 코 |
 | `customizer.nose.triangle` | さんかく鼻 | 삼각 코 |
@@ -181,61 +217,39 @@
 | `customizer.mouth.cat` | うさぎ・ねこ口 | 고양이·토끼 입 |
 | `customizer.mouth.grin` | にこっと笑顔 | 활짝 웃기 |
 | `customizer.mouth.calm` | おだやか | 잔잔한 입 |
+| `customizer.mouth.open_o` | ほわっと | 동그란 입 |
+| `customizer.mouth.smirk` | ニヤリ | 씩 웃기 |
+| `customizer.mouth.tongue` | てへぺろ | 메롱 |
+| `customizer.mouth.wavy` | ドキドキ波 | 두근 물결 |
 | `customizer.instruments.shaku_2.label` | 尺2 | 尺2 |
 | `customizer.instruments.shaku_2.desc` | 小型桶胴 · 3D対応 | 소형 어깨북 · 3D 적용 |
 | `customizer.instruments.shaku_4.label` | 尺4 | 尺4 |
 | `customizer.instruments.shaku_4.desc` | 標準桶胴 · 3D対応 | 중형 어깨북 · 3D 적용 |
-| `customizer.instruments.shaku_5.label` | 尺5 | 尺5 |
-| `customizer.instruments.shaku_5.desc` | 1尺5寸 桶胴太鼓 | 1척 5촌 어깨북 |
 | `customizer.instruments.shaku_6.label` | 尺6 | 尺6 |
 | `customizer.instruments.shaku_6.desc` | 大型桶胴 · 3D対応 | 대형 어깨북 · 3D 적용 |
 | `customizer.instruments.oki.label` | 沖 | 沖 |
 | `customizer.instruments.oki.desc` | エイサー大太鼓 · 3D対応 | 큰 어깨북 · 3D 적용 |
-| `customizer.instruments.eisa.label` | エイサー | エイサー |
-| `customizer.instruments.eisa.desc` | エイサー太鼓 | 에이사 어깨북 |
-| `customizer.instruments.katsugi.label` | 担ぎ | 担ぎ |
-| `customizer.instruments.katsugi.desc` | 担ぎ桶胴 (鶴亀会) | 카츠기태고 (鶴亀会) |
-| `customizer.instruments.shime.label` | 〆 (締め) | 〆 (締め) |
-| `customizer.instruments.shime.desc` | 締太鼓 · 3D対応 | 시메태고 · 3D 적용 |
-| `customizer.instruments.hira.label` | 平 | 平 |
-| `customizer.instruments.hira.desc` | 平太鼓 (台座) | 평태고 (받침대) |
-| `customizer.instruments.chu.label` | 中 | 中 |
-| `customizer.instruments.chu.desc` | 中太鼓 (鶴亀会) | 중태고 (鶴亀会) |
-| `customizer.instruments.odaiko.label` | 大 | 大 |
-| `customizer.instruments.odaiko.desc` | 大太鼓 (鶴亀会) | 대태고 (鶴亀会) |
-| `customizer.instruments.taru.label` | たる | たる |
-| `customizer.instruments.taru.desc` | 樽太鼓 (鶴亀会) | 통북 (鶴亀会) |
 | `customizer.instruments.paranku.label` | パーランクー | パーランクー |
 | `customizer.instruments.paranku.desc` | 片面手持ち太鼓 | 파란쿠 손북 |
-| `customizer.instruments.fue.label` | 笛 | 笛 |
-| `customizer.instruments.fue.desc` | 篠笛（横笛） | 대나무 피리 |
 | `customizer.instruments.chappa.label` | チャッパ | チャッパ |
 | `customizer.instruments.chappa.desc` | 手平鉦（小） | 미니 심벌즈 |
-| `customizer.instruments.jangara.label` | ジャンガラ | ジャンガラ |
-| `customizer.instruments.jangara.desc` | 大型手平鉦 | 대형 놋쇠 징 |
-| `customizer.instruments.chiki.label` | チキ | チキ |
-| `customizer.instruments.chiki.desc` | 当たり鉦 | 아타리가네 |
-| `customizer.instruments.suzu.label` | 鈴 | 鈴 |
-| `customizer.instruments.suzu.desc` | 神楽鈴・鳴り物 | 전통 방울 |
-| `customizer.instruments.uchiwa.label` | うちわ | うちわ |
-| `customizer.instruments.uchiwa.desc` | 演出用うちわ | 연출용 부채 |
 | `customizer.instruments.none.label` | なし | 없음 |
 | `customizer.instruments.none.desc` | 手ぶらで散歩 | 맨손 산책 |
 | `songBook.dialogAria` | 和太鼓楽曲・パート譜・作曲 | 타이코 곡 정보 및 직접 작곡 |
-| `songBook.kicker` | 🎵 マルチレイヤー和太鼓スタジオ | 🎵 멀티 레이어 타이코 스튜디오 |
+| `songBook.kicker` | マルチレイヤー和太鼓スタジオ | 멀티 레이어 타이코 스튜디오 |
 | `songBook.title` | 楽曲紹介 · パート譜 | 곡 정보 · 레이어 악보 |
 | `songBook.closeAria` | 楽曲画面を閉じる | 곡 정보 창 닫기 |
-| `songBook.tabView` | 📚 収録曲スコア ({count}) | 📚 수록곡 악보 ({count}) |
-| `songBook.tabCompose` | ✨ オリジナル作曲 | ✨ 직접 작곡하기 |
+| `songBook.tabView` | 収録曲スコア ({count}) | 수록곡 악보 ({count}) |
+| `songBook.tabCompose` | オリジナル作曲 | 직접 작곡하기 |
 | `songBook.customBadge` | 自作 | 내 작곡 |
 | `songBook.difficulty.입문` | 入門 | 입문 |
 | `songBook.difficulty.보통` | 標準 | 보통 |
 | `songBook.difficulty.중급` | 中級 | 중급 |
-| `songBook.metaLayers` | 🎚️ 参加パート {count}種 | 🎚️ 참여 악기 {count}종 |
-| `songBook.metaMinPlayers` | 👥 合奏 {count}人以上 | 👥 합주 최소 {count}명 이상 |
+| `songBook.metaLayers` | 参加パート {count}種 | 참여 악기 {count}종 |
+| `songBook.metaMinPlayers` | 合奏 {count}人以上 | 합주 최소 {count}명 이상 |
 | `songBook.capableMembers` | 演奏可能メンバー | 연주 가능 멤버 |
-| `songBook.arrangeBtn` | ✏️ この曲をアレンジして作曲する | ✏️ 이 곡을 작곡 화면에서 편곡하기 |
-| `songBook.deleteBtn` | 🗑️ 削除 | 🗑️ 삭제 |
+| `songBook.arrangeBtn` | この曲をアレンジして作曲する | 이 곡을 작곡 화면에서 편곡하기 |
+| `songBook.deleteBtn` | 削除 | 삭제 |
 | `songBook.draftTitleDefault` | オリジナル太鼓曲 | 나의 타이코 곡 |
 | `songBook.draftSubtitleDefault` | 自作マルチレイヤー口唱歌スコア | 직접 작곡한 멀티 레이어 악보 |
 | `songBook.draftDescDefault` | 楽器パートと強弱を自由に組んだオリジナル合奏曲です。 | 직접 레이어와 강약을 구성해 만든 나만의 타이코 합주곡입니다. |
@@ -244,7 +258,7 @@
 | `songBook.toastMinOneLayer` | 最低1つの楽器パートを残してください。 | 최소 1개의 악기 레이어는 남겨두어야 해요. |
 | `songBook.toastCleared` | すべての音符と強弱記号をリセットしました。 | 모든 음표와 강약 표현을 비웠습니다. |
 | `songBook.toastSaved` | 「{title}」を保存しました！ | "{title}" 곡을 저장했어요! |
-| `songBook.toastExportComing` | 📤 書き出し機能は今後のアップデートで追加予定です！ | 📤 내 곡 내보내기 기능은 추후 업데이트될 예정입니다! |
+| `songBook.toastExportComing` | 書き出し機能は今後のアップデートで追加予定です！ | 내 곡 내보내기 기능은 추후 업데이트될 예정입니다! |
 | `songBook.toastDeleted` | 保存した自作楽曲を削除しました。 | 저장된 커스텀 곡을 삭제했습니다. |
 | `songBook.composerSongTitleLabel` | 曲タイトル | 곡 제목 |
 | `songBook.composerSongTitlePlaceholder` | 例: 夏祭りリズム | 예: 여름 축제 리듬 |
@@ -254,18 +268,18 @@
 | `songBook.composerMinPlayersChip` | {count}人+ | {count}명+ |
 | `songBook.composerTracksLabel` | 楽器パート選択（タップで追加・削除） | 악기 레이어 선택 (눌러서 추가 · 제거) |
 | `songBook.composerBrushLabel` | 編集ツール（強弱・クレッシェンド等を選んでマスをタップ） | 편집 도구 (강약 · 점점 크게/작게 표현을 골라 칸을 눌러 적용) |
-| `songBook.tools.note` | 🎵 音符入力 | 🎵 음표 찍기 |
-| `songBook.tools.strong` | 🔥 強く (f) | 🔥 강하게 (f) |
-| `songBook.tools.weak` | 🍃 弱く (p) | 🍃 약하게 (p) |
-| `songBook.tools.cresc` | 📈 だんだん強く (<) | 📈 점점 크게 (<) |
-| `songBook.tools.decresc` | 📉 だんだん弱く (>) | 📉 점점 작게 (>) |
-| `songBook.tools.normal` | ⬜ 通常 | ⬜ 보통 |
+| `songBook.tools.note` | 音符入力 | 음표 찍기 |
+| `songBook.tools.strong` | 強く (f) | 강하게 (f) |
+| `songBook.tools.weak` | 弱く (p) | 약하게 (p) |
+| `songBook.tools.cresc` | だんだん強く (<) | 점점 크게 (<) |
+| `songBook.tools.decresc` | だんだん弱く (>) | 점점 작게 (>) |
+| `songBook.tools.normal` | 通常 | 보통 |
 | `songBook.btnStop` | ⏹ 停止 | ⏹ 연주 정지 |
 | `songBook.btnPlayCustom` | ▶ 自作曲を再生 | ▶ 내 곡 연주 듣기 |
 | `songBook.btnPlayView` | ▶ スコアを再生 | ▶ 레이어 악보 연주 듣기 |
-| `songBook.btnSave` | 💾 保存 | 💾 내 곡 저장 |
-| `songBook.btnExport` | 📤 書き出し | 📤 내 곡 내보내기 |
-| `songBook.btnClear` | 🗑️ クリア | 🗑️ 비우기 |
+| `songBook.btnSave` | 保存 | 내 곡 저장 |
+| `songBook.btnExport` | 書き出し | 내 곡 내보내기 |
+| `songBook.btnClear` | クリア | 비우기 |
 | `songBook.scoreHeadingCompose` | 左スライダーで音量調整 · タップで音符/強弱入力（右クリックで消去） | 좌측 슬라이더로 레이어 볼륨 조절 · 칸 클릭으로 음표/강약 입력 (우클릭 지우기) |
 | `songBook.scoreHeadingView` | 左スライダーでパート別音量調整 · f(強) p(弱) <(強く) >(弱く) | 좌측 슬라이더로 레이어 볼륨 조절 · f(강) p(약) <(점점 크게) >(점점 작게) |
 | `songBook.rulerCorner` | 小節 · 音量 | 마디 · 볼륨 |
@@ -282,19 +296,19 @@
 | 키 경로 (수정 위치) | 🇯🇵 일본어 (`ja`, 기본) | 🇰🇷 한국어 (`ko`) |
 | --- | --- | --- |
 | `intro` | 和太鼓は、皮の張り方（紐締めと鋲打ち）、胴の形、担ぐ・台に据えるといった構え方によって音色や役割が大きく変わります。転太鼓舞と鶴亀会が実際に使っている和太鼓・鳴り物を、重なる呼び名も含めてわかりやすくまとめました。 | 타이코(和太鼓)는 가죽을 고정하는 방식(밧줄 조임 vs 징 박기), 통 모양, 그리고 메거나 받침대에 세우는 연주 자세에 따라 소리·역할이 크게 달라집니다. 転太鼓舞와 鶴亀会가 사용하는 실제 악기 종류를 겹치는 호칭까지 함께 알기 쉽게 정리했습니다. |
-| `editNotice` | ※ 転太鼓舞・鶴亀会の実保有リストをもとに重複名称（尺＝担ぎ、沖＝エイサー、中・大＝長胴太鼓）を整理し、構造と演奏スタイルを解説しています。 | ※ 転太鼓舞·鶴亀会의 실제 보유 악기 목록을 기준으로 중복 명칭(尺=担ぎ, 沖=エイサー, 中·大=長胴太鼓)을 통합하고 세부 구조·연주 자세 설명을 정리했습니다. |
-| `instruments.guide_okedo_shaku.name` | 尺 (2 · 4 · 5 · 6) · 担ぎ | 尺 (2 · 4 · 5 · 6) · 担ぎ |
-| `instruments.guide_okedo_shaku.reading` | 桶胴太鼓（おけどうだいこ）· 担ぎ太鼓（転太鼓舞 · 鶴亀会 共通） | 오케도 다이코 · 카츠기태고 (転太鼓舞 · 鶴亀会 공통) |
-| `instruments.guide_okedo_shaku.posture` | 肩紐で左腰に斜めに担いで両面打ち / または2据台·6据台（桶立台）に縦置き演奏 | 어깨 끈으로 왼쪽 허리에 비스듬히 메고(카츠기) 양면 타격 / 또는 2据台·6据台(桶立台)에 세로 거치 |
+| `editNotice` | ※ 転太鼓舞・鶴亀会の実保有リストをもとに（尺2・4・6統合、沖はエイサー解説を含む）構造と演奏スタイルを整理しています。 | ※ 転太鼓舞·鶴亀会의 실제 보유 악기 목록을 기준으로(尺2·4·6 통합, 沖은 에이사 대북 설명 포함) 세부 구조·연주 자세를 정리했습니다. |
+| `instruments.guide_okedo_shaku.name` | 尺 (2 · 4 · 6) | 尺 (2 · 4 · 6) |
+| `instruments.guide_okedo_shaku.reading` | 桶胴太鼓（おけどうだいこ · 転太鼓舞 · 鶴亀会 共通） | 오케도 다이코 · 어깨북 (転太鼓舞 · 鶴亀会 공통) |
+| `instruments.guide_okedo_shaku.posture` | 肩紐で左腰に斜めに担いで両面打ち / または2据台·6据台（桶立台）に縦置き演奏 | 어깨 끈으로 왼쪽 허리에 비스듬히 메고 양면 타격 / 또는 2据台·6据台(桶立台)에 세로 거치 |
 | `instruments.guide_okedo_shaku.role` | 動きのある振付と豊かな音域・リズムの厚みを生み出す軽量太鼓 | 이동 안무와 풍성한 음역대 리듬·화음을 채우는 핵심 경량 타이코 |
-| `instruments.guide_okedo_shaku.soundsLabel` | 基本口唱歌: う · さ · かっ（1尺2寸〜6寸の口径差） | 기본 음: う · さ · かっ (1척 2·4·5·6촌 지름별 음고 차이) |
-| `instruments.guide_okedo_shaku.description` | 桶のように組んだ木胴の両面に皮を当て、調べ紐で締め上げる軽量な「桶胴太鼓」です。転太鼓舞では口径に合わせて尺2（約36cm）・尺4（約42cm）・尺5（約45cm）・尺6（約48cm）と呼び、鶴亀会の「担ぎ」は同じ桶胴を肩から下げて両面を叩く奏法を指します。2据台・6据台（桶立台）に据えて上から打つこともあります。 | 나무 널빤지를 통으로 엮고 주황·흰색 밧줄(調べ紐)로 양쪽 가죽을 조여 만든 가벼운 '오케도 다이코(桶胴太鼓)'입니다. 転太鼓舞는 북면 지름에 따라 尺2(약 36cm)·尺4(약 42cm)·尺5(약 45cm)·尺6(약 48cm)로 부르며, 鶴亀会의 '担ぎ(카츠기)'는 같은 오케도 다이코를 어깨에 비스듬히 메고 양면을 동시에 치는 연주 방식을 뜻합니다. 2据台·6据台(桶立台) 틀에 세워 위에서 두드리기도 합니다. |
-| `instruments.guide_oki_eisa.name` | 沖 · エイサー（沖縄エイサー大太鼓） | 沖 · エイサー (沖縄エイサー大太鼓) |
-| `instruments.guide_oki_eisa.reading` | おき · オキナワエイサーオオダイコ（転太鼓舞） | 오키 · 오키나와 에이사 대북 (転太鼓舞) |
+| `instruments.guide_okedo_shaku.soundsLabel` | 基本口唱歌: う · さ · かっ（尺2·尺4·尺6の口径差） | 기본 음: う · さ · かっ (1척 2·4·6촌 지름별 음고 차이) |
+| `instruments.guide_okedo_shaku.description` | 桶のように組んだ木胴の両面に皮を当て、調べ紐で締め上げる軽量な「桶胴太鼓」です。口径に合わせて尺2（約36cm）・尺4（約42cm）・尺6（約48cm）に分かれ、肩から下げて両面を叩いたり、2据台・6据台（桶立台）に据えて上から打つこともあります。 | 나무 널빤지를 통으로 엮고 주황·흰색 밧줄(調べ紐)로 양쪽 가죽을 조여 만든 가벼운 '오케도 다이코(桶胴太鼓)'입니다. 북면 지름에 따라 尺2(약 36cm)·尺4(약 42cm)·尺6(약 48cm)로 나뉘며, 어깨에 비스듬히 메고 양면을 동시에 치거나 2据台·6据台(桶立台) 틀에 세워 위에서 두드리기도 합니다. |
+| `instruments.guide_oki_eisa.name` | 沖（沖縄エイサー大太鼓） | 沖 (오키나와 에이사 대북) |
+| `instruments.guide_oki_eisa.reading` | おき · 沖縄エイサー大太鼓（転太鼓舞） | 오키 · 에이사(エイサー) 대북 (転太鼓舞) |
 | `instruments.guide_oki_eisa.posture` | 布紐を肩に掛け、左手で太鼓の上縁を支えながら右手の太バチ1本で跳躍・演舞打ち | 천 끈을 어깨에 걸고 왼손으로 북 테두리를 잡은 채 오른손 굵은 채 1개로 도약·춤과 함께 타격 |
 | `instruments.guide_oki_eisa.role` | 沖縄エイサーならではのダイナミックな演舞と力強い低音 | 오키나와 에이사 특유의 역동적인 도약 군무와 깊은 저음 울림 |
-| `instruments.guide_oki_eisa.soundsLabel` | 基本口唱歌: どん · かっ（大小サイズ展開あり） | 기본 음: どん · かっ (크기별 대/소 구분) |
-| `instruments.guide_oki_eisa.description` | 現場では「沖」とも「エイサー」とも呼ばれますが、同じ沖縄エイサーの伝統的な大太鼓です。朱塗りの胴に黒鋲で牛皮を張り、両手打ちの担ぎ桶胴とは違って左手で胴の縁を直接押さえて角度を決め、右手の太めのバチ1本で力強く打ちながら踊り跳ねるのが特徴です。 | 현장에서 '沖(오키)'와 'エイサー(에이사)'로 불리지만 같은 오키나와 에이사 전통 대북(エイサー大太鼓)입니다. 붉은색 칠을 한 나무 통 양면에 검은 징(鋲)으로 소가죽을 팽팽히 고정해 두드리며, 카츠기(양손 타격)와 달리 왼손으로 북 상단을 직접 잡아 각도를 조절하고 오른손의 굵은 바치 하나로 힘차게 내리치며 역동적으로 춤추는 것이 특징입니다. |
+| `instruments.guide_oki_eisa.soundsLabel` | 基本口唱歌: どん · かっ | 기본 음: どん · かっ |
+| `instruments.guide_oki_eisa.description` | 沖縄エイサーの伝統的な大太鼓を、サークル内では「沖（おき）」と呼んで使用しています。朱塗りの胴に黒鋲で牛皮を張り、両手打ちの桶胴とは違って左手で胴の縁を直接押さえて角度を決め、右手の太めのバチ1本で力強く打ちながら踊り跳ねるのが特徴です。 | 오키나와 전통 에이사(エイサー) 양식의 대북을 본 서클에서는 '沖(오키)'로 통칭합니다. 붉은색 칠을 한 나무 통 양면에 검은 징(鋲)으로 소가죽을 팽팽히 고정해 두드리며, 양손 타격 오케도와 달리 왼손으로 북 상단을 직접 잡아 각도를 조절하고 오른손의 굵은 바치 하나로 힘차게 내리치며 역동적으로 춤추는 것이 특징입니다. |
 | `instruments.guide_shime.name` | 〆 · 締め（締め太鼓） | 〆 · 締め (締め太鼓) |
 | `instruments.guide_shime.reading` | しめだいこ（転太鼓舞 · 鶴亀会 共通） | 시메다이코 (転太鼓舞 · 鶴亀会 공통) |
 | `instruments.guide_shime.posture` | 立奏（〆立足·〆立ち足）または座奏（〆座足·〆座り足）の台に載せて演奏 | 입식(〆立足·〆立ち足) 또는 좌식(〆座足·〆座り足) 받침대에 올려 연주 |
@@ -347,18 +361,18 @@
 | `localGroups.group_tentaikomai.reading` | てんたいこまい | 텐타이코마이 |
 | `localGroups.group_tentaikomai.affiliation` | 造形大学 和太鼓サークル | 조형대학 타이코 서클 |
 | `localGroups.group_tentaikomai.tagline` | 造形的な感性とダイナミックな動きが響き合う和太鼓サークル | 조형적 감각과 역동적인 움직임이 어우러지는 타이코 서클 |
-| `localGroups.group_tentaikomai.description` | 造形大学の学生を中心に活動する和太鼓サークルです。桶胴太鼓 尺（2・4・5・6）、沖縄エイサー太鼓（沖・エイサー）、パーランクー、平太鼓、締太鼓、チャッパ・ジャンガラ・チキ、鈴・うちわなど多彩な編成で躍動感あふれる舞台をお届けしています。 | 조형대학 학생들을 중심으로 구성된 타이코 서클입니다. 오케도 다이코 尺(2·4·5·6), 오키나와 에이사북(沖·エイサー), パーランクー, 平, 〆, チャッパ·ジャンガラ·チキ, 鈴·うちわ 등 다채로운 악기와 소품으로 역동적인 안무와 입체적인 무대를 선보입니다. |
+| `localGroups.group_tentaikomai.description` | 造形大学の学生を中心に活動する和太鼓サークルです。桶胴太鼓 尺（2・4・6）、沖縄エイサー様式の沖、パーランクー、平太鼓、締太鼓、チャッパ・ジャンガラ・チキ、鈴・うちわなど多彩な編成で躍動感あふれる舞台をお届けしています。 | 조형대학 학생들을 중심으로 구성된 타이코 서클입니다. 오케도 다이코 尺(2·4·6), 오키나와 에이사 양식의 沖, パーランクー, 平, 〆, チャッパ·ジャンガラ·チキ, 鈴·うちわ 등 다채로운 악기와 소품으로 역동적인 안무와 입체적인 무대를 선보입니다. |
 | `localGroups.group_tentaikomai.tags[0]` | 造形大学 | 조형대학 |
 | `localGroups.group_tentaikomai.tags[1]` | うさぎキャラ | 토끼 캐릭터 |
-| `localGroups.group_tentaikomai.tags[2]` | 尺 · 沖(エイサー) · パーランクー · 平 | 尺 · 沖(エイサー) · パーランクー · 平 |
+| `localGroups.group_tentaikomai.tags[2]` | 尺 · 沖 · パーランクー · 平 | 尺 · 沖 · パーランクー · 平 |
 | `localGroups.group_tsurukamekai.name` | 鶴亀会 | 鶴亀会 |
 | `localGroups.group_tsurukamekai.reading` | つるかめかい | 츠루카메카이 |
 | `localGroups.group_tsurukamekai.affiliation` | 技術大学 和太鼓サークル | 기술대학 타이코 서클 |
 | `localGroups.group_tsurukamekai.tagline` | 息の合ったアンサンブルと迫力ある響きを届ける和太鼓サークル | 탄탄한 합주 호흡과 박력 있는 울림을 전하는 타이코 서클 |
-| `localGroups.group_tsurukamekai.description` | 技術大学の学生を中心に活動する和太鼓サークルです。長胴太鼓の中・大をはじめ、担ぎ桶胴、樽太鼓（大・小）、締太鼓、チャッパ・ジャンガラ・チキなど重厚な編成と緻密なリズム構成で地域のお祭りや交流公演を盛り上げています。 | 기술대학 학생들을 중심으로 구성된 타이코 서클입니다. 나가도 다이코 中·大와 카츠기 오케도(担ぎ), 타루 통북(たる 大·小), 〆, チャッパ·ジャンガラ·チキ 등 탄탄한 편성과 정교한 리듬 구성으로 지역 행사와 교류 공연에서 박력 있는 무대를 만들어가고 있습니다. |
+| `localGroups.group_tsurukamekai.description` | 技術大学の学生を中心に活動する和太鼓サークルです。長胴太鼓の中・大をはじめ、桶胴太鼓 尺（2・4・6）、樽太鼓（大・小）、締太鼓、チャッパ・ジャンガラ・チキなど重厚な編成と緻密なリズム構成で地域のお祭りや交流公演を盛り上げています。 | 기술대학 학생들을 중심으로 구성된 타이코 서클입니다. 나가도 다이코 中·大와 오케도 다이코(尺 2·4·6), 타루 통북(たる 大·小), 〆, チャッパ·ジャンガラ·チキ 등 탄탄한 편성과 정교한 리듬 구성으로 지역 행사와 교류 공연에서 박력 있는 무대를 만들어가고 있습니다. |
 | `localGroups.group_tsurukamekai.tags[0]` | 技術大学 | 기술대학 |
 | `localGroups.group_tsurukamekai.tags[1]` | かめキャラ | 거북이 캐릭터 |
-| `localGroups.group_tsurukamekai.tags[2]` | 中 · 大 · 担ぎ · たる | 中 · 大 · 担ぎ · たる |
+| `localGroups.group_tsurukamekai.tags[2]` | 中 · 大 · 尺 · たる | 中 · 大 · 尺 · たる |
 
 ## 3. 서클 · 배경/시즌 테마 · 악곡 · 트랙 (`src/locales/content.json`)
 서클 안내, 배경 테마 4종, 시즌 테마 7종, 수록곡 4곡, 18개 악기 트랙 설명 (총 **116개** 항목)
@@ -402,7 +416,13 @@
 | `themes.obon.name` | お盆祭り | 오봉 축제 |
 | `themes.obon.bannerText` | お盆夏祭り 🏮 | 오봉 여름 축제 🏮 |
 | `themes.obon.bannerSubText` | 夜空の提灯の下でみんなで合奏しよう | 밤하늘 등불 아래 다 함께 합주해요 |
-| `instruments.taiko_nagado_01.name` | 長胴太鼓 | 타이코 |
+| `instruments.taiko_nagado_01.name` | 大太鼓（長胴太鼓） | 오다이코 (大) |
+| `instruments.taiko_chu_01.name` | 中太鼓（中） | 추다이코 (中) |
+| `instruments.taiko_shime_01.name` | 締太鼓（締め） | 시메다이코 (締め) |
+| `instruments.taiko_hira_01.name` | 平太鼓（平） | 히라다이코 (平) |
+| `instruments.taiko_shaku_2_01.name` | 尺2（据台） | 尺2 (거치대) |
+| `instruments.taiko_shaku_4_01.name` | 尺4（据台） | 尺4 (거치대) |
+| `instruments.taiko_shaku_6_01.name` | 尺6（据台） | 尺6 (거치대) |
 | `songs.song_kyoen.title` | 響宴 | 響宴 (쿄엔) |
 | `songs.song_kyoen.subtitle` | 華やかな祭りの幕開けを告げる転太鼓舞の代表合奏曲 | 화려한 축제 개막을 알리는 転太鼓舞의 대표 합주곡 |
 | `songs.song_kyoen.description` | 締太鼓の軽快なリードに尺4のリズム、沖太鼓の重低音、篠笛の明るい音階（レ〜ミ↑）とチャッパが一体となる代表曲です。 | 시메의 경쾌한 리드 위로 尺(4)의 흥겨운 리듬, 沖의 힘찬 저음, 밝은 피리(笛) 선율과 チャッパ가 어우러지는 転太鼓舞의 대표 연주곡입니다. |
@@ -419,14 +439,14 @@
 | `songs.song_tobehaneru.subtitle` | 弾むような跳躍リズムが楽しい賑やかなお祭り曲 | 통통 튀며 도약하는 리듬이 즐거운 신나는 축제곡 |
 | `songs.song_tobehaneru.description` | 軽快な尺2・尺4と沖の跳躍リズムに合わせて、誰でも楽しく体を揺らしながら演奏できる転太鼓舞の人気曲です。 | 경쾌한 尺(2)·尺(4)와 沖의 도약 리듬에 맞춰 누구나 즐겁게 몸을 움직이며 연주할 수 있는 転太鼓舞의 인기곡입니다. |
 | `songs.song_essa.title` | 越佐 | 越佐 (엣사) |
-| `songs.song_essa.subtitle` | 尺5・尺6の重厚な低音と篠笛が絡み合う力強い一曲 | 尺(5)·尺(6)의 묵직한 저음과 피리 선율이 어우러지는 힘찬 곡 |
-| `songs.song_essa.description` | 転太鼓舞で受け継がれてきた気迫あふれる楽曲で、尺5・尺6の迫力の上に澄んだ篠笛の音色が重なります。 | 조형대학 転太鼓舞가 오래전부터 이어온 전통적인 기백의 곡으로, 尺(5)·尺(6)의 박력 위에 맑은 피리 음색이 겹쳐집니다. |
+| `songs.song_essa.subtitle` | 尺4・尺6の重厚な低音と篠笛が絡み合う力強い一曲 | 尺(4)·尺(6)의 묵직한 저음과 피리 선율이 어우러지는 힘찬 곡 |
+| `songs.song_essa.description` | 転太鼓舞で受け継がれてきた気迫あふれる楽曲で、尺4・尺6の迫力の上に澄んだ篠笛の音色が重なります。 | 조형대학 転太鼓舞가 오래전부터 이어온 전통적인 기백의 곡으로, 尺(4)·尺(6)의 박력 위에 맑은 피리 음색이 겹쳐집니다. |
 | `songs.song_kakeru.title` | 駆 | 駆 (카케루) |
 | `songs.song_kakeru.subtitle` | 疾走するように駆け抜ける転太鼓舞のスピード曲 | 질주하듯 거침없이 내달리는 転太鼓舞의 질주곡 |
 | `songs.song_kakeru.description` | 速いテンポの上で締・尺4・尺6・チャッパがバトンを繋ぐように疾走する爽快感が際立つ楽曲です。 | 빠른 템포 위에서 시메, 尺(4), 尺(6), チャッパ가 서로 바통을 넘기듯 질주하는 쾌감이 돋보이는 곡입니다. |
 | `songs.song_arashibito.title` | 嵐人 | 嵐人 (아라시비토) |
 | `songs.song_arashibito.subtitle` | 荒波と疾風のように雄大に押し寄せる大迫力の合奏曲 | 거센 바람과 파도처럼 웅장하게 몰아치는 대형 연주곡 |
-| `songs.song_arashibito.description` | 尺5・尺6の嵐のような中低音の連打と沖の力強いダウンビート、チャッパの鋭いアクセントが響き渡る情熱的な一曲です。 | 尺(5)·尺(6)의 폭풍 같은 중저음 연타와 沖의 강력한 다운비트, チャッパ의 날카로운 악센트가 어우러지는 열정적인 곡입니다. |
+| `songs.song_arashibito.description` | 尺4・尺6の嵐のような中低音の連打と沖の力強いダウンビート、チャッパの鋭いアクセントが響き渡る情熱的な一曲です。 | 尺(4)·尺(6)의 폭풍 같은 중저음 연타와 沖의 강력한 다운비트, チャッパ의 날카로운 악센트가 어우러지는 열정적인 곡입니다. |
 | `songs.song_tsubakurame.title` | つばくらめ | つばくらめ (츠바쿠라메) |
 | `songs.song_tsubakurame.subtitle` | 燕の羽ばたきのように高低が鮮やかに交差する人気曲 | 제비의 날갯짓처럼 고저가 선명하게 교차하는 인기곡 |
 | `songs.song_tsubakurame.description` | 軽やかな尺2と重厚な尺6の対比、爽やかな篠笛とチャッパが燕のように空を切って重なり合います。 | 가벼운 尺(2)와 묵직한 尺(6)의 대비, 경쾌한 피리와 チャッパ가 제비처럼 하늘을 가르며 어우러집니다. |
@@ -438,10 +458,10 @@
 | `songs.song_otsukisama.description` | 満月の夜の狼の遠吠えを思わせる神秘的な篠笛の旋律の上へ、尺6と沖の深い響きがドラマチックに広がります。 | 보름달 밤 늑대의 울음소리를 연상시키는 신비로운 피리 선율 위로 尺(6)과 沖의 깊은 울림이 드라마틱하게 펼쳐집니다. |
 | `songs.song_raion.title` | 雷音 | 雷音 (라이온) |
 | `songs.song_raion.subtitle` | 雷鳴のように響く大太鼓・中太鼓中心の鶴亀会代表曲 | 천둥처럼 울리는 大太鼓·中太鼓 중심의 鶴亀会 대표곡 |
-| `songs.song_raion.description` | 大太鼓と中太鼓の重厚な共鳴を締太鼓・尺5・篠笛が支える、技術大鶴亀会の迫力満点の合奏曲です。 | 대태고(大太鼓)와 중태고(中太鼓)의 묵직한 공명을 소태고(締め)·尺(5)·피리가 뒷받침하는 鶴亀会의 박력 넘치는 합주곡입니다. |
+| `songs.song_raion.description` | 大太鼓と中太鼓の重厚な共鳴を締太鼓・尺4・篠笛が支える、技術大鶴亀会の迫力満点の合奏曲です。 | 대태고(大太鼓)와 중태고(中太鼓)의 묵직한 공명을 소태고(締め)·尺(4)·피리가 뒷받침하는 鶴亀会의 박력 넘치는 합주곡입니다. |
 | `songs.song_harunoibuki.title` | 春の息吹 | 春の息吹 (하루노이부키) |
 | `songs.song_harunoibuki.subtitle` | 柔らかな春の訪れを描く鶴亀会の軽やかな合奏曲 | 따사로운 봄의 기운을 담은 鶴亀会의 경쾌한 합주곡 |
-| `songs.song_harunoibuki.description` | 澄んで温かな篠笛の旋律と大太鼓・中太鼓・締・尺5が、新芽の芽吹きのように生き生きと重なり合う鶴亀会の楽曲です。 | 맑고 따뜻한 피리 선율과 大太鼓·中太鼓·小太鼓(締め)·尺(5)가 새싹이 돋아나듯 생동감 있게 어우러지는 鶴亀会의 곡입니다. |
+| `songs.song_harunoibuki.description` | 澄んで温かな篠笛の旋律と大太鼓・中太鼓・締・尺4が、新芽の芽吹きのように生き生きと重なり合う鶴亀会の楽曲です。 | 맑고 따뜻한 피리 선율과 大太鼓·中太鼓·小太鼓(締め)·尺(4)가 새싹이 돋아나듯 생동감 있게 어우러지는 鶴亀会の 곡입니다. |
 | `songs.song_carol_taiko.title` | ジングルベル太鼓 🎄 | 징글벨 타이코 (크리스마스 캐롤 🎄) |
 | `songs.song_carol_taiko.subtitle` | 鈴・篠笛（オクターブ盛り上がり）・締・尺4・沖・チャッパの6重奏16小節 | 썰매 방울(鈴)·피리(옥타브 클라이맥스)·締め·尺4·沖·チャッパ 6중주 16마디 완곡 |
 | `songs.song_carol_taiko.description` | 澄んだ鈴と篠笛で始まる1番から、2番では高音オクターブの笛（ミ↑・ソ↑・ド↑）と締・尺4・沖・チャッパが総登場し華やかなフィナーレを迎える16小節フル構成のクリスマス曲です。 | 맑은 썰매 방울(鈴)과 피리(笛)가 여는 1절에서 시작해, 2절에는 높은 옥타브 피리(ミ↑·ソ↑·ド↑)와 締め·尺4·沖·チャッパ가 모두 어우러져 화려한 크리스마스 피날레로 마무리되는 16마디 완곡 타이코 캐롤입니다. |
@@ -450,19 +470,13 @@
 | `tracks.shime.fullName` | 〆 · 締め（締太鼓） | 〆 · 締め (시메다이코) |
 | `tracks.shime.summary` | 紐で強く締めた小型太鼓 ― 立奏/座奏台で曲のテンポを牽引（う·さ） | 끈으로 강하게 조인 소형 북 — 입식(〆立足)/좌식(〆座足) 받침대에서 곡의 박자·속도를 리드 (う·さ) |
 | `tracks.shaku_2.fullName` | 尺2（桶胴太鼓 · 約36cm） | 尺2 (桶胴太鼓 · 약 36cm) |
-| `tracks.shaku_2.summary` | 1尺2寸の桶胴太鼓 ― 肩担ぎや2据台（桶立台）で軽快な高音（う·さ·かっ） | 1척 2촌 크기 오케도 다이코 — 어깨 카츠기 또는 2据台(桶立台)에 올려 연주하는 밝고 경쾌한 고음 (う·さ·かっ) |
+| `tracks.shaku_2.summary` | 1尺2寸の桶胴太鼓 ― 肩に担ぐか2据台（桶立台）で軽快な高音（う·さ·かっ） | 1척 2촌 크기 오케도 다이코 — 어깨에 메거나 2据台(桶立台)에 올려 연주하는 밝고 경쾌한 고음 (う·さ·かっ) |
 | `tracks.shaku_4.fullName` | 尺4（桶胴太鼓 · 約42cm） | 尺4 (桶胴太鼓 · 약 42cm) |
-| `tracks.shaku_4.summary` | 1尺4寸の桶胴太鼓 ― 担ぎ奏法で踊りながら叩く定番サイズ（う·さ·かっ） | 1척 4촌 크기 오케도 다이코 — 어깨 카츠기로 춤추며 두드리기에 가장 균형 잡힌 표준형 (う·さ·かっ) |
-| `tracks.shaku_5.fullName` | 尺5（桶胴太鼓 · 約45cm） | 尺5 (桶胴太鼓 · 약 45cm) |
-| `tracks.shaku_5.summary` | 1尺5寸の桶胴太鼓 ― 担ぎ・据え置き兼用で豊かな中音（う·さ·かっ） | 1척 5촌 크기 오케도 다이코 — 카츠기와 거치 겸용으로 풍성한 중음을 내는 어깨북 (う·さ·かっ) |
+| `tracks.shaku_4.summary` | 1尺4寸の桶胴太鼓 ― 肩に担いで踊りながら叩く定番サイズ（う·さ·かっ） | 1척 4촌 크기 오케도 다이코 — 어깨에 메고 춤추며 두드리기에 가장 균형 잡힌 표준형 (う·さ·かっ) |
 | `tracks.shaku_6.fullName` | 尺6（桶胴太鼓 · 約48cm） | 尺6 (桶胴太鼓 · 약 48cm) |
-| `tracks.shaku_6.summary` | 1尺6寸の桶胴太鼓 ― 肩担ぎや6据台（桶立台）で迫力の低音（う·さ·かっ） | 1척 6촌 크기 오케도 다이코 — 어깨 카츠기 또는 6据台(桶立台)에 세워 치는 박력 있는 저음 (う·さ·かっ) |
-| `tracks.oki.fullName` | 沖 · エイサー（沖縄エイサー大太鼓） | 沖 · エイサー (오키나와 에이사 대북) |
+| `tracks.shaku_6.summary` | 1尺6寸の桶胴太鼓 ― 肩に担ぐか6据台（桶立台）で迫力の低音（う·さ·かっ） | 1척 6촌 크기 오케도 다이코 — 어깨에 메거나 6据台(桶立台)에 세워 치는 박력 있는 저음 (う·さ·かっ) |
+| `tracks.oki.fullName` | 沖（沖縄エイサー大太鼓） | 沖 (오키나와 에이사 대북) |
 | `tracks.oki.summary` | 左手で太鼓の縁を支え右手の1本バチで跳びながら打つ大太鼓（どん·かっ） | 왼손으로 붉은 징북 테두리를 잡고 오른손 1바치로 도약하며 치는 오키나와 에이사 대북 (どん·かっ) |
-| `tracks.eisa.fullName` | エイサー · 小型（沖縄エイサー変型） | エイサー · 소형 (오키나와 에이사북 변형) |
-| `tracks.eisa.summary` | 沖と同じ沖縄エイサー鋲打ち太鼓のサイズ違いパート（どん·かっ） | 沖와 같은 오키나와 에이사 징북 계열의 소형/사이즈 변형 파트 (どん·かっ) |
-| `tracks.katsugi.fullName` | 担ぎ（担ぎ桶胴 · 鶴亀会） | 担ぎ (카츠기 오케도 · 鶴亀会) |
-| `tracks.katsugi.summary` | 尺と同じ桶胴太鼓を肩紐で左腰に下げ両面を打つ鶴亀会パート（う·さ·かっ） | 尺과 같은 桶胴太鼓를 어깨 끈으로 왼쪽 허리에 메고 양면 타격하는 鶴亀会 카츠기 파트 (う·さ·かっ) |
 | `tracks.hira.fullName` | 平（平太鼓） | 平 (平太鼓 · 평태고) |
 | `tracks.hira.summary` | 鋲打ちの平たく広い打面から温かく伸びる中低音（どん·かっ） | 징으로 고정한 납작하고 넓은 북면에서 따뜻하고 긴 중저음 여운이 퍼지는 평태고 (どん·かっ) |
 | `tracks.chu.fullName` | 中（長胴太鼓 · 中太鼓 · 鶴亀会） | 中 (長胴太鼓 · 중태고 · 鶴亀会) |

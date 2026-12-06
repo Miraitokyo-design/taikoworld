@@ -105,7 +105,6 @@ export function MenuModal({
       >
         <div className="modal-header">
           <div>
-            <div className="modal-kicker">{t('menu.kicker')}</div>
             <h2 className="modal-title">{t('menu.title')}</h2>
           </div>
           <button
@@ -118,11 +117,16 @@ export function MenuModal({
           </button>
         </div>
 
-        {/* 핵심 메뉴 항목 목록 (다국어 사전 src/locales/ui.json에서 일괄 관리) */}
+        {/* 핵심 메뉴 항목 목록 (이모지 대신 단색 선형 SVG 아이콘으로 통일) */}
         <div className="menu-list">
           <button type="button" className="menu-item-btn" onClick={onOpenSchedule}>
             <span className="menu-item-icon" aria-hidden="true">
-              📅
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="3" y="4" width="18" height="18" rx="2" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+              </svg>
             </span>
             <span className="menu-item-body">
               <span className="menu-item-title">{t('menu.scheduleTitle')}</span>
@@ -142,7 +146,12 @@ export function MenuModal({
 
           <button type="button" className="menu-item-btn" onClick={onOpenMembers}>
             <span className="menu-item-icon" aria-hidden="true">
-              👥
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+              </svg>
             </span>
             <span className="menu-item-body">
               <span className="menu-item-title">{t('menu.membersTitle')}</span>
@@ -155,7 +164,11 @@ export function MenuModal({
 
           <button type="button" className="menu-item-btn" onClick={onOpenSongs}>
             <span className="menu-item-icon" aria-hidden="true">
-              🎵
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M9 18V5l12-2v13" />
+                <circle cx="6" cy="18" r="3" />
+                <circle cx="18" cy="16" r="3" />
+              </svg>
             </span>
             <span className="menu-item-body">
               <span className="menu-item-title">
@@ -170,7 +183,10 @@ export function MenuModal({
 
           <button type="button" className="menu-item-btn" onClick={onOpenTaikoGuide}>
             <span className="menu-item-icon" aria-hidden="true">
-              📖
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+              </svg>
             </span>
             <span className="menu-item-body">
               <span className="menu-item-title">{t('menu.taikoGuideTitle')}</span>
@@ -183,7 +199,9 @@ export function MenuModal({
 
           <button type="button" className="menu-item-btn" onClick={onOpenCircle}>
             <span className="menu-item-icon" aria-hidden="true">
-              💬
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+              </svg>
             </span>
             <span className="menu-item-body">
               <span className="menu-item-title">{t('menu.circleTitle')}</span>
@@ -205,7 +223,7 @@ export function MenuModal({
                   className={`menu-theme-pill ${lang === option.id ? 'is-active' : ''}`}
                   onClick={() => setLang(option.id)}
                 >
-                  {option.flag} {option.nativeLabel}
+                  {option.nativeLabel}
                 </button>
               ))}
             </div>
@@ -220,9 +238,9 @@ export function MenuModal({
               {deployedSeasonTheme.id !== 'default' && (
                 <span className="menu-theme-status">
                   {t('menu.seasonInProgress', {
-                    emoji: deployedSeasonTheme.emoji,
+                    emoji: '',
                     name: deployedSeasonTheme.name,
-                  })}
+                  }).trim()}
                 </span>
               )}
             </div>
@@ -236,7 +254,7 @@ export function MenuModal({
                   }`}
                   onClick={() => onSelectEnvironment(env.id)}
                 >
-                  {env.emoji} {env.name}
+                  {env.name}
                 </button>
               ))}
             </div>
