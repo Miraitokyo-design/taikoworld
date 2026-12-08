@@ -138,6 +138,21 @@ function createInitialDraftSong(t: (path: string) => string): SongConfig {
 }
 
 /**
+ * 타격음 표기 토큰('ド', 'カ', 'ツ' 등)에 따라 Stitch 파스텔 칩 색상 클래스를 반환하는 헬퍼
+ * - 'カ' 등 테두리 타격은 민트(`is-ka`), 'ツ' 등 휴지/약타 뉘앙스는 애프리콧(`is-accent`),
+ *   기본 'ド' 등 몸통 타격은 연한 슈 블러쉬(`is-don`)로 구분합니다.
+ */
+function getNoteToneClass(token: string): 'is-ka' | 'is-don' | 'is-accent' {
+  if (token.includes('カ') || token.includes('か')) {
+    return 'is-ka';
+  }
+  if (token.includes('ツ') || token.includes('つ') || token.includes('チ')) {
+    return 'is-accent';
+  }
+  return 'is-don';
+}
+
+/**
  * 메뉴바의 [곡 정보 · 레이어 악보 / 직접 작곡]에서 열리는 통합 악보 & 작곡 스튜디오 모달 컴포넌트
  * - 각 악기 레이어별로 볼륨 슬라이더와 음소거를 조절할 수 있습니다.
  * - 작곡 모드에서는 음표 찍기뿐 아니라 강하게(f), 약하게(p), 점점 크게(<), 점점 작게(>) 표현을 찍어
@@ -153,7 +168,7 @@ export function SongBookModal({
   onDeleteCustomSong,
   onBackToMenu,
   onClose,
-}: SongBookModalProps) {
+}: Readonly<SongBookModalProps>) {
   const { t } = useI18n();
 
   const allSongs = useMemo(
@@ -624,7 +639,7 @@ export function SongBookModal({
 
   return (
     <div
-      className="modal-backdrop"
+      className="modal-backdrop stitch-modal-backdrop"
       data-ui-interactive="true"
       onClick={handleClose}
       role="dialog"
@@ -632,152 +647,173 @@ export function SongBookModal({
       aria-label={t('songBook.dialogAria')}
     >
       <div
-        className="modal-card songbook-modal-card"
+        className="modal-card stitch-modal-card songbook-modal-card"
         onClick={(event) => event.stopPropagation()}
       >
-        {/* 모달 헤더 */}
-        <div className="modal-header">
-          <div>
-            <h2 className="modal-title">{t('songBook.title')}</h2>
-          </div>
-          <div className="modal-header-actions">
+        {/* 모달 헤더: Stitch 유리 질감 + 제목 좌측, 원형 뒤로가기/닫기 버튼 우측 */}
+        <header className="stitch-modal-header">
+          <h2 className="stitch-modal-title">{t('songBook.title')}</h2>
+
+          <div className="stitch-modal-header-actions">
             {onBackToMenu && (
               <button
                 type="button"
-                className="modal-back-btn"
+                className="stitch-back-circle-btn"
                 onClick={handleBack}
+                aria-label={t('common.backToMenu')}
+                title={t('common.backToMenu')}
               >
-                {t('common.backToMenu')}
+                ←
               </button>
             )}
             <button
               type="button"
-              className="modal-close-btn"
+              className="stitch-circle-btn"
               onClick={handleClose}
               aria-label={t('songBook.closeAria')}
             >
               ✕
             </button>
           </div>
-        </div>
+        </header>
 
-        {/* 상단 모드 전환 탭 */}
-        <div className="song-mode-tabs">
-          <button
-            type="button"
-            className={`song-mode-btn ${mode === 'view' ? 'is-active' : ''}`}
-            onClick={() => handleSwitchMode('view')}
-          >
-            {t('songBook.tabView', { count: allSongs.length })}
-          </button>
-          <button
-            type="button"
-            className={`song-mode-btn ${mode === 'compose' ? 'is-active' : ''}`}
-            onClick={() => handleSwitchMode('compose')}
-          >
-            {t('songBook.tabCompose')}
-          </button>
-        </div>
+        <div className="stitch-modal-body songbook-modal-body">
+          {/* 상단 모드 전환 탭 */}
+          <div className="song-mode-tabs">
+            <button
+              type="button"
+              className={`song-mode-btn ${mode === 'view' ? 'is-active' : ''}`}
+              onClick={() => handleSwitchMode('view')}
+            >
+              {t('songBook.tabView', { count: allSongs.length })}
+            </button>
+            <button
+              type="button"
+              className={`song-mode-btn ${mode === 'compose' ? 'is-active' : ''}`}
+              onClick={() => handleSwitchMode('compose')}
+            >
+              {t('songBook.tabCompose')}
+            </button>
+          </div>
 
-        {/* 상태 피드백 토스트 */}
-        {statusMessage && <div className="composer-toast">{statusMessage}</div>}
+          {/* 상태 피드백 토스트 */}
+          {statusMessage && <div className="composer-toast">{statusMessage}</div>}
 
-        {/* A) 수록곡 감상 모드 상단 영역 */}
-        {mode === 'view' ? (
-          <>
-            <div className="song-tabs">
-              {allSongs.map((song) => {
-                const isCustom = customSongIdSet.has(song.id);
-                return (
-                  <button
-                    key={song.id}
-                    type="button"
-                    className={`song-tab-btn ${
-                      song.id === activeSong.id ? 'is-active' : ''
-                    }`}
-                    onClick={() => handleSelectSong(song.id)}
-                  >
-                    {isCustom ? '⭐ ' : ''}
-                    {song.title.split(' (')[0]}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="song-info-box">
-              <div className="song-info-top">
-                <div>
-                  <div className="song-info-title">{activeSong.title}</div>
-                  <div className="song-info-subtitle">{activeSong.subtitle}</div>
-                </div>
-                <span className="song-difficulty-badge">
-                  {isCustomViewing
-                    ? t('songBook.customBadge')
-                    : t(`songBook.difficulty.${activeSong.difficulty}`)}
-                </span>
+          {/* A) 수록곡 감상 모드 상단 영역 */}
+          {mode === 'view' ? (
+            <>
+              <div className="song-tabs">
+                {allSongs.map((song) => {
+                  const isCustom = customSongIdSet.has(song.id);
+                  return (
+                    <button
+                      key={song.id}
+                      type="button"
+                      className={`song-tab-btn ${
+                        song.id === activeSong.id ? 'is-active' : ''
+                      }`}
+                      onClick={() => handleSelectSong(song.id)}
+                    >
+                      {isCustom ? '⭐ ' : ''}
+                      {song.title.split(' (')[0]}
+                    </button>
+                  );
+                })}
               </div>
 
-              <p className="song-info-desc">{activeSong.description}</p>
-
-              <div className="song-meta-row">
-                <span>⏱️ BPM {activeSong.bpm}</span>
-                <span>
-                  {t('songBook.metaLayers', { count: activeSong.layers.length })}
-                </span>
-                <span>
-                  {t('songBook.metaMinPlayers', {
-                    count: Math.max(3, activeSong.minPlayers),
-                  })}
-                </span>
-              </div>
-
-              {capableMembers.length > 0 && (
-                <div className="song-players-row">
-                  <span className="song-players-label">
-                    {t('songBook.capableMembers')}
-                  </span>
-                  <div className="song-players-chips">
-                    {capableMembers.map((member) => {
-                      const group = getTaikoGroupById(member.appearance.groupId);
-                      return (
-                        <span
-                          key={member.id}
-                          className="song-player-chip"
-                          style={{ borderColor: group.happiColor }}
-                        >
-                          <span
-                            className="song-player-dot"
-                            style={{ backgroundColor: group.happiColor }}
-                          />
-                          {member.nickname}
-                        </span>
-                      );
-                    })}
+              <div className="song-info-box">
+                <div className="song-info-top">
+                  <div>
+                    <div className="song-info-title">{activeSong.title}</div>
+                    <div className="song-info-subtitle">{activeSong.subtitle}</div>
+                  </div>
+                  <div className="song-badges-row">
+                    <span className="song-badge song-badge--bpm">
+                      BPM {activeSong.bpm}
+                    </span>
+                    <span className="song-badge song-badge--level">
+                      {isCustomViewing
+                        ? t('songBook.customBadge')
+                        : t(`songBook.difficulty.${activeSong.difficulty}`)}
+                    </span>
+                    <span className="song-badge song-badge--players">
+                      {t('songBook.metaMinPlayers', {
+                        count: Math.max(3, activeSong.minPlayers),
+                      })}
+                    </span>
                   </div>
                 </div>
-              )}
 
-              <div className="song-view-actions">
+                <p className="song-info-desc">{activeSong.description}</p>
+
+                <div className="song-meta-row">
+                  <span>
+                    {t('songBook.metaLayers', { count: activeSong.layers.length })}
+                  </span>
+                </div>
+
+                {capableMembers.length > 0 && (
+                  <div className="song-players-row">
+                    <span className="song-players-label">
+                      {t('songBook.capableMembers')}
+                    </span>
+                    <div className="song-players-chips">
+                      {capableMembers.map((member) => {
+                        const group = getTaikoGroupById(member.appearance.groupId);
+                        return (
+                          <span
+                            key={member.id}
+                            className="song-player-chip"
+                            style={{ borderColor: group.happiColor }}
+                          >
+                            <span
+                              className="song-player-dot"
+                              style={{ backgroundColor: group.happiColor }}
+                            />
+                            {member.nickname}
+                          </span>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {/* 수록곡 카드 내 대표 재생 버튼 + 편곡/삭제 보조 버튼 */}
                 <button
                   type="button"
-                  className="song-sub-btn"
-                  onClick={handleEditCopyInComposer}
+                  className={`song-play-btn ${isPlaying ? 'is-playing' : ''}`}
+                  onClick={() => {
+                    if (isPlaying) {
+                      stopPlayback();
+                    } else {
+                      void startPlayback();
+                    }
+                  }}
                 >
-                  {t('songBook.arrangeBtn')}
+                  {isPlaying ? t('songBook.btnStop') : t('songBook.btnPlayView')}
                 </button>
-                {isCustomViewing && (
+
+                <div className="song-view-actions">
                   <button
                     type="button"
-                    className="song-sub-btn is-danger"
-                    onClick={handleDeleteCurrentCustomSong}
+                    className="song-sub-btn"
+                    onClick={handleEditCopyInComposer}
                   >
-                    {t('songBook.deleteBtn')}
+                    {t('songBook.arrangeBtn')}
                   </button>
-                )}
+                  {isCustomViewing && (
+                    <button
+                      type="button"
+                      className="song-sub-btn is-danger"
+                      onClick={handleDeleteCurrentCustomSong}
+                    >
+                      {t('songBook.deleteBtn')}
+                    </button>
+                  )}
+                </div>
               </div>
-            </div>
-          </>
-        ) : (
+            </>
+          ) : (
           /* B) 직접 작곡하기 모드 상단 툴바 */
           <div className="composer-panel">
             <div className="composer-row">
@@ -801,6 +837,7 @@ export function SongBookModal({
                 <span className="composer-label">BPM ({draftSong.bpm})</span>
                 <input
                   type="range"
+                  className="washi-slider"
                   min={70}
                   max={160}
                   step={2}
@@ -914,27 +951,23 @@ export function SongBookModal({
           </div>
         )}
 
-        {/* 재생 / 정지 + 저장 / 내보내기 / 비우기 컨트롤 */}
-        <div className="song-controls-bar">
-          <button
-            type="button"
-            className={`song-play-btn ${isPlaying ? 'is-playing' : ''}`}
-            onClick={() => {
-              if (isPlaying) {
-                stopPlayback();
-              } else {
-                void startPlayback();
-              }
-            }}
-          >
-            {isPlaying
-              ? t('songBook.btnStop')
-              : mode === 'compose'
-              ? t('songBook.btnPlayCustom')
-              : t('songBook.btnPlayView')}
-          </button>
+        {/* 작곡 모드 전용 재생 / 정지 + 저장 / 내보내기 / 비우기 컨트롤 */}
+        {mode === 'compose' && (
+          <div className="song-controls-bar">
+            <button
+              type="button"
+              className={`song-play-btn ${isPlaying ? 'is-playing' : ''}`}
+              onClick={() => {
+                if (isPlaying) {
+                  stopPlayback();
+                } else {
+                  void startPlayback();
+                }
+              }}
+            >
+              {isPlaying ? t('songBook.btnStop') : t('songBook.btnPlayCustom')}
+            </button>
 
-          {mode === 'compose' && (
             <div className="composer-action-btns">
               <button
                 type="button"
@@ -958,8 +991,8 @@ export function SongBookModal({
                 {t('songBook.btnClear')}
               </button>
             </div>
-          )}
-        </div>
+          </div>
+        )}
 
         {/* 좌우로 긴 멀티 레이어 타임라인 악보 */}
         <div className="layer-score-section">
@@ -969,6 +1002,7 @@ export function SongBookModal({
                 ? t('songBook.scoreHeadingCompose')
                 : t('songBook.scoreHeadingView')}
             </span>
+            <span className="song-time-sig-pill">4/4</span>
           </div>
 
           <div className="layer-timeline-wrapper">
@@ -1017,7 +1051,7 @@ export function SongBookModal({
                       </div>
                       <input
                         type="range"
-                        className="layer-volume-slider"
+                        className="layer-volume-slider washi-slider"
                         min={0}
                         max={1}
                         step={0.05}
@@ -1079,8 +1113,6 @@ export function SongBookModal({
                 </div>
 
                 {activeSong.layers.map((layer) => {
-                  const track = tracksById[layer.instrumentId];
-                  const trackColor = track?.color ?? '#8c7b6b';
                   const isLayerMuted = mutedLayers.has(layer.instrumentId);
 
                   return (
@@ -1107,6 +1139,7 @@ export function SongBookModal({
                               isRest ? 'is-rest' : 'has-note',
                               mode === 'compose' ? 'is-editable' : '',
                               isMeasureStart ? 'is-measure-start' : '',
+                              isCurrent ? 'is-current' : '',
                               isCurrent && !isRest ? 'is-hitting' : '',
                               dyn !== 'normal' ? `dyn-${dyn}` : '',
                             ]
@@ -1129,14 +1162,15 @@ export function SongBookModal({
                               </span>
                             ) : (
                               <span
-                                className={`layer-note-chip ${
+                                className={`layer-note-chip ${getNoteToneClass(
+                                  token
+                                )} ${
                                   dyn === 'weak'
                                     ? 'is-weak'
                                     : dyn === 'strong'
                                     ? 'is-strong'
                                     : ''
                                 }`}
-                                style={{ backgroundColor: trackColor }}
                               >
                                 {token}
                               </span>
@@ -1160,6 +1194,7 @@ export function SongBookModal({
           </div>
 
           <p className="song-score-legend">{t('songBook.scoreLegend')}</p>
+        </div>
         </div>
       </div>
     </div>

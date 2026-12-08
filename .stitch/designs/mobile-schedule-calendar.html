@@ -1,0 +1,343 @@
+<!DOCTYPE html><html lang="ja"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>演奏スケジュール - Taiko World</title>
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&amp;family=Noto+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "tertiary-fixed-dim": "#ffb784",
+            "primary-fixed": "#ffdad4",
+            "outline-variant": "#e1bfb9",
+            "error": "#ba1a1a",
+            "primary-fixed-dim": "#ffb4a7",
+            "surface-dim": "#dcdad3",
+            "surface-tint": "#b02d1c",
+            "secondary-container": "#9eefe2",
+            "on-secondary-fixed": "#00201c",
+            "outline": "#8d706b",
+            "inverse-primary": "#ffb4a7",
+            "inverse-surface": "#31312c",
+            "on-error-container": "#93000a",
+            "on-primary": "#ffffff",
+            "surface-container-lowest": "#ffffff",
+            "surface-container-high": "#ebe8e1",
+            "surface-variant": "#e5e2db",
+            "on-tertiary": "#ffffff",
+            "error-container": "#ffdad6",
+            "inverse-on-surface": "#f3f0ea",
+            "secondary": "#056a61",
+            "on-primary-fixed-variant": "#8e1306",
+            "secondary-fixed": "#a0f1e5",
+            "tertiary-container": "#9e6031",
+            "surface-container": "#f0eee7",
+            "on-surface": "#1c1c18",
+            "on-background": "#1c1c18",
+            "tertiary": "#81481b",
+            "on-error": "#ffffff",
+            "surface-bright": "#fcf9f2",
+            "background": "#fcf9f2",
+            "on-secondary-fixed-variant": "#005049",
+            "surface-container-highest": "#e5e2db",
+            "tertiary-fixed": "#ffdcc6",
+            "secondary-fixed-dim": "#85d5c9",
+            "on-surface-variant": "#59413d",
+            "primary-container": "#c83e2b",
+            "surface-container-low": "#f6f3ec",
+            "on-tertiary-container": "#fff1e9",
+            "on-tertiary-fixed": "#301400",
+            "on-primary-fixed": "#400200",
+            "on-primary-container": "#fff0ee",
+            "surface": "#fcf9f2",
+            "primary": "#a62515",
+            "on-tertiary-fixed-variant": "#6d390c",
+            "on-secondary": "#ffffff",
+            "on-secondary-container": "#106f65"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": [
+              "Noto Sans"
+            ],
+            "display": [
+              "Noto Sans"
+            ],
+            "body": [
+              "Noto Sans"
+            ],
+            "label": [
+              "JetBrains Mono"
+            ]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Noto Sans', sans-serif;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased min-h-screen flex items-center justify-center relative overflow-hidden p-4">
+<!-- Softly Dimmed Sunlit 3D Taiko Park Backdrop -->
+<div class="fixed inset-0 z-0">
+<img alt="Taiko World 3D Park" class="w-full h-full object-cover scale-105 blur-[2px]" src="https://lh3.googleusercontent.com/aida/ALJJyrBhWALqi0SHmTOi5ts_Qp7Mj72qSS2GrmlZVqjieTRbowV_4BWQiAadaQ6nuyK2aoQQAiTFf_iOxuaQV9Or2IXy67PPZ81ChMAnUJGdbsii-xWHm7SqTVW_o_RV8Y9Iieidb12QBXmIDBvrpaP-9wNnKF_T1XWUi6_nHpilHOWgopTeqDxHMTvQRysG04ZXUsqi9SFEb7hXdlOjWVcrM0pu7VFJTmQkwb0kpG-q4Kix4Q">
+<div class="absolute inset-0 bg-inverse-surface/40 backdrop-blur-[2px]"></div>
+</div>
+<!-- Mobile Monthly Performance Schedule Modal Overlay -->
+<main class="relative z-10 w-full max-w-[420px] max-h-[90vh] backdrop-blur-md flex flex-col overflow-hidden mx-4 rounded-3xl bg-surface/65 shadow-lg my-6">
+<!-- 1. Sticky Modal Header -->
+<header class="sticky top-0 z-20 bg-surface/95 backdrop-blur-md px-5 py-4 flex items-center justify-between gap-3 rounded-3xl shadow-md">
+<h1 class="text-lg font-headline font-extrabold tracking-tight text-on-surface">演奏スケジュール</h1>
+<div class="flex items-center gap-2">
+<button class="px-3 py-1.5 rounded-full shadow-md text-xs font-medium active:scale-95 transition-all duration-150 flex items-center gap-1 bg-[#d0cac0] text-on-surface" type="button"><span class="text-lg leading-none">←</span></button>
+<button aria-label="閉じる" class="w-8 h-8 rounded-full shadow-md flex items-center justify-center text-sm font-bold active:scale-95 transition-all duration-150 bg-[#d0cac0] text-on-surface" type="button">✕</button>
+</div>
+</header>
+<!-- Scrollable Modal Content -->
+<div class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-4">
+<!-- 2. Monthly Calendar Card -->
+<section class="p-4 shadow-sm bg-white/65 rounded-3xl">
+<!-- Month Navigation Row -->
+<div class="flex items-center justify-between mb-3">
+<button aria-label="前月" class="w-8 h-8 rounded-full hover:bg-surface-container-low flex items-center justify-center text-lg font-bold text-on-surface-variant active:scale-95 transition-all" type="button">
+            ‹
+          </button>
+<h2 class="text-base font-headline font-bold tracking-tight text-on-surface">2026年12月</h2>
+<button aria-label="翌月" class="w-8 h-8 rounded-full hover:bg-surface-container-low flex items-center justify-center text-lg font-bold text-on-surface-variant active:scale-95 transition-all" type="button">
+            ›
+          </button>
+</div>
+<!-- Seven-Column Weekday Header -->
+<div class="grid grid-cols-7 text-center mb-1.5">
+<span class="text-[11px] font-bold text-primary-container py-1">日</span>
+<span class="text-[11px] font-medium text-on-surface-variant py-1">月</span>
+<span class="text-[11px] font-medium text-on-surface-variant py-1">火</span>
+<span class="text-[11px] font-medium text-on-surface-variant py-1">水</span>
+<span class="text-[11px] font-medium text-on-surface-variant py-1">木</span>
+<span class="text-[11px] font-medium text-on-surface-variant py-1">金</span>
+<span class="text-[11px] font-bold text-secondary py-1">土</span>
+</div>
+<!-- Compact Monthly Date Grid (Dec 2026: Dec 1 is Tuesday) -->
+<div class="grid grid-cols-7 gap-y-1 text-center text-xs font-label" id="calendar-grid">
+<!-- Empty slots for Sun, Mon -->
+<div class="h-9"></div>
+<div class="h-9"></div>
+<!-- Dec 1 - 5 -->
+<button class="h-9 flex flex-col items-center justify-center rounded-full text-on-surface hover:bg-surface-container-low transition-colors" type="button">1</button>
+<button class="h-9 flex flex-col items-center justify-center rounded-full text-on-surface hover:bg-surface-container-low transition-colors" type="button">2</button>
+<button class="h-9 flex flex-col items-center justify-center rounded-full text-on-surface hover:bg-surface-container-low transition-colors" type="button">3</button>
+<button class="h-9 flex flex-col items-center justify-center rounded-full text-on-surface hover:bg-surface-container-low transition-colors" type="button">4</button>
+<button class="h-9 flex flex-col items-center justify-center rounded-full text-secondary hover:bg-surface-container-low transition-colors" type="button">5</button>
+<!-- Dec 6 - 12 -->
+<button class="h-9 flex flex-col items-center justify-center rounded-full text-primary-container hover:bg-surface-container-low transition-colors" type="button">6</button>
+<button class="h-9 flex flex-col items-center justify-center rounded-full text-on-surface hover:bg-surface-container-low transition-colors" type="button">7</button>
+<button class="h-9 flex flex-col items-center justify-center rounded-full text-on-surface hover:bg-surface-container-low transition-colors" type="button">8</button>
+<button class="h-9 flex flex-col items-center justify-center rounded-full text-on-surface hover:bg-surface-container-low transition-colors" type="button">9</button>
+<button class="h-9 flex flex-col items-center justify-center rounded-full text-on-surface hover:bg-surface-container-low transition-colors" type="button">10</button>
+<button class="h-9 flex flex-col items-center justify-center rounded-full text-on-surface hover:bg-surface-container-low transition-colors" type="button">11</button>
+<button class="h-9 flex flex-col items-center justify-center rounded-full text-secondary hover:bg-surface-container-low transition-colors" type="button">12</button>
+<!-- Dec 13 (Event) - 19 -->
+<button class="calendar-event-day h-9 flex flex-col items-center justify-center relative rounded-full text-primary-container font-bold hover:bg-surface-container-low transition-all" data-day="13" type="button">
+<span>13</span>
+<span class="event-dot w-1 h-1 rounded-full bg-primary-container absolute bottom-1"></span>
+</button>
+<button class="h-9 flex flex-col items-center justify-center rounded-full text-on-surface hover:bg-surface-container-low transition-colors" type="button">14</button>
+<button class="h-9 flex flex-col items-center justify-center rounded-full text-on-surface hover:bg-surface-container-low transition-colors" type="button">15</button>
+<button class="h-9 flex flex-col items-center justify-center rounded-full text-on-surface hover:bg-surface-container-low transition-colors" type="button">16</button>
+<button class="h-9 flex flex-col items-center justify-center rounded-full text-on-surface hover:bg-surface-container-low transition-colors" type="button">17</button>
+<button class="h-9 flex flex-col items-center justify-center rounded-full text-on-surface hover:bg-surface-container-low transition-colors" type="button">18</button>
+<button class="h-9 flex flex-col items-center justify-center rounded-full text-secondary hover:bg-surface-container-low transition-colors" type="button">19</button>
+<!-- Dec 20 (Active Selected Event) - 26 -->
+<button class="calendar-event-day h-9 w-9 mx-auto flex flex-col items-center justify-center relative rounded-full bg-primary-container text-on-primary font-bold shadow-sm transition-all" data-day="20" type="button">
+<span>20</span>
+<span class="event-dot w-1 h-1 rounded-full bg-on-primary absolute bottom-1"></span>
+</button>
+<button class="h-9 flex flex-col items-center justify-center rounded-full text-on-surface hover:bg-surface-container-low transition-colors" type="button">21</button>
+<button class="h-9 flex flex-col items-center justify-center rounded-full text-on-surface hover:bg-surface-container-low transition-colors" type="button">22</button>
+<button class="h-9 flex flex-col items-center justify-center rounded-full text-on-surface hover:bg-surface-container-low transition-colors" type="button">23</button>
+<button class="h-9 flex flex-col items-center justify-center rounded-full text-on-surface hover:bg-surface-container-low transition-colors" type="button">24</button>
+<button class="h-9 flex flex-col items-center justify-center rounded-full text-on-surface hover:bg-surface-container-low transition-colors" type="button">25</button>
+<button class="h-9 flex flex-col items-center justify-center rounded-full text-secondary hover:bg-surface-container-low transition-colors" type="button">26</button>
+<!-- Dec 27 (Event) - 31 -->
+<button class="calendar-event-day h-9 flex flex-col items-center justify-center relative rounded-full text-primary-container font-bold hover:bg-surface-container-low transition-all" data-day="27" type="button">
+<span>27</span>
+<span class="event-dot w-1 h-1 rounded-full bg-primary-container absolute bottom-1"></span>
+</button>
+<button class="h-9 flex flex-col items-center justify-center rounded-full text-on-surface hover:bg-surface-container-low transition-colors" type="button">28</button>
+<button class="h-9 flex flex-col items-center justify-center rounded-full text-on-surface hover:bg-surface-container-low transition-colors" type="button">29</button>
+<button class="h-9 flex flex-col items-center justify-center rounded-full text-on-surface hover:bg-surface-container-low transition-colors" type="button">30</button>
+<button class="h-9 flex flex-col items-center justify-center rounded-full text-on-surface hover:bg-surface-container-low transition-colors" type="button">31</button>
+<div class="h-9"></div>
+<div class="h-9"></div>
+</div>
+</section>
+<!-- 3. Selected Date Event Detail Card -->
+<section class="p-4 shadow-sm space-y-3 bg-white/65 rounded-3xl" id="event-detail-card">
+<div class="flex items-center justify-between">
+<span class="text-xs font-bold text-primary-container tracking-tight" id="detail-date">2026年12月20日（日）</span>
+<span class="px-2 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant text-[10px] font-bold">開催予定</span>
+</div>
+<h3 class="text-base font-headline font-extrabold tracking-tight text-on-surface" id="detail-title">冬フェス太鼓演奏</h3>
+<div class="space-y-2 text-xs text-on-surface-variant">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-primary-container">schedule</span>
+<span class="font-label font-medium text-on-surface" id="detail-time">14:00 〜 15:30</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px] text-secondary">location_on</span>
+<span class="font-medium text-on-surface" id="detail-venue">長岡市民広場 特設ステージ</span>
+</div>
+</div>
+<div class="bg-surface-container-low rounded-xl px-3 py-2 text-xs text-on-surface-variant leading-relaxed border border-outline-variant/50" id="detail-note">
+          どなたでも見学・体験OK！入場無料
+        </div>
+</section>
+<!-- 4. Upcoming Performance Shortcuts Section -->
+<section class="space-y-2.5 pb-1">
+<h2 class="text-xs font-headline font-bold text-on-surface-variant px-1">今後の演奏予定ショートカット</h2>
+<div class="space-y-2" id="shortcut-list">
+<!-- Shortcut 1 (Active) -->
+<button class="shortcut-row w-full flex items-center justify-between p-3 text-left active:scale-[0.99] transition-all bg-white/65 shadow-sm rounded-3xl" data-shortcut="20" type="button">
+<div class="flex items-center gap-3 min-w-0">
+<span class="shortcut-pill px-2.5 py-1 rounded-full bg-primary-container text-on-primary text-xs font-label font-bold shrink-0">12/20</span>
+<span class="text-sm font-bold text-on-surface truncate">冬フェス太鼓演奏</span>
+</div>
+<span class="material-symbols-outlined text-[18px] text-primary-container shrink-0">chevron_right</span>
+</button>
+<!-- Shortcut 2 -->
+<button class="shortcut-row w-full flex items-center justify-between p-3 hover:bg-surface-container-low text-left active:scale-[0.99] transition-all bg-white/65 shadow-sm rounded-3xl" data-shortcut="27" type="button">
+<div class="flex items-center gap-3 min-w-0">
+<span class="shortcut-pill px-2.5 py-1 rounded-full bg-surface-container text-on-surface-variant text-xs font-label font-bold shrink-0">12/27</span>
+<span class="text-sm font-bold text-on-surface truncate">年末感謝ライブ</span>
+</div>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant shrink-0">chevron_right</span>
+</button>
+<!-- Shortcut 3 -->
+<button class="shortcut-row w-full flex items-center justify-between p-3 hover:bg-surface-container-low text-left active:scale-[0.99] transition-all bg-white/65 shadow-sm rounded-3xl" data-shortcut="10" type="button">
+<div class="flex items-center gap-3 min-w-0">
+<span class="shortcut-pill px-2.5 py-1 rounded-full bg-surface-container text-on-surface-variant text-xs font-label font-bold shrink-0">1/10</span>
+<span class="text-sm font-bold text-on-surface truncate">新春打ち初め体験会</span>
+</div>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant shrink-0">chevron_right</span>
+</button>
+</div>
+</section>
+</div>
+</main>
+<script>
+    const eventData = {
+      "13": {
+        date: "2026年12月13日（日）",
+        title: "師走の響き・地域交流演奏",
+        time: "13:30 〜 14:30",
+        venue: "和紙の里 交流ホール",
+        note: "子ども太鼓ワークショップも同時開催！"
+      },
+      "20": {
+        date: "2026年12月20日（日）",
+        title: "冬フェス太鼓演奏",
+        time: "14:00 〜 15:30",
+        venue: "長岡市民広場 特設ステージ",
+        note: "どなたでも見学・体験OK！入場無料"
+      },
+      "27": {
+        date: "2026年12月27日（日）",
+        title: "年末感謝ライブ",
+        time: "15:00 〜 16:30",
+        venue: "太鼓ワールド 中央やぐら前",
+        note: "温かい甘酒の振る舞いがあります（数量限定）"
+      },
+      "10": {
+        date: "2027年1月10日（日）",
+        title: "新春打ち初め体験会",
+        time: "11:00 〜 12:30",
+        venue: "長岡市民広場 特設ステージ",
+        note: "初めての方も大歓迎！バチの貸出あり"
+      }
+    };
+
+    const detailDate = document.getElementById("detail-date");
+    const detailTitle = document.getElementById("detail-title");
+    const detailTime = document.getElementById("detail-time");
+    const detailVenue = document.getElementById("detail-venue");
+    const detailNote = document.getElementById("detail-note");
+
+    function selectDay(dayKey) {
+      const data = eventData[dayKey];
+      if (!data) return;
+
+      detailDate.textContent = data.date;
+      detailTitle.textContent = data.title;
+      detailTime.textContent = data.time;
+      detailVenue.textContent = data.venue;
+      detailNote.textContent = data.note;
+
+      // Update calendar active state
+      document.querySelectorAll(".calendar-event-day").forEach(btn => {
+        const dot = btn.querySelector(".event-dot");
+        if (btn.dataset.day === dayKey) {
+          btn.className = "calendar-event-day h-9 w-9 mx-auto flex flex-col items-center justify-center relative rounded-full bg-primary-container text-on-primary font-bold shadow-sm transition-all";
+          if (dot) dot.className = "event-dot w-1 h-1 rounded-full bg-on-primary absolute bottom-1";
+        } else {
+          btn.className = "calendar-event-day h-9 flex flex-col items-center justify-center relative rounded-full text-primary-container font-bold hover:bg-surface-container-low transition-all";
+          if (dot) dot.className = "event-dot w-1 h-1 rounded-full bg-primary-container absolute bottom-1";
+        }
+      });
+
+      // Update shortcut active state
+      document.querySelectorAll(".shortcut-row").forEach(row => {
+        const pill = row.querySelector(".shortcut-pill");
+        const icon = row.querySelector(".material-symbols-outlined");
+        if (row.dataset.shortcut === dayKey) {
+          row.className = "shortcut-row w-full flex items-center justify-between p-3 rounded-2xl bg-primary-fixed/40 border border-primary-container text-left active:scale-[0.99] transition-all";
+          if (pill) pill.className = "shortcut-pill px-2.5 py-1 rounded-full bg-primary-container text-on-primary text-xs font-label font-bold shrink-0";
+          if (icon) icon.className = "material-symbols-outlined text-[18px] text-primary-container shrink-0";
+        } else {
+          row.className = "shortcut-row w-full flex items-center justify-between p-3 rounded-2xl bg-surface-container-lowest hover:bg-surface-container-low border border-outline-variant/80 text-left active:scale-[0.99] transition-all";
+          if (pill) pill.className = "shortcut-pill px-2.5 py-1 rounded-full bg-surface-container text-on-surface-variant text-xs font-label font-bold shrink-0";
+          if (icon) icon.className = "material-symbols-outlined text-[18px] text-on-surface-variant shrink-0";
+        }
+      });
+    }
+
+    document.querySelectorAll(".calendar-event-day").forEach(btn => {
+      btn.addEventListener("click", () => selectDay(btn.dataset.day));
+    });
+
+    document.querySelectorAll(".shortcut-row").forEach(row => {
+      row.addEventListener("click", () => selectDay(row.dataset.shortcut));
+    });
+  </script>
+
+
+
+
+
+
+
+
+</body></html>

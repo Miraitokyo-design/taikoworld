@@ -83,7 +83,10 @@ function buildFallbackAnimationClips(
 ): AnimationClip[] {
   const hasIdle = existingClips.some((c) => /^idle$/i.test(c.name));
   const hasPlay = existingClips.some((c) => /^play(_strong|_weak)?$/i.test(c.name));
-  if (hasIdle && hasPlay) {
+  const hasReady1 = existingClips.some((c) => /^ready_1$/i.test(c.name));
+  const hasReady2 = existingClips.some((c) => /^ready_2$/i.test(c.name));
+  const hasReady3 = existingClips.some((c) => /^ready_3$/i.test(c.name));
+  if (hasIdle && hasPlay && hasReady1 && hasReady2 && hasReady3) {
     return existingClips;
   }
 
@@ -204,6 +207,99 @@ function buildFallbackAnimationClips(
     result.push(new AnimationClip('play', 0.56, playTracks));
   }
 
+  // 3) 곡별 시작 전 대기자세(ready_1, ready_2, ready_3) 폴백 클립 합성
+  //    (Blender NLA에 같은 이름의 클립을 추가하면 실제 클립이 우선 재생됩니다)
+  const readySpecs: Array<{
+    name: 'ready_1' | 'ready_2' | 'ready_3';
+    missing: boolean;
+    upperL: [number, number, number, number];
+    upperR: [number, number, number, number];
+    foreL: [number, number, number, number];
+    foreR: [number, number, number, number];
+  }> = [
+    {
+      // ready_1: 양팔을 높게 벌려 힘차게 시작을 기다리는 기합 자세
+      name: 'ready_1',
+      missing: !hasReady1,
+      upperL: [0.36, -0.34, -0.52, 0.7],
+      upperR: [0.36, 0.34, 0.52, 0.7],
+      foreL: [0.62, -0.05, 0.04, 0.78],
+      foreR: [0.62, 0.05, -0.04, 0.78],
+    },
+    {
+      // ready_2: 양손을 가슴 앞에 단정히 모아 호흡을 맞추는 자세
+      name: 'ready_2',
+      missing: !hasReady2,
+      upperL: [0.16, -0.18, -0.86, 0.46],
+      upperR: [0.16, 0.18, 0.86, 0.46],
+      foreL: [0.78, -0.14, 0.08, 0.6],
+      foreR: [0.78, 0.14, -0.08, 0.6],
+    },
+    {
+      // ready_3: 왼팔은 내리고 오른팔을 들어 올린 비대칭 신호 대기 자세
+      name: 'ready_3',
+      missing: !hasReady3,
+      upperL: [-0.04, -0.02, -0.94, 0.34],
+      upperR: [0.42, 0.28, 0.48, 0.72],
+      foreL: [0.38, -0.02, 0.02, 0.92],
+      foreR: [0.68, 0.08, -0.05, 0.72],
+    },
+  ];
+
+  for (const spec of readySpecs) {
+    if (!spec.missing || bones.length === 0) continue;
+    const readyTracks: (QuaternionKeyframeTrack | VectorKeyframeTrack)[] = [];
+    const times = [0, 1.0, 2.0];
+
+    for (const bone of bones) {
+      const p = bone.position;
+      readyTracks.push(
+        new VectorKeyframeTrack(
+          `${bone.name}.position`,
+          times,
+          [p.x, p.y, p.z, p.x, p.y, p.z, p.x, p.y, p.z]
+        )
+      );
+
+      let q0 = bone.quaternion.clone();
+      let q1 = bone.quaternion.clone();
+
+      if (bone.name === 'DEF-upper_arm.L') {
+        q0 = new Quaternion(...spec.upperL).normalize();
+        q1 = new Quaternion(
+          spec.upperL[0] + 0.02,
+          spec.upperL[1],
+          spec.upperL[2],
+          spec.upperL[3]
+        ).normalize();
+      } else if (bone.name === 'DEF-upper_arm.R') {
+        q0 = new Quaternion(...spec.upperR).normalize();
+        q1 = new Quaternion(
+          spec.upperR[0] + 0.02,
+          spec.upperR[1],
+          spec.upperR[2],
+          spec.upperR[3]
+        ).normalize();
+      } else if (bone.name === 'DEF-forearm.L') {
+        q0 = new Quaternion(...spec.foreL).normalize();
+        q1 = q0.clone();
+      } else if (bone.name === 'DEF-forearm.R') {
+        q0 = new Quaternion(...spec.foreR).normalize();
+        q1 = q0.clone();
+      }
+
+      readyTracks.push(
+        new QuaternionKeyframeTrack(
+          `${bone.name}.quaternion`,
+          times,
+          [q0.x, q0.y, q0.z, q0.w, q1.x, q1.y, q1.z, q1.w, q0.x, q0.y, q0.z, q0.w]
+        )
+      );
+    }
+
+    result.push(new AnimationClip(spec.name, 2.0, readyTracks));
+  }
+
   return result;
 }
 
@@ -287,10 +383,19 @@ export function SkinnedCharacterGlb({
     return { clonedScene: baseScene, mergedAnimations: clips };
   }, [bodyGltf.animations, bodyGltf.scene, happiGltf]);
 
-  // 2) Blender Action 클립 바인딩 (idle, walk, play_strong, play_weak)
+  // 2) Blender Action 클립 바인딩 (idle, walk, play_strong, play_weak, ready_1~3)
   const { actions } = useAnimations(mergedAnimations, clonedScene);
   const currentClipRef = useRef<string | null>(null);
   const bouncePhaseRef = useRef(Math.random() * Math.PI * 2);
+
+  // StrictMode 이중 마운트나 Suspense 재정리 시 useAnimations cleanup이 모든 액션을 중지하므로
+  // currentClipRef도 함께 초기화해 다음 프레임에 현재 상태 클립이 즉시 다시 재생되게 합니다.
+  useEffect(() => {
+    currentClipRef.current = null;
+    return () => {
+      currentClipRef.current = null;
+    };
+  }, [actions]);
 
   // 3) 단체 하피 외부 텍스처 파일 존재 여부 확인 (public/textures/happi/*.webp)
   const hasHappiTexture = useAssetAvailability(group.happiTexture);
@@ -444,7 +549,13 @@ export function SkinnedCharacterGlb({
         ? ['walk', 'Walk']
         : action === 'play'
           ? ['play_strong', 'play_weak', 'play', 'Play']
-          : ['idle', 'Idle'];
+          : action === 'ready_1'
+            ? ['ready_1', 'Ready_1', 'idle', 'Idle']
+            : action === 'ready_2'
+              ? ['ready_2', 'Ready_2', 'idle', 'Idle']
+              : action === 'ready_3'
+                ? ['ready_3', 'Ready_3', 'idle', 'Idle']
+                : ['idle', 'Idle'];
 
     let nextClipName: string | null = null;
     for (const candidate of desiredCandidates) {
@@ -461,24 +572,40 @@ export function SkinnedCharacterGlb({
       }
     }
 
-    if (nextClipName && nextClipName !== currentClipRef.current) {
-      const prevClip = currentClipRef.current ? actions[currentClipRef.current] : null;
-      const nextClip = actions[nextClipName];
+    const targetClip = nextClipName ? actions[nextClipName] : null;
+    if (nextClipName && targetClip) {
+      const isSwitching = nextClipName !== currentClipRef.current;
+      // StrictMode/Suspense cleanup 등으로 믹서가 정지된 경우에도 즉시 복구되도록 실제 실행 여부를 함께 확인
+      const needsStart = !targetClip.isRunning() || !targetClip.enabled;
 
-      if (nextClip) {
-        prevClip?.fadeOut(CROSSFADE_SECONDS);
-        nextClip.reset().fadeIn(CROSSFADE_SECONDS).play();
+      if (isSwitching || needsStart) {
+        // 직전 1개만 fadeOut하면 짧은 연속 전환 시 중간 포즈가 섞일 수 있으므로 다른 실행 중 클립을 모두 정리
+        for (const [clipName, clipAction] of Object.entries(actions)) {
+          if (clipName === nextClipName || !clipAction?.isRunning()) continue;
+          if (isSwitching) {
+            clipAction.fadeOut(CROSSFADE_SECONDS);
+          } else {
+            clipAction.stop();
+          }
+        }
+
+        targetClip.enabled = true;
+        targetClip.setEffectiveWeight(1);
+
+        // 기존에 다른 클립이 재생 중이었다면 크로스페이드로 부드럽게 전환하고, 최초 재생·복구는 T-포즈 없이 즉시 시작
+        if (isSwitching && currentClipRef.current !== null) {
+          targetClip.reset().fadeIn(CROSSFADE_SECONDS).play();
+        } else {
+          targetClip.reset().play();
+        }
         currentClipRef.current = nextClipName;
       }
     }
 
     // 걷기 중 플레이어가 가까이 있으면 Blender 걷기 클립 재생 속도(timeScale)도 자연스럽게 늦춤
-    const activeClipAction = currentClipRef.current
-      ? actions[currentClipRef.current]
-      : null;
-    if (activeClipAction) {
+    if (targetClip) {
       const speedScale = walkSpeedScaleRef?.current ?? 1;
-      activeClipAction.timeScale =
+      targetClip.timeScale =
         action === 'walk' ? 0.45 + 0.55 * speedScale : 1;
     }
 
@@ -532,11 +659,16 @@ export function SkinnedCharacterGlb({
       );
     }
 
-    // 연주 중 타이코 계열 악기일 때만 양손 소켓의 북채(바치) 표시 (차파·미장착 제외)
+    // 연주 중 또는 대기자세 중 타이코 계열 악기일 때만 양손 소켓의 북채(바치) 표시 (차파·미장착 제외)
     const usesBachi =
       appearance.equippedInstrument !== 'none' &&
       appearance.equippedInstrument !== 'chappa';
-    const showBachi = action === 'play' && usesBachi;
+    const isHoldingBachiAction =
+      action === 'play' ||
+      action === 'ready_1' ||
+      action === 'ready_2' ||
+      action === 'ready_3';
+    const showBachi = isHoldingBachiAction && usesBachi;
     if (bachiLeftRef.current) bachiLeftRef.current.visible = showBachi;
     if (bachiRightRef.current) bachiRightRef.current.visible = showBachi;
   });

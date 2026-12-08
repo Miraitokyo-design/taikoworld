@@ -4,12 +4,15 @@ import type { InstrumentConfig } from '../../types/world';
 import type { TaikoHitType } from '../../systems/audioManager';
 import { useI18n } from '../../i18n/I18nContext';
 
+/**
+ * TaikoPlayOverlay 컴포넌트가 받는 Props 타입
+ */
 interface TaikoPlayOverlayProps {
   /** 현재 연주 중인 악기 설정 데이터 */
   instrument: InstrumentConfig;
   /** 북 중앙(don) 또는 테두리(ka)를 쳤을 때 호출되는 콜백 */
   onHit: (hitType: TaikoHitType) => void;
-  /** [월드로 돌아가기] 또는 ESC로 탐색 화면으로 복귀하는 콜백 */
+  /** [戻る/돌아가기] 또는 Space/ESC 키로 탐색 화면으로 복귀하는 콜백 */
   onExit: () => void;
 }
 
@@ -20,22 +23,50 @@ interface HitEffect {
   label: string;
 }
 
+/** 타격 지점에서 퍼져나가는 충격파 물결 이펙트 항목 */
+interface HitRipple {
+  id: number;
+  type: TaikoHitType;
+  xPct: number;
+  yPct: number;
+}
+
 /**
- * 타이코 연주 모드 전용 오버레이 UI 컴포넌트
- * - 북 중앙(돈 / 강)과 북 테두리(카 / 약)를 손가락으로 바로 연타할 수 있습니다.
- * - PC에서는 키보드 단축키(F/J: 돈, D/K: 카, ESC/Space: 나가기)도 함께 지원합니다.
+ * 솔로 타이코 연주 모드 전용 오버레이 UI 컴포넌트
+ * - 왜 이렇게 구성하나요? 상단 제목과 안내 문구를 최소화해 화면 위쪽 65%의 3D 북 시야를
+ *   완전히 열어두고, 아래쪽 반원형 동심원 패드에서 북 가죽(ドン)과 나무 테두리(カッ)를
+ *   손가락이나 키보드(F/J, D/K)로 직관적으로 연타할 수 있게 하기 위함입니다.
  */
-export function TaikoPlayOverlay({ instrument, onHit, onExit }: TaikoPlayOverlayProps) {
+export function TaikoPlayOverlay({
+  instrument,
+  onHit,
+  onExit,
+}: Readonly<TaikoPlayOverlayProps>) {
   const { t } = useI18n();
   const [effects, setEffects] = useState<HitEffect[]>([]);
+  const [ripples, setRipples] = useState<HitRipple[]>([]);
   const [activeFlash, setActiveFlash] = useState<TaikoHitType | null>(null);
 
   const effectIdRef = useRef(0);
   const flashTimerRef = useRef<number | null>(null);
+  const cleanupTimersRef = useRef<number[]>([]);
 
-  // 타격 실행 + 짧은 시각 이펙트 생성 공통 함수
+  // 컴포넌트가 닫힐 때 대기 중인 타이머들을 안전하게 정리합니다.
+  useEffect(() => {
+    return () => {
+      if (flashTimerRef.current !== null) {
+        window.clearTimeout(flashTimerRef.current);
+      }
+      for (const timerId of cleanupTimersRef.current) {
+        window.clearTimeout(timerId);
+      }
+      cleanupTimersRef.current = [];
+    };
+  }, []);
+
+  // 타격 실행 + 텍스트 팝업 + 충격파 물결 이펙트 생성 공통 함수
   const triggerHit = useCallback(
-    (hitType: TaikoHitType) => {
+    (hitType: TaikoHitType, xPct = 50, yPct = 24) => {
       onHit(hitType);
 
       setActiveFlash(hitType);
@@ -44,16 +75,24 @@ export function TaikoPlayOverlay({ instrument, onHit, onExit }: TaikoPlayOverlay
       }
       flashTimerRef.current = window.setTimeout(() => {
         setActiveFlash(null);
-      }, 90);
+      }, 110);
 
       const nextId = ++effectIdRef.current;
       const label =
         hitType === 'don' ? t('taikoPlay.donPop') : t('taikoPlay.kaPop');
-      setEffects((prev) => [...prev.slice(-5), { id: nextId, type: hitType, label }]);
 
-      window.setTimeout(() => {
+      // 최근 6개까지 유지해 빠른 연타 시에도 DOM이 과도하게 쌓이지 않게 합니다.
+      setEffects((prev) => [...prev.slice(-5), { id: nextId, type: hitType, label }]);
+      setRipples((prev) => [...prev.slice(-7), { id: nextId, type: hitType, xPct, yPct }]);
+
+      const effectTimer = window.setTimeout(() => {
         setEffects((prev) => prev.filter((item) => item.id !== nextId));
-      }, 450);
+      }, 650);
+      const rippleTimer = window.setTimeout(() => {
+        setRipples((prev) => prev.filter((item) => item.id !== nextId));
+      }, 480);
+
+      cleanupTimersRef.current.push(effectTimer, rippleTimer);
     },
     [onHit, t]
   );
@@ -65,10 +104,10 @@ export function TaikoPlayOverlay({ instrument, onHit, onExit }: TaikoPlayOverlay
 
       if (event.code === 'KeyF' || event.code === 'KeyJ') {
         event.preventDefault();
-        triggerHit('don');
+        triggerHit('don', 50, 26);
       } else if (event.code === 'KeyD' || event.code === 'KeyK') {
         event.preventDefault();
-        triggerHit('ka');
+        triggerHit('ka', 50, 12);
       } else if (event.code === 'Space' || event.code === 'Escape') {
         event.preventDefault();
         onExit();
@@ -78,37 +117,48 @@ export function TaikoPlayOverlay({ instrument, onHit, onExit }: TaikoPlayOverlay
     window.addEventListener('keydown', handleKeyDown);
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
-      if (flashTimerRef.current !== null) {
-        window.clearTimeout(flashTimerRef.current);
-      }
     };
   }, [triggerHit, onExit]);
 
+  // 터치/클릭 지점 좌표를 패드 기준 백분율(%)로 계산해 물결 위치를 맞춥니다.
+  const getPointerPercent = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) {
+      return { xPct: 50, yPct: 24 };
+    }
+    const xPct = Math.max(8, Math.min(92, ((event.clientX - rect.left) / rect.width) * 100));
+    const yPct = Math.max(4, Math.min(80, ((event.clientY - rect.top) / rect.height) * 100));
+    return { xPct, yPct };
+  };
+
   const handleRimPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     event.stopPropagation();
-    triggerHit('ka');
+    const { xPct, yPct } = getPointerPercent(event);
+    triggerHit('ka', xPct, yPct);
   };
 
   const handleCenterPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     event.stopPropagation();
-    triggerHit('don');
+    const { xPct, yPct } = getPointerPercent(event);
+    triggerHit('don', xPct, yPct);
   };
+
+  const rimRipples = ripples.filter((r) => r.type === 'ka');
+  const skinRipples = ripples.filter((r) => r.type === 'don');
 
   return (
     <div className="taiko-play-overlay" data-ui-interactive="true">
-      {/* 상단 바: 좌측 악기 이름 + 우측 나가기 버튼 (하단 연타와 겹치지 않도록 상단 배치) */}
+      {/* 1. 상단 최소 플로팅 알약 (좌측 악기 이름만 배치해 우측 소리 버튼·중앙 3D 시야 유지) */}
       <div className="taiko-play-header">
-        <div className="taiko-play-title">{instrument.name}</div>
-        <button type="button" className="taiko-exit-btn" onClick={onExit}>
-          <span>{t('taikoPlay.exitButton')}</span>
-          <span className="key-cap">Space</span>
-        </button>
+        <div className="taiko-play-title">
+          <span className="taiko-play-title-dot" aria-hidden="true" />
+          <span>{instrument.name}</span>
+        </div>
       </div>
 
-      {/* 하단 반원형 타격 패드: 바깥쪽 아치 = 카(테두리), 안쪽 반원 = 돈(중앙) */}
+      {/* 2. 하단 반원형 타격 패드 + 바로 위 플로팅 조작 힌트 & 돌아가기 알약 */}
       <div className="taiko-pad-area">
-        <div className="taiko-play-guide">{t('taikoPlay.guideText')}</div>
-
+        {/* 타격 시 3D 북 아래쪽에 떠오르는 "ドン！" / "カッ！" 피드백 */}
         <div className="taiko-effect-layer" aria-hidden="true">
           {effects.map((effect) => (
             <span
@@ -120,26 +170,63 @@ export function TaikoPlayOverlay({ instrument, onHit, onExit }: TaikoPlayOverlay
           ))}
         </div>
 
-        {/* 바깥 테두리 아치 (카 / Ka) */}
-        <div
-          role="button"
-          tabIndex={0}
-          aria-label={t('taikoPlay.rimAria')}
-          className={`taiko-rim-pad ${activeFlash === 'ka' ? 'is-active' : ''}`}
-          onPointerDown={handleRimPointerDown}
-        >
-          <span className="taiko-rim-label">{t('taikoPlay.rimLabel')}</span>
+        {/* 반원 패드 바로 위 한 줄 플로팅 조작 & 돌아가기 알약 바 */}
+        <div className="taiko-control-row">
+          <div className="taiko-hint-pill">
+            <span className="taiko-hint-don">{t('taikoPlay.centerMain')}</span>
+            <span className="taiko-hint-keys">（F/J）</span>
+            <span> · </span>
+            <span className="taiko-hint-ka">{t('taikoPlay.rimLabel')}</span>
+            <span className="taiko-hint-keys">（D/K）</span>
+          </div>
 
-          {/* 안쪽 가죽 반원 (돈 / Don) */}
+          <button type="button" className="taiko-exit-btn" onClick={onExit}>
+            <span>{t('taikoPlay.exitButton')}</span>
+            <kbd className="taiko-exit-kbd">Space</kbd>
+          </button>
+        </div>
+
+        {/* 동심원 반원형 2존 타격 패드 */}
+        <div className="taiko-pad-frame">
+          {/* 바깥 나무 테두리 아치 (カッ / Ka) */}
           <div
             role="button"
             tabIndex={0}
-            aria-label={t('taikoPlay.centerAria')}
-            className={`taiko-center-pad ${activeFlash === 'don' ? 'is-active' : ''}`}
-            onPointerDown={handleCenterPointerDown}
+            aria-label={t('taikoPlay.rimAria')}
+            className={`taiko-rim-pad ${activeFlash === 'ka' ? 'is-active' : ''}`}
+            onPointerDown={handleRimPointerDown}
           >
-            <span className="taiko-center-main">{t('taikoPlay.centerMain')}</span>
-            <span className="taiko-center-sub">{t('taikoPlay.centerSub')}</span>
+            <span className="taiko-ripple-layer" aria-hidden="true">
+              {rimRipples.map((ripple) => (
+                <span
+                  key={ripple.id}
+                  className="taiko-ripple taiko-ripple--ka"
+                  style={{ left: `${ripple.xPct}%`, top: `${ripple.yPct}%` }}
+                />
+              ))}
+            </span>
+            <span className="taiko-rim-label">{t('taikoPlay.rimLabel')}</span>
+
+            {/* 안쪽 가죽 반원 (ドン！ / Don) */}
+            <div
+              role="button"
+              tabIndex={0}
+              aria-label={t('taikoPlay.centerAria')}
+              className={`taiko-center-pad ${activeFlash === 'don' ? 'is-active' : ''}`}
+              onPointerDown={handleCenterPointerDown}
+            >
+              <span className="taiko-skin-seam" aria-hidden="true" />
+              <span className="taiko-ripple-layer" aria-hidden="true">
+                {skinRipples.map((ripple) => (
+                  <span
+                    key={ripple.id}
+                    className="taiko-ripple taiko-ripple--don"
+                    style={{ left: `${ripple.xPct}%`, top: `${ripple.yPct}%` }}
+                  />
+                ))}
+              </span>
+              <span className="taiko-center-main">{t('taikoPlay.donPop')}</span>
+            </div>
           </div>
         </div>
       </div>

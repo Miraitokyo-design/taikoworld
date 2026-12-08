@@ -262,20 +262,13 @@ export function App() {
   const [customizeRotationOffset, setCustomizeRotationOffset] = useState(0);
   const [isCustomizePlaying, setIsCustomizePlaying] = useState(false);
 
-  // 화면 진입 및 세분화 소리·볼륨·그래픽 효과 설정 상태
+  // 화면 진입 및 세분화 소리·볼륨 설정 상태
   const [hasEntered, setHasEntered] = useState(false);
   const [isPlayerSoundOn, setIsPlayerSoundOn] = useState(true);
   const [isNpcSoundOn, setIsNpcSoundOn] = useState(true);
   const [playerVolume, setPlayerVolume] = useState(0.9);
   const [npcVolume, setNpcVolume] = useState(0.85);
   const [isSoundPopoverOpen, setIsSoundPopoverOpen] = useState(false);
-  const [isVisualFxOn, setIsVisualFxOn] = useState<boolean>(() => {
-    try {
-      return window.localStorage.getItem('taikoworld_fx_v1') !== 'off';
-    } catch {
-      return true;
-    }
-  });
 
   // 3D 근접 상호작용 대상 상태 (북 / NPC / 지역 단체 아지트 / 진행 중인 NPC 합주)
   const [nearbyInstrument, setNearbyInstrument] = useState<InstrumentConfig | null>(null);
@@ -283,6 +276,7 @@ export function App() {
   const [nearbyHideout, setNearbyHideout] = useState<GroupHideoutConfig | null>(null);
   const [nearbyEnsemble, setNearbyEnsemble] = useState<NearbyEnsembleInfo | null>(null);
   const [isJoinedEnsemble, setIsJoinedEnsemble] = useState(false);
+  const [isEnsembleSongInfoOpen, setIsEnsembleSongInfoOpen] = useState(false);
   const [playerKakegoe, setPlayerKakegoe] = useState<{ id: number; text: string } | null>(
     null
   );
@@ -545,25 +539,13 @@ export function App() {
     setIsJoinedEnsemble(false);
   }, []);
 
-  /** 몰입감 그래픽 효과(빛 번짐·보케·볼륨 빛기둥) ON/OFF 전환 핸들러 */
-  const handleToggleVisualFx = useCallback(() => {
-    setIsVisualFxOn((prev) => {
-      const next = !prev;
-      try {
-        window.localStorage.setItem('taikoworld_fx_v1', next ? 'on' : 'off');
-      } catch {
-        // 스토리지 비활성 환경 무시
-      }
-      return next;
-    });
-  }, []);
-
-  // NPC 합주가 끝나면 사용자 합주 참가 상태도 자동으로 해제
+  // NPC 합주가 끝나거나 멀어지면 사용자 합주 참가 상태 및 곡 정보 팝오버 자동 해제
   useEffect(() => {
-    if (!nearbyEnsemble && isJoinedEnsemble) {
-      setIsJoinedEnsemble(false);
+    if (!nearbyEnsemble) {
+      if (isJoinedEnsemble) setIsJoinedEnsemble(false);
+      if (isEnsembleSongInfoOpen) setIsEnsembleSongInfoOpen(false);
     }
-  }, [nearbyEnsemble, isJoinedEnsemble]);
+  }, [nearbyEnsemble, isJoinedEnsemble, isEnsembleSongInfoOpen]);
 
   // 언마운트 시 플레이어 추임새 타이머 정리
   useEffect(() => {
@@ -588,6 +570,13 @@ export function App() {
   const showWorldHud = isExploring && !isCustomizing;
   const activeJoinedEnsemble =
     isExploring && !isModalOpen && isJoinedEnsemble ? nearbyEnsemble : null;
+
+  // 현재 근접 중이거나 참가 중인 합주 곡의 지역화 상세 정보 (간단 곡 정보 [i] 카드용)
+  const activeEnsembleSong = useMemo(() => {
+    const targetId = activeJoinedEnsemble?.songId ?? nearbyEnsemble?.songId;
+    if (!targetId) return null;
+    return localizedSongs.find((song) => song.id === targetId) ?? null;
+  }, [activeJoinedEnsemble, nearbyEnsemble, localizedSongs]);
 
   // 메뉴·팝업 창이 열려 있거나 중앙 북 단독 연주 모드일 때만 NPC 배경 볼륨 덕킹 (합주 참가 중에는 그대로!)
   useEffect(() => {
@@ -700,7 +689,6 @@ export function App() {
           onSelectMember={handleSelectMember}
           onSelectHideout={handleOpenHideoutGuide}
           taikoHitPulseRef={taikoHitPulseRef}
-          enableVisualEffects={isVisualFxOn}
         />
       </Canvas>
 
@@ -718,13 +706,28 @@ export function App() {
         <button
           type="button"
           className="menu-toggle-btn"
+          data-ui-interactive="true"
           onClick={() => {
             closeAllModals();
             setIsMenuOpen(true);
           }}
           aria-label={t('hud.menuButton')}
         >
-          <span aria-hidden="true">☰</span>
+          {/* 3단 햄버거 선형 SVG 아이콘 */}
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            aria-hidden="true"
+          >
+            <line x1="4" y1="6" x2="20" y2="6" />
+            <line x1="4" y1="12" x2="20" y2="12" />
+            <line x1="4" y1="18" x2="20" y2="18" />
+          </svg>
           <span className="menu-toggle-label">{t('hud.menuButton')}</span>
         </button>
       )}
@@ -759,16 +762,86 @@ export function App() {
         />
       )}
 
-      {/* 합주 참가 중 전용 하단 미니 즉석 연주 바 (강타 / 테두리 / 추임새 / 나가기) */}
+      {/* 합주 곡 간단 정보 [i] 미니 팝오버 (미참가·참가 중 모두 연주를 끊지 않고 가볍게 확인 가능) */}
+      {isExploring &&
+        !isModalOpen &&
+        isEnsembleSongInfoOpen &&
+        (activeJoinedEnsemble || nearbyEnsemble) &&
+        activeEnsembleSong && (
+          <div
+            className={`ensemble-song-popover ${
+              activeJoinedEnsemble ? 'ensemble-song-popover--jam' : ''
+            }`}
+            data-ui-interactive="true"
+          >
+            <div className="ensemble-song-popover-header">
+              <div className="ensemble-song-popover-title">
+                ♪ {activeEnsembleSong.title.split(' (')[0]}
+              </div>
+              <button
+                type="button"
+                className="ensemble-song-popover-close"
+                aria-label={t('hud.ensembleSongInfoClose')}
+                onClick={() => setIsEnsembleSongInfoOpen(false)}
+              >
+                ×
+              </button>
+            </div>
+            <p className="ensemble-song-popover-sub">
+              {activeEnsembleSong.subtitle || activeEnsembleSong.description}
+            </p>
+            <div className="ensemble-song-popover-footer">
+              <div className="ensemble-song-popover-meta">
+                <span>BPM {activeEnsembleSong.bpm}</span>
+                <span>·</span>
+                <span>{t(`songBook.difficulty.${activeEnsembleSong.difficulty}`)}</span>
+              </div>
+              <div className="ensemble-song-popover-tracks">
+                {activeEnsembleSong.layers.map((layer) => {
+                  const track = localizedTracksById[layer.instrumentId];
+                  return (
+                    <span key={layer.instrumentId} className="ensemble-track-tag">
+                      {track?.shortName ?? layer.instrumentId}
+                    </span>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        )}
+
+      {/* 합주 참가 중 전용 심플 하단 연주 바 (곡명 + 정보[i] + 나가기[E] / 강타 / 테두리 / 추임새) */}
       {activeJoinedEnsemble && (
         <div className="ensemble-jam-bar" data-ui-interactive="true">
-          <div className="ensemble-jam-title">
-            {t('ensembleJam.playingStatus', {
-              title: (
-                localizedSongs.find((s) => s.id === activeJoinedEnsemble.songId)?.title ??
-                activeJoinedEnsemble.songTitle
-              ).split(' (')[0],
-            })}
+          <div className="ensemble-jam-header">
+            <div className="ensemble-jam-title">
+              ♪ {(activeEnsembleSong?.title ?? activeJoinedEnsemble.songTitle).split(' (')[0]}
+              <span className="ensemble-jam-phase">
+                <span className="ensemble-status-dot" aria-hidden="true" />
+                {activeJoinedEnsemble.phase === 'playing'
+                  ? t('hud.ensemblePlayingStatus')
+                  : t('ensembleJam.readyStatus')}
+              </span>
+            </div>
+            <div className="ensemble-jam-header-btns">
+              <button
+                type="button"
+                className={`ensemble-info-btn ${isEnsembleSongInfoOpen ? 'is-active' : ''}`}
+                aria-pressed={isEnsembleSongInfoOpen}
+                aria-label={t('hud.ensembleSongInfoBtn')}
+                onClick={() => setIsEnsembleSongInfoOpen((prev) => !prev)}
+              >
+                i
+              </button>
+              <button
+                type="button"
+                className="ensemble-jam-btn ensemble-jam-btn--exit"
+                onClick={handleLeaveEnsemble}
+              >
+                <span>{t('ensembleJam.leave')}</span>
+                <span className="key-cap key-cap--dark">E</span>
+              </button>
+            </div>
           </div>
           <div className="ensemble-jam-actions">
             <button
@@ -801,39 +874,49 @@ export function App() {
               <span>{t('ensembleJam.kakegoe')}</span>
               <span className="key-cap">Space</span>
             </button>
-            <button
-              type="button"
-              className="ensemble-jam-btn ensemble-jam-btn--exit"
-              onClick={handleLeaveEnsemble}
-            >
-              <span>{t('ensembleJam.leave')}</span>
-              <span className="key-cap key-cap--dark">E</span>
-            </button>
           </div>
         </div>
       )}
 
-      {/* 합주 중인 NPC 옆에 다가갔을 때 표시되는 [🥁 합주 참가하기 (E)] 버튼 */}
+      {/* 모이는 중/대기 중/연주 중인 NPC 원형 그룹 근처에 다가가면 뜨는 컴팩트 참가 바 */}
       {isExploring && !isModalOpen && !activeJoinedEnsemble && nearbyEnsemble && (
-        <button
-          type="button"
-          className="ensemble-join-btn"
-          data-ui-interactive="true"
-          onClick={() => {
-            setIsJoinedEnsemble(true);
-            handlePlayerKakegoe(ENSEMBLE_START_KAKEGOE);
-          }}
-        >
-          <span>
-            {t('hud.ensembleJoinPrompt', {
-              title: (
-                localizedSongs.find((s) => s.id === nearbyEnsemble.songId)?.title ??
-                nearbyEnsemble.songTitle
-              ).split(' (')[0],
-            })}
-          </span>
-          <span className="key-cap">E</span>
-        </button>
+        <div className="ensemble-nearby-bar" data-ui-interactive="true">
+          <div className="ensemble-nearby-meta">
+            <span className="ensemble-nearby-song">
+              ♪ {(activeEnsembleSong?.title ?? nearbyEnsemble.songTitle).split(' (')[0]}
+            </span>
+            <span className="ensemble-nearby-phase">
+              <span className="ensemble-status-dot" aria-hidden="true" />
+              {nearbyEnsemble.phase === 'gathering'
+                ? t('hud.ensembleGatheringStatus')
+                : nearbyEnsemble.phase === 'ready'
+                  ? t('hud.ensembleReadyStatus')
+                  : t('hud.ensemblePlayingStatus')}
+            </span>
+          </div>
+          <div className="ensemble-nearby-actions">
+            <button
+              type="button"
+              className={`ensemble-info-btn ${isEnsembleSongInfoOpen ? 'is-active' : ''}`}
+              aria-pressed={isEnsembleSongInfoOpen}
+              aria-label={t('hud.ensembleSongInfoBtn')}
+              onClick={() => setIsEnsembleSongInfoOpen((prev) => !prev)}
+            >
+              i
+            </button>
+            <button
+              type="button"
+              className="ensemble-join-btn-inline"
+              onClick={() => {
+                setIsJoinedEnsemble(true);
+                handlePlayerKakegoe(ENSEMBLE_START_KAKEGOE);
+              }}
+            >
+              <span>{t('hud.ensembleJoinShort')}</span>
+              <span className="ensemble-key-hint">[E]</span>
+            </button>
+          </div>
+        </div>
       )}
 
       {/* 탐색 모드에서 북 근처에 다가가면 표시되는 [연주하기] 버튼 (PC: Space) */}
@@ -885,8 +968,6 @@ export function App() {
             isNpcSoundOn={isNpcSoundOn}
             playerVolume={playerVolume}
             npcVolume={npcVolume}
-            isVisualFxOn={isVisualFxOn}
-            onToggleVisualFx={handleToggleVisualFx}
             onOpenSchedule={() => {
               closeAllModals();
               setOpenedFromMenu(true);
@@ -981,7 +1062,7 @@ export function App() {
           />
         )}
 
-        {/* NPC 멤버 프로필 카드 모달 (E/ESC로 닫기 가능) */}
+        {/* NPC 멤버 프로필 카드 모달 (뒤로가기 → 멤버 도감, 닫기 지원) */}
         {hasEntered && selectedMember && (
           <MemberProfileModal
             member={
@@ -989,6 +1070,10 @@ export function App() {
               selectedMember
             }
             songs={localizedSongs}
+            onBack={() => {
+              setSelectedMember(null);
+              setIsMemberDirectoryOpen(true);
+            }}
             onClose={() => setSelectedMember(null)}
           />
         )}
@@ -1009,45 +1094,35 @@ export function App() {
         )}
       </Suspense>
 
-      {/* 탐색 모드 하단 좌측 공간 안내 배지 & 하단 우측 [🎨 꾸미기] · [💬 서클/문의] 버튼 */}
+      {/* 탐색 모드 하단 좌/우 가장자리 액션 알약 ([꾸미기] · [서클 안내]) */}
       {showWorldHud && (
-        <>
-          <div className="space-badge">
-            <span>
-              {selectedEnvironment.name}
-              {deployedSeasonTheme.id !== 'default'
-                ? ` · ${deployedSeasonTheme.name}`
-                : ''}
-            </span>
-            <span className="space-badge-hint">{t('hud.controlHint')}</span>
-          </div>
+        <div className="bottom-perimeter-actions">
+          <button
+            type="button"
+            className="customize-open-btn"
+            data-ui-interactive="true"
+            onClick={() => {
+              closeAllModals();
+              setCustomizeRotationOffset(0);
+              setIsCustomizePlaying(false);
+              setIsCustomizing(true);
+            }}
+          >
+            {t('hud.customizeButton')}
+          </button>
 
-          <div className="bottom-right-actions">
-            <button
-              type="button"
-              className="customize-open-btn"
-              onClick={() => {
-                closeAllModals();
-                setCustomizeRotationOffset(0);
-                setIsCustomizePlaying(false);
-                setIsCustomizing(true);
-              }}
-            >
-              {t('hud.customizeButton')}
-            </button>
-
-            <button
-              type="button"
-              className="circle-info-btn"
-              onClick={() => {
-                closeAllModals();
-                setIsCircleOpen(true);
-              }}
-            >
-              {t('hud.circleButton')}
-            </button>
-          </div>
-        </>
+          <button
+            type="button"
+            className="circle-info-btn"
+            data-ui-interactive="true"
+            onClick={() => {
+              closeAllModals();
+              setIsCircleOpen(true);
+            }}
+          >
+            {t('hud.circleButton')}
+          </button>
+        </div>
       )}
     </>
   );

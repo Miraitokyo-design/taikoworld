@@ -1,0 +1,121 @@
+{
+  "projectId": "16721762659476191886",
+  "title": "Taiko World UI",
+  "designSystem": {
+    "name": "assets/7290383213697930064",
+    "displayName": "Taiko World — Washi · Sumi · Shu"
+  },
+  "screens": [
+    {
+      "id": "2ef91681c1e248b2bbbf469070496b1a",
+      "name": "projects/16721762659476191886/screens/2ef91681c1e248b2bbbf469070496b1a",
+      "title": "Taiko World — Mobile Exploration HUD",
+      "deviceType": "MOBILE",
+      "width": 780,
+      "height": 1768,
+      "htmlPath": ".stitch/designs/mobile-exploration-hud.html",
+      "screenshotPath": ".stitch/designs/mobile-exploration-hud.png"
+    },
+    {
+      "id": "f951542ee4a847f5b184f32e4cd42b45",
+      "name": "projects/16721762659476191886/screens/f951542ee4a847f5b184f32e4cd42b45",
+      "title": "Taiko World — Mobile Integrated Menu Modal",
+      "deviceType": "MOBILE",
+      "width": 800,
+      "height": 1812,
+      "htmlPath": ".stitch/designs/mobile-menu-modal.html",
+      "screenshotPath": ".stitch/designs/mobile-menu-modal.png"
+    },
+    {
+      "id": "870128de613c4746aefe5e02372c9214",
+      "name": "projects/16721762659476191886/screens/870128de613c4746aefe5e02372c9214",
+      "title": "Taiko World — Mobile Solo Taiko Practice",
+      "deviceType": "MOBILE",
+      "width": 780,
+      "height": 1768,
+      "htmlPath": ".stitch/designs/mobile-taiko-play-overlay.html",
+      "screenshotPath": ".stitch/designs/mobile-taiko-play-overlay.png"
+    },
+    {
+      "id": "6ffde1ad12874c82abb11affa546a2e6",
+      "name": "projects/16721762659476191886/screens/6ffde1ad12874c82abb11affa546a2e6",
+      "title": "Taiko World — Mobile Entry Landing",
+      "deviceType": "MOBILE",
+      "width": 780,
+      "height": 1768,
+      "htmlPath": ".stitch/designs/mobile-landing-overlay.html",
+      "screenshotPath": ".stitch/designs/mobile-landing-overlay.png"
+    },
+    {
+      "id": "9d83321723914fa6b4be2b82333f61f7",
+      "name": "projects/16721762659476191886/screens/9d83321723914fa6b4be2b82333f61f7",
+      "title": "Taiko World — Mobile Character Customization",
+      "deviceType": "MOBILE",
+      "width": 780,
+      "height": 1768,
+      "htmlPath": ".stitch/designs/mobile-character-customizer.html",
+      "screenshotPath": ".stitch/designs/mobile-character-customizer.png"
+    },
+    {
+      "id": "b029380942c74d5fa9cc8ba4d2ff2004",
+      "name": "projects/16721762659476191886/screens/b029380942c74d5fa9cc8ba4d2ff2004",
+      "title": "Taiko World — Mobile Circle Member Directory",
+      "deviceType": "MOBILE",
+      "width": 780,
+      "height": 1768,
+      "htmlPath": ".stitch/designs/mobile-member-directory.html",
+      "screenshotPath": ".stitch/designs/mobile-member-directory.png"
+    },
+    {
+      "id": "a0f41e6d4bb24311b0de04cdce4b9730",
+      "name": "projects/16721762659476191886/screens/a0f41e6d4bb24311b0de04cdce4b9730",
+      "title": "Taiko World — Mobile Song Book & Multi-Layer Score",
+      "deviceType": "MOBILE",
+      "width": 780,
+      "height": 1768,
+      "htmlPath": ".stitch/designs/mobile-song-book.html",
+      "screenshotPath": ".stitch/designs/mobile-song-book.png"
+    },
+    {
+      "id": "ccc7491fd06f4c9e80cc7395e31fc990",
+      "name": "projects/16721762659476191886/screens/ccc7491fd06f4c9e80cc7395e31fc990",
+      "title": "Taiko World — Mobile Performance Schedule Calendar Modal",
+      "deviceType": "MOBILE",
+      "width": 780,
+      "height": 1768,
+      "htmlPath": ".stitch/designs/mobile-schedule-calendar.html",
+      "screenshotPath": ".stitch/designs/mobile-schedule-calendar.png"
+    },
+    {
+      "id": "f8f46b94f624488d8350d7ab1ce51983",
+      "name": "projects/16721762659476191886/screens/f8f46b94f624488d8350d7ab1ce51983",
+      "title": "Taiko World — Mobile Circle Introduction & QR Modal",
+      "deviceType": "MOBILE",
+      "width": 800,
+      "height": 1812,
+      "htmlPath": ".stitch/designs/mobile-circle-info.html",
+      "screenshotPath": ".stitch/designs/mobile-circle-info.png"
+    },
+    {
+      "id": "27b522be2905414f972636e6d1c7997d",
+      "name": "projects/16721762659476191886/screens/27b522be2905414f972636e6d1c7997d",
+      "title": "Taiko World — Mobile Taiko Instrument Encyclopedia & Local Groups Modal",
+      "deviceType": "MOBILE",
+      "width": 780,
+      "height": 1768,
+      "htmlPath": ".stitch/designs/mobile-taiko-guide.html",
+      "screenshotPath": ".stitch/designs/mobile-taiko-guide.png"
+    },
+    {
+      "id": "096d03277c30479f855ab4dd106849ab",
+      "name": "projects/16721762659476191886/screens/096d03277c30479f855ab4dd106849ab",
+      "title": "Taiko World — Mobile Member Profile Card",
+      "deviceType": "MOBILE",
+      "width": 780,
+      "height": 1768,
+      "htmlPath": ".stitch/designs/mobile-member-profile.html",
+      "screenshotPath": ".stitch/designs/mobile-member-profile.png"
+    }
+  ],
+  "lastSyncTime": "2026-12-08T12:32:19.723Z"
+}

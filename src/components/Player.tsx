@@ -181,10 +181,9 @@ export function Player({
       return;
     }
 
-    // A-3) NPC 합주에 함께 참가 중일 때:
+    // A-3) NPC 원형 합주에 함께 참가 중일 때:
     // - 방향키(Arrow*) 또는 모바일 조이스틱 입력 시 합주에서 벗어나 다시 자유 탐색
-    // - 연주 키(D/F/J/K)와 겹치는 WASD(특히 D=카/보조음)는 합주 중 이동 종료로 처리하지 않음
-    // - 아니면 NPC들과 같은 방향(facingRotationY)을 바라보며 연주('play') 자세와 리듬 링 표시
+    // - 아니면 배정된 원 둘레 빈자리(playerSpot)로 부드럽게 이동해 원 가운데(center)를 바라보며 대기자세/합주 자세 유지
     if (joinedEnsemble && canMove) {
       const pressed = pressedKeysRef.current;
       const hasArrowMove =
@@ -198,15 +197,50 @@ export function Player({
       if (hasArrowMove || joyMag > 0.2) {
         onLeaveEnsemble();
       } else {
-        player.action = 'play';
-        actionRef.current = 'play';
-        player.rotationY = lerpAngle(
-          player.rotationY,
-          joinedEnsemble.facingRotationY,
-          delta * 8
-        );
+        const [spotX, spotZ] = joinedEnsemble.playerSpot;
+        const [curX, , curZ] = player.position;
+        const distToSpot = getDistance2D(curX, curZ, spotX, spotZ);
+        let nextAction: PlayerAction =
+          joinedEnsemble.phase === 'playing' ? 'play' : joinedEnsemble.readyPose;
+
+        // 이동 판정과 걷기 애니메이션 임계값(0.12m)을 일치시켜 자리까지 걸어가는 동안 미끄러지지 않게 함
+        const PLAYER_SPOT_ARRIVAL_THRESHOLD = 0.12;
+        let isWalkingToSpot = false;
+
+        if (distToSpot > PLAYER_SPOT_ARRIVAL_THRESHOLD) {
+          const step = Math.min(delta * 2.2, distToSpot);
+          const dirX = (spotX - curX) / distToSpot;
+          const dirZ = (spotZ - curZ) / distToSpot;
+          const resolved = resolvePlayerPosition(
+            curX + dirX * step,
+            curZ + dirZ * step,
+            space
+          );
+          const movedDist = getDistance2D(curX, curZ, resolved.x, resolved.z);
+
+          if (movedDist >= 0.002) {
+            player.position[0] = resolved.x;
+            player.position[2] = resolved.z;
+            isWalkingToSpot = true;
+            nextAction = 'walk';
+            const walkRot = Math.atan2(dirX, dirZ);
+            player.rotationY = lerpAngle(player.rotationY, walkRot, delta * 9);
+          }
+        }
 
         const [px, py, pz] = player.position;
+        const [cx, cz] = joinedEnsemble.center;
+        if (!isWalkingToSpot) {
+          const lookCenterRot =
+            getDistance2D(px, pz, cx, cz) > 0.25
+              ? Math.atan2(cx - px, cz - pz)
+              : joinedEnsemble.facingRotationY;
+          player.rotationY = lerpAngle(player.rotationY, lookCenterRot, delta * 8);
+        }
+
+        player.action = nextAction;
+        actionRef.current = nextAction;
+
         if (rootGroupRef.current) {
           rootGroupRef.current.position.set(px, py, pz);
           rootGroupRef.current.rotation.y = player.rotationY;
@@ -218,12 +252,12 @@ export function Player({
           ensembleRingRef.current.scale.set(pulse, pulse, 1);
         }
 
-        // 플레이어와 합주 NPC 그룹이 함께 예쁘게 잡히는 약간 가까운 쿼터뷰 카메라
-        const midX = (px + joinedEnsemble.center[0]) * 0.5;
-        const midZ = (pz + joinedEnsemble.center[1]) * 0.5;
-        desiredCameraPosRef.current.set(midX, 6.2, midZ + 7.2);
+        // 원 전체와 플레이어가 예쁘게 함께 보이는 약간 넓은 쿼터뷰 카메라
+        const midX = (px + cx) * 0.5;
+        const midZ = (pz + cz) * 0.5;
+        desiredCameraPosRef.current.set(midX, 6.6, midZ + 7.6);
         state.camera.position.lerp(desiredCameraPosRef.current, Math.min(delta * 4.5, 1));
-        desiredLookAtRef.current.set(midX, 0.55, midZ - 0.2);
+        desiredLookAtRef.current.set(cx, 0.55, cz - 0.15);
         cameraLookAtRef.current.lerp(desiredLookAtRef.current, Math.min(delta * 5.5, 1));
         state.camera.lookAt(cameraLookAtRef.current);
         return;

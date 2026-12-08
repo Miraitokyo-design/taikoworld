@@ -136,10 +136,24 @@ export interface InstrumentConfig {
 }
 
 /**
+ * 곡별 합주 시작 전 대기자세 애니메이션 클립 종류 (추후 Blender NLA 액션과 1:1 매칭)
+ */
+export type EnsembleReadyPose = 'ready_1' | 'ready_2' | 'ready_3';
+
+/**
+ * 원형 합주 상태머신 단계
+ * - cooldown: 자유 산책 대기 중 (첫 합주 8~12초, 이후 30~60초 텀)
+ * - gathering: 리더 1명이 곡 알림을 띄우고 주변 5~6명이 원형으로 모이는 중
+ * - ready: 모인 멤버들이 곡별 대기자세(ready_1~3)를 취하는 중
+ * - playing: 전원 구호("ちょいさ！") 후 원 가운데를 보며 합주 중
+ */
+export type EnsemblePhase = 'cooldown' | 'gathering' | 'ready' | 'playing';
+
+/**
  * 플레이어의 현재 행동 상태
  * - 추후 멀티플레이 동기화나 애니메이션 연결 시 그대로 확장합니다.
  */
-export type PlayerAction = 'idle' | 'walk' | 'play';
+export type PlayerAction = 'idle' | 'walk' | EnsembleReadyPose | 'play';
 
 /**
  * 현재 공원에서 진행 중인 NPC 합주 근처에 플레이어가 다가가 참가할 수 있을 때 전달되는 정보
@@ -147,11 +161,18 @@ export type PlayerAction = 'idle' | 'walk' | 'play';
 export interface NearbyEnsembleInfo {
   songId: string;
   songTitle: string;
+  phase: 'gathering' | 'ready' | 'playing';
+  readyPose: EnsembleReadyPose;
+  leaderMemberId: string;
   participantCount: number;
   /** 합주 NPC들이 통일해 바라보고 있는 방향 각도 (라디안) */
   facingRotationY: number;
-  /** 합주 그룹의 대략적 중심 [x, z] */
+  /** 원형 대형의 중심 [x, z] */
   center: [number, number];
+  /** 원형 대형 반지름 (m) */
+  radius: number;
+  /** 플레이어가 [참가]를 눌렀을 때 자연스럽게 이동해 설 원 둘레 자리 [x, z] */
+  playerSpot: [number, number];
 }
 
 /**

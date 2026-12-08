@@ -4,68 +4,62 @@
 > 일본어와 한국어 표현이 어색한 부분을 찾으시면 해당 키 경로를 보고 `src/locales/*.json`의 `"ja"` 또는 `"ko"` 값을 바로 고치실 수 있습니다.
 > 추후 영어를 추가할 때도 같은 블록 안에 `"en": "..."` 한 줄만 추가하면 됩니다.
 
-- **총 검수 항목 수**: 469개
+- **총 검수 항목 수**: 459개
 - **누락 번역 키**: 0건
 
 ---
 
 ## 1. UI 화면 문구 (`src/locales/ui.json`)
-입장 화면, HUD, 메뉴바, 소리 설정, 캘린더, 멤버, 연주 패드, 꾸미기, 악보/작곡기 문구 (총 **275개** 항목)
+입장 화면, HUD, 메뉴바, 소리 설정, 캘린더, 멤버, 연주 패드, 꾸미기, 악보/작곡기 문구 (총 **265개** 항목)
 
 | 키 경로 (수정 위치) | 🇯🇵 일본어 (`ja`, 기본) | 🇰🇷 한국어 (`ko`) |
 | --- | --- | --- |
 | `common.backToMenu` | ← メニュー | ← 메뉴 |
-| `common.close` | 閉じる | 닫기 |
 | `common.on` | ON | ON |
 | `common.off` | OFF | OFF |
 | `common.volume` | 音量 | 볼륨 |
 | `common.closeWithKeyEOrEscPrefix` | で閉じる | 키로 닫기 |
 | `common.or` | または | 또는 |
-| `language.heading` | 言語設定 / 언어 | 언어 설정 / 言語 |
-| `language.jaLabel` | 日本語 | 日本語 (일본어) |
-| `language.koLabel` | 한국어 | 한국어 |
-| `language.shortJa` | 日本語 | 日本語 |
-| `language.shortKo` | 한국어 | 한국어 |
-| `landing.badge` | Taiko World | Taiko World |
-| `landing.title` | Taiko World | Taiko World |
-| `landing.descriptionLine1` | あたたかな芝生広場を歩きながら | 따뜻한 잔디 공원을 돌아다니며 |
-| `landing.descriptionLine2` | 和太鼓を自由に叩いてみよう！ | 직접 타이코를 두드려 보세요! |
-| `landing.enterButton` | 太鼓ワールドに入る | 타이코 월드 입장 |
-| `landing.audioNote` | 入場すると太鼓のサウンドが有効になります | 입장 시 북 연주 소리가 활성화됩니다 |
+| `common.close` | 閉じる | 닫기 |
+| `language.heading` | 言語 | 언어 |
+| `landing.title` | 太鼓を叩いてみよう！ | 북을 두드려 보자! |
+| `landing.enterButton` | ワールドに入る | 월드 입장하기 |
+| `landing.audioNote` | 入場するとサウンドが有効になります | 입장하면 사운드가 활성화됩니다 |
 | `hud.menuButton` | メニュー | 메뉴 |
 | `hud.customizeButton` | きせかえ | 꾸미기 |
 | `hud.circleButton` | サークル案内 | 서클/문의 |
 | `hud.controlHint` | スマホ：タッチで移動 · PC：WASD · E（メンバー・拠点・合奏参加）· Space（演奏） | 모바일: 화면 터치 조이스틱 · PC: WASD · E(멤버·아지트·합주) · Space(연주) |
 | `hud.playInstrument` | {name}を叩く | {name} 연주하기 |
-| `hud.ensembleJoinPrompt` | 「{title}」の合奏に参加 | 「{title}」 합주 참가하기 |
+| `hud.ensembleGatheringStatus` | 集まり中… | 모이는 중… |
+| `hud.ensembleReadyStatus` | スタンバイ！ | 대기 자세! |
+| `hud.ensemblePlayingStatus` | 合奏中！ | 합주 중! |
+| `hud.ensembleJoinShort` | 参加 | 참가 |
+| `hud.ensembleSongInfoBtn` | 曲の簡単な情報を見る | 곡 간단 정보 보기 |
+| `hud.ensembleSongInfoClose` | 曲情報を閉じる | 곡 정보 닫기 |
 | `hud.hideoutAria` | {name} 団体紹介を見る (ショートカット E) | {name} 단체 소개 보기 (단축키 E) |
-| `ensembleJam.playingStatus` | 「{title}」みんなで合奏中！ | 「{title}」 함께 합주 중! |
+| `ensembleJam.readyStatus` | 準備ポーズ | 대기 자세 |
 | `ensembleJam.primaryHit` | ドン（強打） | 강타 |
 | `ensembleJam.secondaryHit` | カッ（縁） | 테두리 |
 | `ensembleJam.kakegoe` | かけ声 | 추임새 |
 | `ensembleJam.leave` | ぬける | 나가기 |
 | `menu.ariaLabel` | Taiko World メニュー | Taiko World 메뉴 |
 | `menu.closeAria` | メニューを閉じる | 메뉴 닫기 |
-| `menu.kicker` | 和太鼓3Dバーチャル広場 | Taiko 3D 가상공간 |
 | `menu.title` | メニュー | 메뉴 |
-| `menu.scheduleTitle` | 演奏スケジュール | 연주 일정 캘린더 |
+| `menu.scheduleTitle` | 演奏スケジュール | 연주 일정 |
 | `menu.scheduleNextPrefix` | 次回の本番: {date} {title} | 다음 연주: {date} {title} |
 | `menu.scheduleFallbackDesc` | 月間スケジュール・体験予定をチェック | 월간 공연 및 체험 일정 확인 |
-| `menu.membersTitle` | メンバー図鑑 | 멤버 정보 |
+| `menu.membersTitle` | メンバー図鑑 | 멤버 도감 |
 | `menu.membersDesc` | キャラクターイラストでサークルの仲間を紹介 | 캐릭터 일러스트로 서클 멤버 프로필 구경하기 |
-| `menu.songsTitle` | 楽曲・パート譜 / 作曲 | 곡 정보 · 레이어 악보 / 직접 작곡 |
+| `menu.songsTitle` | 楽曲・パート譜 | 곡 정보 · 파트 악보 |
 | `menu.songsCount` | ({count}曲) | ({count}곡) |
 | `menu.songsDesc` | パート別音量・強弱の調整やオリジナル作曲 | 레이어 볼륨·강약 조절 및 나만의 타이코 곡 직접 작곡하기 |
-| `menu.taikoGuideTitle` | 和太鼓の種類 · 地域団体 | 타이코 종류 · 지역 단체 소개 |
+| `menu.taikoGuideTitle` | 和太鼓の種類 · 地域団体 | 타이코 종류 · 지역 단체 |
 | `menu.taikoGuideDesc` | 桶胴·締·篠笛·チャッパや各団体（転太鼓舞·鶴亀会） | 어깨북·시메·피리·차파 특징과 지역 서클(転太鼓舞·鶴亀会) |
-| `menu.circleTitle` | サークル紹介 · お問い合わせ / QR | 서클 소개 · 문의 / 인스타 QR |
+| `menu.circleTitle` | お問い合わせ | 문의 · 서클 안내 |
 | `menu.circleDesc` | 活動時間、Instagram QR、大学ページなど | 정기 연습 안내, 인스타그램 QR, 대학교 홈페이지 |
-| `menu.environmentHeading` | 背景テーマ | 배경 테마 |
+| `menu.environmentHeading` | 背景 | 배경 |
 | `menu.seasonInProgress` | {name}開催中 | {name} 진행 중 |
-| `menu.soundHeading` | サウンド · 音量 | 소리 · 볼륨 설정 |
-| `menu.graphicsHeading` | グラフィック効果 | 그래픽 효과 |
-| `menu.graphicsLabel` | 光のにじみ · ボケ · 光の柱 | 빛 번짐 · 거리 보케 · 볼륨 빛기둥 |
-| `menu.graphicsDesc` | ジオラマのような奥行きと光演出（低スペック端末はOFF推奨） | 미니어처 같은 공간감과 빛 연출 (구형 스마트폰은 OFF 권장) |
+| `menu.soundHeading` | サウンド · 音量 | 사운드 · 음량 |
 | `sound.openAria` | サウンド設定を開く | 소리 및 볼륨 설정 열기 |
 | `sound.dialogAria` | サウンド・音量設定 | 세부 소리 및 볼륨 설정 |
 | `sound.popoverTitle` | サウンド · 音量設定 | 소리 · 볼륨 설정 |
@@ -84,7 +78,6 @@
 | `schedule.bannerPill` | 次の本番 | 다음 연주 |
 | `schedule.bannerFallback` | 演奏スケジュールを見る | 예정된 연주 일정 보기 |
 | `schedule.dialogAria` | 演奏スケジュールカレンダー | 연주 일정 캘린더 |
-| `schedule.kicker` | P.Taiko 公演 · 体験案内 | P.Taiko 공연 & 체험 안내 |
 | `schedule.title` | 演奏スケジュール | 연주 일정 캘린더 |
 | `schedule.closeAria` | スケジュールを閉じる | 일정 창 닫기 |
 | `schedule.prevMonthAria` | 前の月 | 이전 달 |
@@ -92,8 +85,8 @@
 | `schedule.monthFormat` | {year}年{month}月 | {year}년 {month}월 |
 | `schedule.emptyDay` | この日は予定された本番・イベントがありません。赤い点のある日付や下の一覧から確認できます。 | 선택한 날짜에는 예정된 연주 일정이 없습니다. 빨간 점이 표시된 날짜나 아래 다가오는 일정을 눌러 확인해 보세요! |
 | `schedule.upcomingHeading` | 今後の演奏予定ショートカット | 다가오는 연주 일정 바로가기 |
+| `schedule.statusScheduled` | 開催予定 | 개최 예정 |
 | `members.directoryAria` | P.Taiko メンバー一覧 | P.Taiko 멤버 정보 목록 |
-| `members.directoryKicker` | メンバー図鑑 | 멤버 도감 |
 | `members.directoryTitle` | サークルメンバー | 서클 멤버 |
 | `members.directorySubtitle` | キャラクターカードをタップして詳しいプロフィールを見てみよう！ | 캐릭터 일러스트를 눌러 세부 프로필을 확인해 보세요! |
 | `members.directoryCloseAria` | メンバー図鑑を閉じる | 멤버 도감 닫기 |
@@ -106,14 +99,13 @@
 | `taikoPlay.donPop` | ドン！ | 돈! |
 | `taikoPlay.kaPop` | カッ！ | 카! |
 | `taikoPlay.rimAria` | 太鼓の縁を叩く（カッ） | 북 테두리 치기 (카) |
-| `taikoPlay.rimLabel` | 縁 · カッ (D / K) | 테두리 · 카 (D / K) |
+| `taikoPlay.rimLabel` | カッ | 카 |
 | `taikoPlay.centerAria` | 太鼓の中央を叩く（ドン） | 북 중앙 치기 (돈) |
 | `taikoPlay.centerMain` | ドン | 돈 |
 | `taikoPlay.centerSub` | 中央タップ · F / J | 중앙 탭 · F / J |
-| `taikoPlay.exitButton` | ← 広場にもどる | ← 월드로 돌아가기 |
+| `taikoPlay.exitButton` | 戻る | 돌아가기 |
 | `taikoPlay.guideText` | 二本指ですばやく連打しても音が重なって響きます！ | 두 손가락으로 빠르게 연타해도 소리가 겹쳐 울려요! |
 | `taikoGuide.dialogAria` | 和太鼓の種類と地域団体の紹介 | 타이코 종류 및 지역 타이코 단체 소개 |
-| `taikoGuide.kicker` | 和太鼓 & 地域サークル | 타이코 & 지역 서클 |
 | `taikoGuide.title` | 和太鼓の種類 · 地域団体 | 타이코 종류 · 지역 단체 |
 | `taikoGuide.closeAria` | 和太鼓ガイドを閉じる | 타이코 안내 창 닫기 |
 | `taikoGuide.tabTypes` | 和太鼓の種類 | 타이코의 종류 |
@@ -121,7 +113,6 @@
 | `taikoGuide.listenSample` | 音を聴く | 소리 듣기 |
 | `taikoGuide.posturePrefix` | 構え: {posture} | 자세: {posture} |
 | `taikoGuide.hereBadge` | いま見ている拠点 | 지금 보고 있는 아지트 |
-| `circle.kicker` | 和太鼓サークル紹介 | 타이코 서클 소개 |
 | `circle.dialogAriaSuffix` | サークル紹介・お問い合わせ |  서클 소개 및 문의 |
 | `circle.closeAria` | サークル紹介を閉じる | 서클 소개 창 닫기 |
 | `circle.practiceLabel` | 定期練習 | 정기 연습 |
@@ -158,7 +149,6 @@
 | `customizer.mouthLabel` | 口の形・ほっぺ | 입 모양 & 볼터치 |
 | `customizer.mouthScale` | 口の大きさ | 입 크기 |
 | `customizer.mouthY` | 口の高さ | 입 높이 |
-| `customizer.blushToggle` | ピンクのほっぺを表示 | 분홍 볼터치 표시 |
 | `customizer.eyebrowLabel` | まゆげの形 | 눈썹 모양 |
 | `customizer.cheekLabel` | ほっぺポイント | 볼 포인트 |
 | `customizer.copyFaceCodeBtn` | スプレッドシート用の顔コードをコピー | 시트용 얼굴코드 복사 (NPC 등록용) |
@@ -236,7 +226,6 @@
 | `customizer.instruments.none.label` | なし | 없음 |
 | `customizer.instruments.none.desc` | 手ぶらで散歩 | 맨손 산책 |
 | `songBook.dialogAria` | 和太鼓楽曲・パート譜・作曲 | 타이코 곡 정보 및 직접 작곡 |
-| `songBook.kicker` | マルチレイヤー和太鼓スタジオ | 멀티 레이어 타이코 스튜디오 |
 | `songBook.title` | 楽曲紹介 · パート譜 | 곡 정보 · 레이어 악보 |
 | `songBook.closeAria` | 楽曲画面を閉じる | 곡 정보 창 닫기 |
 | `songBook.tabView` | 収録曲スコア ({count}) | 수록곡 악보 ({count}) |
@@ -245,6 +234,7 @@
 | `songBook.difficulty.입문` | 入門 | 입문 |
 | `songBook.difficulty.보통` | 標準 | 보통 |
 | `songBook.difficulty.중급` | 中級 | 중급 |
+| `songBook.difficulty.상급` | 上級 | 상급 |
 | `songBook.metaLayers` | 参加パート {count}種 | 참여 악기 {count}종 |
 | `songBook.metaMinPlayers` | 合奏 {count}人以上 | 합주 최소 {count}명 이상 |
 | `songBook.capableMembers` | 演奏可能メンバー | 연주 가능 멤버 |

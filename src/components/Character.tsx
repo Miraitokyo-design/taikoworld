@@ -443,6 +443,30 @@ export const Character = memo(function Character({
         targetLeftArmX = -0.88 + Math.sin(phase) * 0.62;
         targetRightArmX = -0.88 - Math.sin(phase) * 0.62;
       }
+    } else if (action === 'ready_1' || action === 'ready_2' || action === 'ready_3') {
+      // 곡별 시작 전 대기자세 3종 (고개 살짝 숙이고 숨 고르기 + 서로 다른 팔 준비 포즈)
+      animPhaseRef.current += delta * 3.2;
+      const breath = Math.sin(animPhaseRef.current);
+      targetBodyY = breath * 0.012;
+      targetScaleY = 0.99 + breath * 0.018;
+      targetScaleXZ = 1.01 - breath * 0.01;
+      targetEarSwing = Math.sin(animPhaseRef.current - 0.4) * 0.1;
+
+      if (action === 'ready_1') {
+        targetLeftArmX = -1.25;
+        targetRightArmX = -1.25;
+        targetLeftArmZ = 0.25;
+        targetRightArmZ = -0.25;
+      } else if (action === 'ready_2') {
+        targetLeftArmX = -0.82;
+        targetRightArmX = -0.82;
+        targetLeftArmZ = -0.18;
+        targetRightArmZ = 0.18;
+      } else {
+        targetLeftArmX = -0.28;
+        targetRightArmX = -1.38;
+        targetRightArmZ = isSideSlungTaiko ? 0.34 : -0.16;
+      }
     } else {
       // 대기(idle): 포근한 숨쉬기 + 토끼 귀 살짝 까딱임
       animPhaseRef.current += delta * 2.5;
@@ -500,8 +524,13 @@ export const Character = memo(function Character({
         (-0.08 + targetEarSwing * 0.85 - rightEarRef.current.rotation.x) * smoothLerp;
     }
 
-    // 북채(바치)는 타이코 계열 악기일 때 연주 중에만 표시
-    const showBachi = action === 'play' && usesBachi;
+    // 북채(바치)는 타이코 계열 악기일 때 연주 또는 대기자세 중에 표시
+    const showBachi =
+      (action === 'play' ||
+        action === 'ready_1' ||
+        action === 'ready_2' ||
+        action === 'ready_3') &&
+      usesBachi;
     if (bachiLeftRef.current) bachiLeftRef.current.visible = showBachi;
     if (bachiRightRef.current) bachiRightRef.current.visible = showBachi;
   });

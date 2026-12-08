@@ -8,8 +8,6 @@ interface VolumetricLightBeamsProps {
   atmosphere: EffectiveWorldAtmosphere;
   /** 체험 악기 목록 (대타이코 위 스포트라이트 위치 연동) */
   instruments: InstrumentConfig[];
-  /** 그래픽 효과 활성화 여부 (꺼짐 시 렌더링 생략) */
-  enabled: boolean;
 }
 
 /** 개별 볼륨 빛기둥 1개 스펙 */
@@ -122,15 +120,12 @@ function VolumetricBeamMesh({ beam }: { beam: LightBeamSpec }) {
 export const VolumetricLightBeams = memo(function VolumetricLightBeams({
   atmosphere,
   instruments,
-  enabled,
 }: VolumetricLightBeamsProps) {
   const seasonId = atmosphere.seasonTheme.id;
   const envId = atmosphere.environment.id;
   const isNightSeason = seasonId === 'christmas' || seasonId === 'obon';
 
   const beams = useMemo<LightBeamSpec[]>(() => {
-    if (!enabled) return [];
-
     const list: LightBeamSpec[] = [];
     const mainRayColor = isNightSeason
       ? '#ffe39e'
@@ -217,7 +212,6 @@ export const VolumetricLightBeams = memo(function VolumetricLightBeams({
 
     return list;
   }, [
-    enabled,
     isNightSeason,
     envId,
     seasonId,
@@ -226,7 +220,7 @@ export const VolumetricLightBeams = memo(function VolumetricLightBeams({
     atmosphere.showOutdoorDecor,
   ]);
 
-  if (!enabled || beams.length === 0) return null;
+  if (beams.length === 0) return null;
 
   return (
     <group name="volumetric_light_beams">

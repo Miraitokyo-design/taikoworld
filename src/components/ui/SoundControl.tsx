@@ -43,7 +43,7 @@ export function SoundControl({
   onToggleNpcSound,
   onChangePlayerVolume,
   onChangeNpcVolume,
-}: SoundControlProps) {
+}: Readonly<SoundControlProps>) {
   const { t } = useI18n();
   const wrapperRef = useRef<HTMLDivElement>(null);
 
@@ -86,17 +86,18 @@ export function SoundControl({
         type="button"
         className="mute-toggle-btn"
         onClick={onToggleOpen}
+        title={soundLabel}
         aria-expanded={isOpen}
-        aria-label={t('sound.openAria')}
+        aria-label={`${t('sound.openAria')} (${soundLabel})`}
       >
-        {/* 이모지 대신 선형 SVG 아이콘으로 음소거/부분/전체 소리 상태 표현 */}
+        {/* 모바일·데스크톱 공통으로 우측 상단을 깔끔하게 유지하는 원형 스피커 SVG 아이콘 */}
         <svg
-          width="16"
-          height="16"
+          width="19"
+          height="19"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
-          strokeWidth="1.8"
+          strokeWidth="1.9"
           strokeLinecap="round"
           strokeLinejoin="round"
           aria-hidden="true"
@@ -116,7 +117,6 @@ export function SoundControl({
             <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
           )}
         </svg>
-        <span className="mute-toggle-label">{soundLabel}</span>
       </button>
 
       {isOpen && (
@@ -148,7 +148,7 @@ export function SoundControl({
               <span className="sound-volume-label">{t('common.volume')}</span>
               <input
                 type="range"
-                className="sound-volume-slider"
+                className="sound-volume-slider washi-slider"
                 min={0}
                 max={100}
                 step={5}
@@ -183,7 +183,7 @@ export function SoundControl({
               <span className="sound-volume-label">{t('common.volume')}</span>
               <input
                 type="range"
-                className="sound-volume-slider"
+                className="sound-volume-slider washi-slider"
                 min={0}
                 max={100}
                 step={5}

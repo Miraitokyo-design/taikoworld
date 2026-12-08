@@ -17,3 +17,7 @@ assets-src/
 .vscode/*
 !.vscode/extensions.json
 *.log
+
+# 로컬 AI 에이전트 스킬 폴더 (내 PC 전용)
+.agents/
+skills-lock.json

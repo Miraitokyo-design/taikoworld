@@ -78,12 +78,12 @@
   /* ========================================
      5. 타이포그래피 (Fonts · Scale · Leading)
      ======================================== */
-  /** 이전 버전과 비교하기 위해 기존 시스템 기본 고딕 계열을 유지 (추후 필요 시 명조/웹폰트 전환 가능) */
+  /** 이전 버전과 비교하기 위해 기존 시스템 기본 고딕 계열을 유지하며 일본어(Noto Sans JP) fallback 보강 */
   --font-display: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo',
-    'Pretendard', 'Noto Sans KR', sans-serif;
+    'Pretendard', 'Noto Sans JP', 'Noto Sans KR', sans-serif;
   /** 본문 및 UI 조작 요소용 시스템 기본 고딕 계열 */
   --font-sans: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo',
-    'Pretendard', 'Noto Sans KR', sans-serif;
+    'Pretendard', 'Noto Sans JP', 'Noto Sans KR', sans-serif;
   /** 단축키 캡·수치 코드용 고정폭 글꼴 */
   --font-mono: 'SFMono-Regular', ui-monospace, 'Menlo', 'Monaco', monospace;
 
@@ -105,6 +105,7 @@
   --radius-sm: 10px;
   --radius-md: 14px;
   --radius-lg: 20px;
+  --radius-xl: 24px;
   --radius-pill: 999px;
 
   --shadow-sm: 0 2px 8px rgba(35, 30, 25, 0.08);
@@ -118,4 +119,78 @@
   --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
   --duration-fast: 140ms;
   --duration-base: 220ms;
+
+  /* ========================================
+     7. Stitch 디자인 시스템 확장 토큰 (Washi · Sumi · Shu)
+     - 왜 따로 추가하나요? 기존 10개 화면이 깨지지 않도록 원래 변수(--surface-* 등)는 유지한 채,
+       Stitch 시안을 한 화면씩 적용하면서 공통 색상·유리질감 토큰을 점진적으로 쓰기 위함입니다.
+     ======================================== */
+  /** Stitch 기본 화지(와시) 표면색 */
+  --stitch-surface: #fcf9f2;
+  /** 3D 광장 위에 얹는 반투명 화지 카드 배경 */
+  --stitch-surface-glass: rgba(252, 249, 242, 0.6);
+  /** 일반 모달용 65% 반투명 화지 배경 */
+  --stitch-surface-glass-modal: rgba(252, 249, 242, 0.65);
+  /** 모달/헤더용 불투명도가 높은 반투명 화지 배경 */
+  --stitch-surface-glass-strong: rgba(252, 249, 242, 0.92);
+  /** 반투명 모달 위 중첩 아이보리 카드 배경 */
+  --stitch-ivory-glass: rgba(255, 255, 255, 0.65);
+  /** 알약 스위치 트랙 등 옅은 화지 표면 */
+  --stitch-surface-low: #f6f3ec;
+  /** 리스트/패널용 한 단계 짙은 화지 표면 */
+  --stitch-surface-container: #f0eee7;
+  /** 호버/선택 보조 표면 */
+  --stitch-surface-high: #ebe8e1;
+  /** 가장 짙은 화지 보조 표면 */
+  --stitch-surface-highest: #e5e2db;
+  /** 순백색 강조 카드 표면 */
+  --stitch-surface-lowest: #ffffff;
+  /** 뒤로가기/닫기 원형 버튼용 돌빛 보조 표면 */
+  --stitch-stone-btn: #d0cac0;
+  /** 입장 화면 등 3D 배경 위에 깔리는 따뜻한 반투명 가림막 */
+  --stitch-backdrop-warm: rgba(252, 249, 242, 0.3);
+
+  /** Stitch 기본 진한 먹색 텍스트 */
+  --stitch-on-surface: #1c1c18;
+  /** Stitch 보조 설명/비활성 탭 텍스트 */
+  --stitch-on-surface-variant: #59413d;
+  /** Stitch 기본 외곽선 */
+  --stitch-outline: #8d706b;
+  /** Stitch 옅은 구분선 */
+  --stitch-outline-variant: #e1bfb9;
+
+  /** Stitch 주홍(朱) 주요 버튼·강조 아이콘 색상 */
+  --stitch-primary: #a62515;
+  /** Stitch 주홍 호버 및 활성 알약 탭 배경색 */
+  --stitch-primary-container: #c83e2b;
+  /** Stitch 주홍 주요 버튼 위 흰색 글씨 */
+  --stitch-on-primary: #ffffff;
+  /** Stitch 활성 알약 탭 위 따뜻한 미색 글씨 */
+  --stitch-on-primary-container: #fff0ee;
+  /** Stitch 주홍 연한 고정 배경(엠블럼 등) */
+  --stitch-primary-fixed: #ffdad4;
+  /** Stitch 주홍 연한 반투명 배경(입장 카드 엠블럼·일정 날짜 뱃지) */
+  --stitch-primary-fixed-glass: rgba(255, 218, 212, 0.6);
+  /** Stitch 주홍 연한 반투명 배지 배경(합주 중 배지 등) */
+  --stitch-primary-fixed-soft: rgba(255, 218, 212, 0.7);
+  /** Stitch 연한 주홍 배경 위 진한 글씨 */
+  --stitch-on-primary-fixed: #400200;
+  /** Stitch 연한 주홍 배지 위 강조 글씨 */
+  --stitch-on-primary-fixed-variant: #8e1306;
+
+  /** Stitch 보조 청록(鶴亀会 포인트) */
+  --stitch-secondary: #056a61;
+  /** Stitch 청록 연한 컨테이너 */
+  --stitch-secondary-container: #9eefe2;
+  /** Stitch 청록 컨테이너 위 텍스트 */
+  --stitch-on-secondary-container: #106f65;
+
+  /** Stitch 삼나무 황토 포인트 */
+  --stitch-tertiary: #81481b;
+  /** Stitch 황토 연한 고정 배경 */
+  --stitch-tertiary-fixed: #ffdcc6;
+  /** Stitch 황토 연한 반투명 악기 칩 배경 */
+  --stitch-tertiary-fixed-glass: rgba(255, 220, 198, 0.7);
+  /** Stitch 황토 칩 위 진한 갈색 텍스트 */
+  --stitch-on-tertiary-fixed-variant: #6d390c;
 }

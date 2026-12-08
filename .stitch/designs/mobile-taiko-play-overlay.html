@@ -1,0 +1,353 @@
+<!DOCTYPE html><html lang="ja"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport">
+<title>Taiko World — 長胴太鼓 練習</title>
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&amp;family=Noto+Sans:wght@400;500;700;800&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "inverse-surface": "#31312c",
+            "surface-container-lowest": "#ffffff",
+            "tertiary": "#81481b",
+            "on-secondary-fixed": "#00201c",
+            "inverse-on-surface": "#f3f0ea",
+            "tertiary-container": "#9e6031",
+            "on-tertiary-fixed": "#301400",
+            "on-error-container": "#93000a",
+            "on-primary": "#ffffff",
+            "on-error": "#ffffff",
+            "tertiary-fixed-dim": "#ffb784",
+            "on-tertiary": "#ffffff",
+            "inverse-primary": "#ffb4a7",
+            "surface-container": "#f0eee7",
+            "primary-container": "#c83e2b",
+            "on-background": "#1c1c18",
+            "background": "#fcf9f2",
+            "primary-fixed-dim": "#ffb4a7",
+            "surface": "#fcf9f2",
+            "secondary-fixed": "#a0f1e5",
+            "surface-variant": "#e5e2db",
+            "on-secondary-fixed-variant": "#005049",
+            "on-primary-fixed-variant": "#8e1306",
+            "error": "#ba1a1a",
+            "surface-container-highest": "#e5e2db",
+            "secondary": "#056a61",
+            "on-surface-variant": "#59413d",
+            "primary": "#a62515",
+            "secondary-container": "#9eefe2",
+            "on-secondary": "#ffffff",
+            "on-primary-container": "#fff0ee",
+            "secondary-fixed-dim": "#85d5c9",
+            "surface-container-low": "#f6f3ec",
+            "on-secondary-container": "#106f65",
+            "on-tertiary-fixed-variant": "#6d390c",
+            "surface-tint": "#b02d1c",
+            "outline-variant": "#e1bfb9",
+            "surface-container-high": "#ebe8e1",
+            "on-tertiary-container": "#fff1e9",
+            "on-primary-fixed": "#400200",
+            "tertiary-fixed": "#ffdcc6",
+            "error-container": "#ffdad6",
+            "on-surface": "#1c1c18",
+            "surface-dim": "#dcdad3",
+            "outline": "#8d706b",
+            "surface-bright": "#fcf9f2",
+            "primary-fixed": "#ffdad4"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": [
+              "Noto Sans"
+            ],
+            "display": [
+              "Noto Sans"
+            ],
+            "body": [
+              "Noto Sans"
+            ],
+            "label": [
+              "JetBrains Mono"
+            ]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<style>
+    @keyframes popUpFade {
+      0% {
+        opacity: 0;
+        transform: translateY(14px) scale(0.85);
+      }
+      25% {
+        opacity: 1;
+        transform: translateY(-4px) scale(1.08);
+      }
+      75% {
+        opacity: 1;
+        transform: translateY(-14px) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-24px) scale(0.96);
+      }
+    }
+    .hit-pop-active {
+      animation: popUpFade 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .taiko-pad-interactive {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .drum-rim-depth {
+      background: linear-gradient(180deg, #f8decb 0%, #ecc2a4 48%, #d9a482 100%);
+      box-shadow:
+        0 -10px 34px rgba(28, 28, 24, 0.22),
+        0 2px 10px rgba(109, 57, 12, 0.18),
+        inset 0 3px 8px rgba(255, 255, 255, 0.72),
+        inset 0 -8px 18px rgba(129, 72, 27, 0.22);
+      border: 1px solid rgba(141, 112, 107, 0.28);
+    }
+    .drum-skin-depth {
+      background: radial-gradient(circle at 50% 34%, #ffffff 0%, #fcf9f2 58%, #f1eadf 100%);
+      box-shadow:
+        inset 0 10px 26px rgba(129, 72, 27, 0.14),
+        inset 0 -8px 18px rgba(28, 28, 24, 0.08),
+        0 -4px 18px rgba(28, 28, 24, 0.14),
+        0 0 0 1px rgba(141, 112, 107, 0.16);
+    }
+    @keyframes skinBounce {
+      0% {
+        transform: scale(1);
+      }
+      30% {
+        transform: scale(0.945);
+      }
+      70% {
+        transform: scale(1.015);
+      }
+      100% {
+        transform: scale(1);
+      }
+    }
+    @keyframes rimBounce {
+      0% {
+        transform: scale(1);
+        filter: brightness(1);
+      }
+      30% {
+        transform: scale(0.975);
+        filter: brightness(1.06);
+      }
+      70% {
+        transform: scale(1.008);
+        filter: brightness(1.02);
+      }
+      100% {
+        transform: scale(1);
+        filter: brightness(1);
+      }
+    }
+    .skin-hit-bounce {
+      animation: skinBounce 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .rim-hit-bounce {
+      animation: rimBounce 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes donShockwave {
+      0% {
+        transform: translate(-50%, -50%) scale(0.2);
+        opacity: 0.72;
+      }
+      100% {
+        transform: translate(-50%, -50%) scale(2.4);
+        opacity: 0;
+      }
+    }
+    @keyframes kaShockwave {
+      0% {
+        transform: translate(-50%, -50%) scale(0.35);
+        opacity: 0.75;
+      }
+      100% {
+        transform: translate(-50%, -50%) scale(2.2);
+        opacity: 0;
+      }
+    }
+    .don-ripple {
+      position: absolute;
+      width: 140px;
+      height: 140px;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(200, 62, 43, 0.36) 0%, rgba(200, 62, 43, 0.14) 55%, rgba(200, 62, 43, 0) 75%);
+      border: 2px solid rgba(200, 62, 43, 0.55);
+      pointer-events: none;
+      animation: donShockwave 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .ka-ripple {
+      position: absolute;
+      width: 120px;
+      height: 120px;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(13, 110, 110, 0.34) 0%, rgba(13, 110, 110, 0.12) 55%, rgba(13, 110, 110, 0) 75%);
+      border: 2px solid rgba(13, 110, 110, 0.62);
+      pointer-events: none;
+      animation: kaShockwave 0.44s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .text-halo-washi {
+      text-shadow:
+        0 2px 12px rgba(252, 249, 242, 0.95),
+        0 0 24px rgba(252, 249, 242, 0.9),
+        0 4px 10px rgba(28, 28, 24, 0.18);
+    }
+  </style>
+<style>@keyframes rimBounce { 0% { transform: scale(1); filter: brightness(1); box-shadow: 0 -10px 34px rgba(28, 28, 24, 0.22), 0 2px 10px rgba(109, 57, 12, 0.18), inset 0 3px 8px rgba(255, 255, 255, 0.72), inset 0 -8px 18px rgba(129, 72, 27, 0.22); } 20% { transform: scale(0.975); filter: brightness(1.22); box-shadow: 0 0 26px 6px rgba(20, 184, 166, 0.92), 0 -4px 18px 2px rgba(13, 110, 110, 0.95), inset 0 0 20px 3px rgba(20, 184, 166, 0.8); } 65% { transform: scale(1.008); filter: brightness(1.08); box-shadow: 0 0 16px 2px rgba(20, 184, 166, 0.5), inset 0 0 10px rgba(20, 184, 166, 0.4); } 100% { transform: scale(1); filter: brightness(1); box-shadow: 0 -10px 34px rgba(28, 28, 24, 0.22), 0 2px 10px rgba(109, 57, 12, 0.18), inset 0 3px 8px rgba(255, 255, 255, 0.72), inset 0 -8px 18px rgba(129, 72, 27, 0.22); } } #pad-rim:active { box-shadow: 0 0 28px 6px rgba(20, 184, 166, 0.95), inset 0 0 22px 4px rgba(20, 184, 166, 0.85); filter: brightness(1.25); } .ka-ripple { background: radial-gradient(circle, rgba(20, 184, 166, 0.55) 0%, rgba(13, 110, 110, 0.25) 55%, rgba(13, 110, 110, 0) 75%); border: 2px solid rgba(20, 184, 166, 0.9); box-shadow: 0 0 14px rgba(20, 184, 166, 0.75); }</style><style>@keyframes rimBounce { 0% { transform: scale(1); filter: brightness(1); box-shadow: 0 -10px 34px rgba(28, 28, 24, 0.22), 0 2px 10px rgba(109, 57, 12, 0.18), inset 0 3px 8px rgba(255, 255, 255, 0.72), inset 0 -8px 18px rgba(129, 72, 27, 0.22); } 20% { transform: scale(0.975); filter: brightness(1.22); box-shadow: 0 0 26px 6px rgba(232, 83, 62, 0.92), 0 -4px 18px 2px rgba(200, 62, 43, 0.95), inset 0 0 20px 3px rgba(232, 83, 62, 0.8); } 65% { transform: scale(1.008); filter: brightness(1.08); box-shadow: 0 0 16px 2px rgba(200, 62, 43, 0.5), inset 0 0 10px rgba(200, 62, 43, 0.4); } 100% { transform: scale(1); filter: brightness(1); box-shadow: 0 -10px 34px rgba(28, 28, 24, 0.22), 0 2px 10px rgba(109, 57, 12, 0.18), inset 0 3px 8px rgba(255, 255, 255, 0.72), inset 0 -8px 18px rgba(129, 72, 27, 0.22); } } #pad-rim:active { box-shadow: 0 0 28px 6px rgba(232, 83, 62, 0.95), inset 0 0 22px 4px rgba(200, 62, 43, 0.85); filter: brightness(1.25); } .ka-ripple { background: radial-gradient(circle, rgba(232, 83, 62, 0.55) 0%, rgba(200, 62, 43, 0.25) 55%, rgba(200, 62, 43, 0) 75%); border: 2px solid rgba(232, 83, 62, 0.9); box-shadow: 0 0 14px rgba(200, 62, 43, 0.75); }</style><style>@keyframes rimBounce { 0% { transform: scale(1); } 30% { transform: scale(0.975); } 70% { transform: scale(1.008); } 100% { transform: scale(1); } } #pad-rim:active, #pad-skin:active { filter: none; box-shadow: none; } .ka-ripple { background: radial-gradient(circle, rgba(13, 110, 110, 0.34) 0%, rgba(13, 110, 110, 0.12) 55%, rgba(13, 110, 110, 0) 75%); border: 2px solid rgba(13, 110, 110, 0.62); box-shadow: none; }</style></head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary-fixed selection:text-on-primary-fixed overflow-hidden select-none">
+<main class="relative w-full h-[100dvh] max-w-md mx-auto overflow-hidden shadow-2xl">
+<!-- Full-bleed 3D Taiko Park Background -->
+<img alt="3D traditional Japanese wooden nagado taiko drum in a sunlit grassy park" class="absolute inset-0 w-full h-full object-cover object-center pointer-events-none" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDtj4X4HjXdhUumpdCv5x1qx5gieWw8iJDOZtDVqTidMtrej1KeOQwFBXpPXLKXPShg7d7wZfgChkGwrLxzV5nnpjcC4SYCnrGBddw8-yCJvEeiFXvCDXcmpL2PxlQEkWWGAZXyFNbtaQVefbOU0qMVqoLkcuBgmXOthTJ4MVNB9hNTzFSd7AHS-C02CzKXaZc4EJOks8OhM478UIcqDFnYtxn6otZfrRoqyhV-46opFsuAF48lvrf8zAlFxkxPg2g">
+<!-- Subtle top/bottom atmospheric vignette for readability without obscuring the 3D drum -->
+<div class="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-on-surface/20 to-transparent pointer-events-none"></div>
+<div class="absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-on-surface/35 via-on-surface/10 to-transparent pointer-events-none"></div>
+<!-- 1. Top Minimal Floating Header Bar -->
+<header class="relative z-20 flex items-center justify-between px-4 pt-5 pb-2">
+<!-- Top-left: Active Instrument Pill -->
+<div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-surface/80 backdrop-blur-md shadow-md">
+<span class="w-2 h-2 rounded-full bg-primary-container"></span>
+<span class="font-headline font-bold text-sm tracking-tight text-on-surface">長胴太鼓</span>
+</div>
+<!-- Top-right: Exit Pill Button -->
+</header>
+<!-- 2. Upper 60% Open 3D Drum Stage -->
+<section class="relative z-10 h-[52dvh] w-full pointer-events-none flex flex-col items-center justify-start pt-10">
+<!-- Kinetic Hit Feedback Text Pop -->
+<div class="relative flex items-center justify-center" id="hit-feedback-container">
+<span class="font-headline font-extrabold text-4xl tracking-tight text-halo-washi text-secondary hit-pop-active" id="hit-feedback-text">カッ！</span>
+</div>
+</section>
+<!-- 3. Bottom-Docked Semicircular Taiko Pad Area (~40%) -->
+<section class="absolute inset-x-0 bottom-0 z-20 flex flex-col items-center justify-end">
+<!-- Compact Single-Line Control Hint Pill -->
+<div class="mb-3 flex items-center justify-center gap-2"><div class="px-4 py-1.5 rounded-full bg-surface/80 backdrop-blur-md shadow-md"><p class="font-body text-xs font-medium text-on-surface-variant tracking-tight whitespace-nowrap"><span class="font-bold text-primary-container">ドン</span><span class="font-label text-[11px]">（F/J）</span> ·<span class="font-bold text-secondary">カッ</span><span class="font-label text-[11px]">（D/K）</span></p></div><button class="z-30 inline-flex items-center rounded-full bg-surface/80 backdrop-blur-md shadow-md hover:bg-surface/95 active:scale-95 transition-all duration-150 px-4 py-1.5 gap-1.5" id="exit-btn" type="button"><span class="font-headline font-bold text-xs tracking-tight text-on-surface">戻る</span><kbd class="font-label text-[11px] font-bold px-1 rounded bg-surface-container-high text-on-surface-variant">Space</kbd></button></div>
+<!-- Large Tactile Bottom-Docked Semicircular Dual-Zone Drum Pad -->
+<div class="relative w-full max-w-[420px] h-[220px] flex items-end justify-center overflow-hidden">
+<!-- Outer Concentric Arch Ring: Wooden Rim Hit Zone (Ka) -->
+<button aria-label="縁・カッ (D/K)" class="taiko-pad-interactive group relative w-[380px] h-[380px] -mb-[190px] rounded-full drum-rim-depth flex flex-col items-center justify-start pt-3.5 transition-transform duration-75 active:scale-[0.98] focus:outline-none cursor-pointer overflow-hidden rim-hit-bounce backdrop-blur-md" id="pad-rim" type="button" style="background: linear-gradient(rgba(110, 63, 34, 0.82) 0%, rgba(77, 41, 20, 0.82) 48%, rgba(52, 26, 11, 0.85) 100%);">
+<!-- Rim Ripple Layer -->
+<span aria-hidden="true" class="absolute inset-0 rounded-full overflow-hidden pointer-events-none" id="rim-ripple-layer"></span>
+<!-- Rim Label along top curve -->
+<span class="relative z-10 font-headline font-bold tracking-wide text-on-tertiary-fixed-variant pointer-events-none drop-shadow-[0_1px_1px_rgba(255,255,255,0.6)] text-base" style="color: rgba(245, 239, 230, 0.92); text-shadow: rgba(28, 28, 24, 0.75) 0px 1px 2px;">カッ</span>
+<!-- Inner Concentric Semicircular Drum Skin Hit Zone (Don) -->
+<div aria-label="ドン！ 中央を連打 (F/J)" class="taiko-pad-interactive relative z-10 mt-3 w-[296px] h-[296px] rounded-full drum-skin-depth flex flex-col items-center justify-start pt-10 transition-transform duration-75 active:scale-[0.955] cursor-pointer overflow-hidden skin-hit-bounce backdrop-blur-md" id="pad-skin" role="button" tabindex="0" style="background: radial-gradient(circle at 50% 34%, rgba(255, 255, 255, 0.82) 0%, rgba(252, 249, 242, 0.78) 58%, rgba(241, 234, 223, 0.82) 100%);">
+<!-- Subtle Traditional Taiko Skin Inner Seam Ring -->
+<span aria-hidden="true" class="absolute inset-3 rounded-full border border-tertiary/10 pointer-events-none"></span>
+<!-- Skin Ripple Layer -->
+<span aria-hidden="true" class="absolute inset-0 rounded-full overflow-hidden pointer-events-none" id="skin-ripple-layer"></span>
+<span class="relative z-10 font-headline font-extrabold text-3xl tracking-tight text-primary-container leading-none drop-shadow-[0_1px_0_rgba(255,255,255,0.9)]">
+              ドン！
+            </span>
+</div>
+</button>
+</div>
+</section>
+</main>
+<script>
+    (function () {
+      const feedbackEl = document.getElementById('hit-feedback-text');
+      const padRim = document.getElementById('pad-rim');
+      const padSkin = document.getElementById('pad-skin');
+      const skinRippleLayer = document.getElementById('skin-ripple-layer');
+      const rimRippleLayer = document.getElementById('rim-ripple-layer');
+      const exitBtn = document.getElementById('exit-btn');
+
+      function spawnRipple(layer, className, clientX, clientY) {
+        const rect = layer.getBoundingClientRect();
+        const ripple = document.createElement('span');
+        ripple.className = className;
+
+        if (typeof clientX === 'number' && typeof clientY === 'number') {
+          ripple.style.left = (clientX - rect.left) + 'px';
+          ripple.style.top = (clientY - rect.top) + 'px';
+        } else {
+          ripple.style.left = (rect.width / 2) + 'px';
+          ripple.style.top = (rect.height * 0.24) + 'px';
+        }
+
+        layer.appendChild(ripple);
+        ripple.addEventListener('animationend', () => {
+          ripple.remove();
+        });
+      }
+
+      function triggerFeedback(type, clientX, clientY) {
+        feedbackEl.classList.remove('hit-pop-active');
+        void feedbackEl.offsetWidth; // force reflow
+
+        if (type === 'don') {
+          feedbackEl.textContent = 'ドン！';
+          feedbackEl.classList.remove('text-secondary');
+          feedbackEl.classList.add('text-primary-container');
+
+          padSkin.classList.remove('skin-hit-bounce');
+          void padSkin.offsetWidth;
+          padSkin.classList.add('skin-hit-bounce');
+
+          spawnRipple(skinRippleLayer, 'don-ripple', clientX, clientY);
+        } else {
+          feedbackEl.textContent = 'カッ！';
+          feedbackEl.classList.remove('text-primary-container');
+          feedbackEl.classList.add('text-secondary');
+
+          padRim.classList.remove('rim-hit-bounce');
+          void padRim.offsetWidth;
+          padRim.classList.add('rim-hit-bounce');
+
+          spawnRipple(rimRippleLayer, 'ka-ripple', clientX, clientY);
+        }
+
+        feedbackEl.classList.add('hit-pop-active');
+      }
+
+      padSkin.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        triggerFeedback('don', e.clientX, e.clientY);
+      });
+
+      padRim.addEventListener('pointerdown', (e) => {
+        triggerFeedback('ka', e.clientX, e.clientY);
+      });
+
+      window.addEventListener('keydown', (e) => {
+        const key = e.key.toLowerCase();
+        if (key === 'f' || key === 'j') {
+          triggerFeedback('don');
+        } else if (key === 'd' || key === 'k') {
+          triggerFeedback('ka');
+        } else if (e.code === 'Space') {
+          e.preventDefault();
+          exitBtn.classList.add('scale-95');
+          setTimeout(() => exitBtn.classList.remove('scale-95'), 120);
+        }
+      });
+    })();
+  </script>
+
+
+
+
+</body></html>

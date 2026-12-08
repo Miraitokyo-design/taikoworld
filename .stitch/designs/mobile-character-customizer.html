@@ -1,0 +1,385 @@
+<!DOCTYPE html><html lang="ja"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport">
+<title>Taiko World — キャラクターきせかえ</title>
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&amp;family=Noto+Sans+JP:wght@400;500;700;800&amp;family=Noto+Sans:wght@400;500;700;800&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-dim": "#dcdad3",
+            "on-tertiary-fixed-variant": "#6d390c",
+            "secondary-fixed-dim": "#85d5c9",
+            "on-secondary-container": "#106f65",
+            "on-error-container": "#93000a",
+            "primary-container": "#c83e2b",
+            "on-surface": "#1c1c18",
+            "background": "#fcf9f2",
+            "error-container": "#ffdad6",
+            "secondary": "#056a61",
+            "on-tertiary-fixed": "#301400",
+            "outline-variant": "#e1bfb9",
+            "error": "#ba1a1a",
+            "tertiary-fixed-dim": "#ffb784",
+            "surface-tint": "#b02d1c",
+            "surface-container-high": "#ebe8e1",
+            "on-background": "#1c1c18",
+            "surface-container-lowest": "#ffffff",
+            "outline": "#8d706b",
+            "tertiary-container": "#9e6031",
+            "on-secondary": "#ffffff",
+            "tertiary": "#81481b",
+            "on-error": "#ffffff",
+            "surface-container-low": "#f6f3ec",
+            "on-secondary-fixed-variant": "#005049",
+            "surface": "#fcf9f2",
+            "surface-variant": "#e5e2db",
+            "on-primary-fixed": "#400200",
+            "inverse-primary": "#ffb4a7",
+            "on-tertiary-container": "#fff1e9",
+            "on-secondary-fixed": "#00201c",
+            "inverse-surface": "#31312c",
+            "on-tertiary": "#ffffff",
+            "primary-fixed": "#ffdad4",
+            "surface-container-highest": "#e5e2db",
+            "tertiary-fixed": "#ffdcc6",
+            "secondary-container": "#9eefe2",
+            "surface-container": "#f0eee7",
+            "surface-bright": "#fcf9f2",
+            "secondary-fixed": "#a0f1e5",
+            "on-primary-fixed-variant": "#8e1306",
+            "on-surface-variant": "#59413d",
+            "primary-fixed-dim": "#ffb4a7",
+            "on-primary-container": "#fff0ee",
+            "primary": "#a62515",
+            "inverse-on-surface": "#f3f0ea",
+            "on-primary": "#ffffff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": ["Noto Sans", "Noto Sans JP", "sans-serif"],
+            "display": ["Noto Sans", "Noto Sans JP", "sans-serif"],
+            "body": ["Noto Sans", "Noto Sans JP", "sans-serif"],
+            "label": ["JetBrains Mono", "monospace"]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Noto Sans', 'Noto Sans JP', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Custom Washi-Shu Range Slider */
+    input[type="range"].shu-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 9999px;
+      outline: none;
+    }
+    input[type="range"].shu-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #c83e2b;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(28, 28, 24, 0.25);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    input[type="range"].shu-slider::-webkit-slider-thumb:active {
+      transform: scale(1.15);
+    }
+    input[type="range"].shu-slider::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 9999px;
+      background: #c83e2b;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(28, 28, 24, 0.25);
+      cursor: pointer;
+    }
+    /* Hide scrollbar for horizontal tab strip */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-surface-dim text-on-surface antialiased overflow-hidden select-none">
+<!-- Mobile Viewport Container -->
+<div class="relative mx-auto w-full max-w-md h-[100dvh] flex flex-col overflow-hidden bg-surface-dim shadow-2xl">
+<!-- =========================================================
+         UPPER 45%: OPEN 3D CHARACTER PREVIEW STAGE
+         ========================================================= -->
+<section class="relative h-[45%] w-full shrink-0 overflow-hidden">
+<!-- Full-bleed 3D Character Render -->
+<img alt="Taiko World 3D Rabbit Character Preview" class="w-full h-full object-cover object-center transition-transform duration-300" id="preview-character" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAY33xzNUNKf_VZP2iL-WHAYS0V0RbcIf-sIOd0bvxNz1y4kSNv08voVBnql_GkHZXiz01j35Z2k0Hlt-jE9k7tVdy-hyQpFdRNm7dqznt_B4yoVli6s4soq7oYRTvTZ67dXr0jTPV_0cB4BFYX0jyk5uJpq75kHOOxj1adusP3U7SaLvGCzqbhM4bgOaNk1iETk-o7DY7VYJ3V1oneWQITF15CneGqGTmSL2EyMyRwJSvisbAW7X3HmqmBachMcJo" style="transform: scale(1.03) translateX(6px);">
+<!-- Subtle top vignette for pill legibility without obstructing center -->
+<div class="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-on-surface/20 to-transparent"></div>
+<!-- Top Floating Compact Preview Toolbar -->
+<div class="absolute top-3 inset-x-3 z-20 flex items-center justify-between gap-1.5">
+<div class="flex items-center gap-1.5">
+<button class="preview-pill rounded-full bg-white/70 backdrop-blur-md shadow-sm text-xs font-bold active:scale-95 transition-all bg-surface/95 border-primary-container/50 text-primary-container inline-flex items-center justify-center gap-1.5 h-9 px-3.5" data-pose="left" type="button"><span class="inline-block text-[2em] leading-none align-middle">↺</span> 左</button>
+<button class="preview-pill rounded-full bg-primary backdrop-blur-md shadow-sm text-xs font-bold text-on-primary active:scale-95 transition-all bg-surface/80 border-outline-variant/60 text-on-surface inline-flex items-center justify-center gap-1.5 h-9 px-3.5" data-pose="front" type="button">
+            正面
+          </button>
+<button class="preview-pill rounded-full bg-white/70 backdrop-blur-md shadow-sm text-xs font-bold text-on-surface active:scale-95 transition-all bg-surface/80 border-outline-variant/60 inline-flex items-center justify-center gap-1.5 h-9 px-3.5" data-pose="right" type="button">右 <span class="inline-block text-[2em] leading-none align-middle">↻</span></button>
+</div>
+<button class="preview-pill rounded-full bg-white/70 backdrop-blur-md shadow-sm text-xs font-bold text-on-surface active:scale-95 transition-all bg-surface/80 border-outline-variant/60 inline-flex items-center justify-center gap-1.5 h-9 px-3.5" data-pose="action" type="button">
+          演奏ポーズ
+        </button>
+</div>
+</section>
+<!-- =========================================================
+         LOWER 55%: BOTTOM SHEET CUSTOMIZATION DRAWER
+         ========================================================= -->
+<main class="relative -mt-5 mx-4 mb-6 h-[calc(55%+1.25rem)] flex flex-col bg-surface/80 backdrop-blur-md rounded-3xl shadow-2xl z-30 overflow-hidden mx-auto">
+<!-- Subtle Washi Grabber Handle -->
+<div class="w-full flex justify-center pt-2.5 pb-1 shrink-0">
+<div class="w-10 h-1 rounded-full bg-outline-variant"></div>
+</div>
+<!-- Sticky Drawer Header -->
+<header class="px-4 pt-1 pb-2.5 flex items-center justify-between gap-2 shrink-0">
+<h1 class="text-base font-headline font-extrabold tracking-tight text-on-surface">
+          キャラクターきせかえ
+        </h1>
+<div class="flex items-center gap-2">
+<button class="px-3 py-1.5 rounded-full bg-white/70 hover:bg-white/90 text-xs font-bold text-on-surface active:scale-95 transition-all" id="btn-random" type="button">
+            ランダム
+          </button>
+<button aria-label="閉じる" class="flex items-center justify-center text-sm font-bold active:scale-95 transition-all rounded-full shadow-md w-7 h-7 bg-[#d0cac0] text-on-surface" id="btn-close" type="button">
+            ✕
+          </button>
+</div>
+</header>
+<!-- 5-Tab Category Strip -->
+<nav aria-label="カスタマイズカテゴリー" class="px-4 pb-3 shrink-0">
+<div class="flex items-center justify-between gap-1.5 overflow-x-auto no-scrollbar">
+<button class="cat-tab flex-1 min-w-0 py-1.5 px-2 rounded-full text-xs font-bold text-center bg-white/70 text-on-surface active:scale-95 transition-all" data-tab="group" type="button">
+            団体
+          </button>
+<button class="cat-tab flex-1 min-w-0 py-1.5 px-2 rounded-full text-xs font-bold text-center bg-primary text-on-primary shadow-sm active:scale-95 transition-all" data-tab="face" type="button">
+            顔
+          </button>
+<button class="cat-tab flex-1 min-w-0 py-1.5 px-2 rounded-full text-xs font-bold text-center bg-white/70 text-on-surface active:scale-95 transition-all" data-tab="hair" type="button">
+            ヘア
+          </button>
+<button class="cat-tab flex-1 min-w-0 py-1.5 px-2 rounded-full text-xs font-bold text-center bg-white/70 text-on-surface active:scale-95 transition-all" data-tab="deco" type="button">
+            装飾
+          </button>
+<button class="cat-tab flex-1 min-w-0 py-1.5 px-2 rounded-full text-xs font-bold text-center bg-white/70 text-on-surface active:scale-95 transition-all" data-tab="taiko" type="button">
+            太鼓
+          </button>
+</div>
+</nav>
+<!-- Scrollable Face Customization Body -->
+<div class="flex-1 overflow-y-auto px-4 py-3.5 space-y-4">
+<!-- Section: 目の形 -->
+<section aria-labelledby="eyes-heading">
+<div class="flex items-center justify-between mb-2">
+<h2 class="text-xs font-bold text-on-surface-variant tracking-tight" id="eyes-heading">
+              目の形
+            </h2>
+
+</div>
+<div class="grid grid-cols-4 gap-2">
+<button class="eye-chip py-2 px-1.5 rounded-xl text-xs font-medium text-center bg-white/70 text-on-surface hover:bg-white/90 active:scale-95 transition-all" data-eye="まる" type="button">
+              まる
+            </button>
+<button class="eye-chip py-2 px-1.5 rounded-xl text-xs font-bold text-center bg-primary text-on-primary shadow-sm active:scale-95 transition-all" data-eye="キラキラ" type="button">
+              キラキラ
+            </button>
+<button class="eye-chip py-2 px-1.5 rounded-xl text-xs font-medium text-center bg-white/70 text-on-surface hover:bg-white/90 active:scale-95 transition-all" data-eye="にっこり" type="button">
+              にっこり
+            </button>
+<button class="eye-chip py-2 px-1.5 rounded-xl text-xs font-medium text-center bg-white/70 text-on-surface hover:bg-white/90 active:scale-95 transition-all" data-eye="ねむそう" type="button">
+              ねむそう
+            </button>
+<button class="eye-chip py-2 px-1.5 rounded-xl text-xs font-medium text-center bg-white/70 text-on-surface hover:bg-white/90 active:scale-95 transition-all" data-eye="ウインク" type="button">
+              ウインク
+            </button>
+<button class="eye-chip py-2 px-1.5 rounded-xl text-xs font-medium text-center bg-white/70 text-on-surface hover:bg-white/90 active:scale-95 transition-all" data-eye="きりっ" type="button">
+              きりっ
+            </button>
+<button class="eye-chip py-2 px-1.5 rounded-xl text-xs font-medium text-center bg-white/70 text-on-surface hover:bg-white/90 active:scale-95 transition-all" data-eye="ほし" type="button">
+              ほし
+            </button>
+<button class="eye-chip py-2 px-1.5 rounded-xl text-xs font-medium text-center bg-white/70 text-on-surface hover:bg-white/90 active:scale-95 transition-all" data-eye="クール" type="button">
+              クール
+            </button>
+</div>
+<!-- Compact Slider Stack Beneath Eyes -->
+<div class="mt-3 p-3 rounded-2xl bg-white/60 space-y-2.5">
+<div class="flex items-center gap-3">
+<label class="w-16 shrink-0 text-xs font-bold text-on-surface-variant" for="slider-eye-size">
+                目の大きさ
+              </label>
+<input class="shu-slider w-full bg-surface-container-highest accent-primary-container" id="slider-eye-size" max="100" min="0" type="range" value="62">
+<span class="w-7 text-right font-label text-[11px] font-semibold text-on-surface-variant tabular-nums" id="val-eye-size">
+                62
+              </span>
+</div>
+<div class="flex items-center gap-3">
+<label class="w-16 shrink-0 text-xs font-bold text-on-surface-variant" for="slider-eye-height">
+                目の高さ
+              </label>
+<input class="shu-slider w-full bg-surface-container-highest accent-primary-container" id="slider-eye-height" max="100" min="0" type="range" value="50">
+<span class="w-7 text-right font-label text-[11px] font-semibold text-on-surface-variant tabular-nums" id="val-eye-height">
+                50
+              </span>
+</div>
+</div>
+</section>
+<!-- Section: 口の形 -->
+<section aria-labelledby="mouth-heading">
+<div class="flex items-center justify-between mb-2">
+<h2 class="text-xs font-bold text-on-surface-variant tracking-tight" id="mouth-heading">
+              口の形
+            </h2>
+
+</div>
+<div class="grid grid-cols-4 gap-2">
+<button class="mouth-chip py-2 px-1.5 rounded-xl text-xs font-medium text-center bg-white/70 text-on-surface hover:bg-white/90 active:scale-95 transition-all" data-mouth="えがお" type="button">
+              えがお
+            </button>
+<button class="mouth-chip py-2 px-1.5 rounded-xl text-xs font-bold text-center bg-primary text-on-primary shadow-sm active:scale-95 transition-all" data-mouth="ねこ口" type="button">
+              ねこ口
+            </button>
+<button class="mouth-chip py-2 px-1.5 rounded-xl text-xs font-medium text-center bg-white/70 text-on-surface hover:bg-white/90 active:scale-95 transition-all" data-mouth="にっ" type="button">
+              にっ
+            </button>
+<button class="mouth-chip py-2 px-1.5 rounded-xl text-xs font-medium text-center bg-white/70 text-on-surface hover:bg-white/90 active:scale-95 transition-all" data-mouth="おだやか" type="button">
+              おだやか
+            </button>
+</div>
+</section>
+<!-- Bottom Helper Button -->
+<div class="pt-1 pb-2">
+
+</div>
+</div>
+</main>
+</div>
+<!-- Lightweight Micro-Interactions -->
+<script>
+    (function () {
+      const activeChipClasses = ['bg-primary-fixed/50', 'text-primary', 'border-2', 'border-primary-container', 'font-bold', 'shadow-sm'];
+      const inactiveChipClasses = ['bg-surface-container-lowest', 'text-on-surface', 'border', 'border-outline-variant/80', 'font-medium'];
+
+      function setChipGroup(selector, activeEl, labelId) {
+        document.querySelectorAll(selector).forEach(el => {
+          el.classList.remove(...activeChipClasses);
+          el.classList.add(...inactiveChipClasses);
+        });
+        activeEl.classList.remove(...inactiveChipClasses);
+        activeEl.classList.add(...activeChipClasses);
+        if (labelId) {
+          document.getElementById(labelId).textContent = activeEl.textContent.trim();
+        }
+      }
+
+      // Eye chips
+      document.querySelectorAll('.eye-chip').forEach(btn => {
+        btn.addEventListener('click', () => setChipGroup('.eye-chip', btn, 'eye-selected-label'));
+      });
+
+      // Mouth chips
+      document.querySelectorAll('.mouth-chip').forEach(btn => {
+        btn.addEventListener('click', () => setChipGroup('.mouth-chip', btn, 'mouth-selected-label'));
+      });
+
+      // Category tabs
+      const activeTabClasses = ['bg-primary-container', 'text-on-primary-container', 'shadow-sm'];
+      const inactiveTabClasses = ['bg-surface-container-low', 'text-on-surface-variant', 'border', 'border-outline-variant/60'];
+      document.querySelectorAll('.cat-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('.cat-tab').forEach(t => {
+            t.classList.remove(...activeTabClasses);
+            t.classList.add(...inactiveTabClasses);
+          });
+          tab.classList.remove(...inactiveTabClasses);
+          tab.classList.add(...activeTabClasses);
+        });
+      });
+
+      // Sliders
+      const sizeSlider = document.getElementById('slider-eye-size');
+      const sizeVal = document.getElementById('val-eye-size');
+      const heightSlider = document.getElementById('slider-eye-height');
+      const heightVal = document.getElementById('val-eye-height');
+
+      sizeSlider.addEventListener('input', (e) => { sizeVal.textContent = e.target.value; });
+      heightSlider.addEventListener('input', (e) => { heightVal.textContent = e.target.value; });
+
+      // Preview pills
+      const previewImg = document.getElementById('preview-character');
+      document.querySelectorAll('.preview-pill').forEach(pill => {
+        pill.addEventListener('click', () => {
+          document.querySelectorAll('.preview-pill').forEach(p => {
+            p.classList.remove('bg-surface/95', 'border-primary-container/50', 'text-primary-container');
+            p.classList.add('bg-surface/80', 'border-outline-variant/60', 'text-on-surface');
+          });
+          pill.classList.remove('bg-surface/80', 'border-outline-variant/60', 'text-on-surface');
+          pill.classList.add('bg-surface/95', 'border-primary-container/50', 'text-primary-container');
+
+          const pose = pill.dataset.pose;
+          if (pose === 'left') previewImg.style.transform = 'scale(1.03) translateX(6px)';
+          else if (pose === 'right') previewImg.style.transform = 'scale(1.03) translateX(-6px)';
+          else if (pose === 'action') previewImg.style.transform = 'scale(1.06)';
+          else previewImg.style.transform = 'scale(1)';
+        });
+      });
+
+      // Randomize button
+      document.getElementById('btn-random').addEventListener('click', () => {
+        const eyes = document.querySelectorAll('.eye-chip');
+        const mouths = document.querySelectorAll('.mouth-chip');
+        setChipGroup('.eye-chip', eyes[Math.floor(Math.random() * eyes.length)], 'eye-selected-label');
+        setChipGroup('.mouth-chip', mouths[Math.floor(Math.random() * mouths.length)], 'mouth-selected-label');
+        const rSize = Math.floor(Math.random() * 60) + 25;
+        const rHeight = Math.floor(Math.random() * 60) + 20;
+        sizeSlider.value = rSize; sizeVal.textContent = rSize;
+        heightSlider.value = rHeight; heightVal.textContent = rHeight;
+      });
+
+      // Copy face code
+      const copyBtn = document.getElementById('btn-copy-code');
+      const copyLabel = document.getElementById('copy-label');
+      copyBtn.addEventListener('click', () => {
+        const originalText = 'スプレッドシート用の顔コードをコピー';
+        copyLabel.textContent = 'コピーしました！';
+        setTimeout(() => { copyLabel.textContent = originalText; }, 1600);
+      });
+    })();
+  </script>
+
+
+
+
+
+
+
+
+</body></html>

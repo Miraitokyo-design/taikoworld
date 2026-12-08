@@ -85,8 +85,6 @@ interface SceneProps {
   onSelectHideout: (hideout: GroupHideoutConfig) => void;
   /** 북 타격 시 3D 북을 살짝 울리게 하는 공유 ref */
   taikoHitPulseRef: MutableRefObject<number>;
-  /** 빛 번짐(Bloom) · 거리 보케(DoF) · 볼륨 빛기둥 활성화 여부 */
-  enableVisualEffects: boolean;
 }
 
 /**
@@ -121,7 +119,6 @@ export function Scene({
   onSelectMember,
   onSelectHideout,
   taikoHitPulseRef,
-  enableVisualEffects,
 }: SceneProps) {
   // PC 키보드(WASD / 방향키) 입력 상태 추적
   const pressedKeysRef = useKeyboardInput();
@@ -136,18 +133,6 @@ export function Scene({
     () => members.map((member) => member.id).join('|'),
     [members]
   );
-
-  // 각 존의 중앙 상징 오브젝트 좌표(왼편 중앙 대타이코 + 오른편 시즌 오브제) 목록
-  const ensembleFocusPoints = useMemo<Array<[number, number]>>(() => {
-    const points: Array<[number, number]> = [];
-    if (instruments[0]) {
-      points.push([instruments[0].position[0], instruments[0].position[2]]);
-    }
-    for (const prop of atmosphere.seasonTheme.props) {
-      points.push([prop.position[0], prop.position[2]]);
-    }
-    return points;
-  }, [instruments, atmosphere.seasonTheme.props]);
 
   // useCallback: 불필요한 함수 재생성을 막기 위해 콜백을 기억하는 Hook
   const handleGroundClick = useCallback(
@@ -258,7 +243,6 @@ export function Scene({
       <VolumetricLightBeams
         atmosphere={atmosphere}
         instruments={instruments}
-        enabled={enableVisualEffects}
       />
 
       {/* 바닥 클릭 시 목적지를 알려주는 반짝이는 링 (연주 모드에서는 숨김) */}
@@ -287,14 +271,13 @@ export function Scene({
         />
       ))}
 
-      {/* members.json 또는 구글 시트 기반 서클 NPC 그룹 (랜덤 산책 + 바로 옆 3인 이상 공통곡 합주 + [!] 말풍선 + 추임새) */}
+      {/* members.json 또는 구글 시트 기반 서클 NPC 그룹 (랜덤 산책 + 원형 합주 + [!] 말풍선 + 추임새) */}
       <NpcGroup
         key={membersKey}
         members={members}
         songs={songs}
         tracksById={tracksById}
         space={space}
-        focusPoints={ensembleFocusPoints}
         playerStateRef={playerStateRef}
         hasEntered={hasEntered}
         isInteractionActive={canMove}
@@ -328,7 +311,6 @@ export function Scene({
 
       {/* 몰입감 후처리: 거리 보케(DepthOfField) + 선택적 빛 번짐(Bloom) + 은은한 비네팅 */}
       <WorldPostProcessing
-        enabled={enableVisualEffects}
         playerStateRef={playerStateRef}
         activeInstrument={activeInstrument}
         isCustomizing={isCustomizing}

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { MemberConfig, SongConfig } from '../../types/content';
 import { useI18n } from '../../i18n/I18nContext';
 import { getTaikoGroupById } from '../../utils/characterAppearance';
@@ -8,6 +8,8 @@ interface MemberProfileModalProps {
   member: MemberConfig;
   /** 연주 가능 곡 제목을 표시하기 위한 전체 곡 목록 */
   songs: SongConfig[];
+  /** 이전 화면(서클 멤버 목록)으로 돌아가기 콜백 */
+  onBack?: () => void;
   /** 프로필 카드 닫기 콜백 */
   onClose: () => void;
 }
@@ -16,7 +18,7 @@ interface MemberProfileModalProps {
  * 실제 2D 캐릭터 일러스트 파일(public/images/characters/*.webp)이 아직 없을 때
  * 멤버의 소속 단체(토끼/거북이 종족 + 하피 색상)와 헤어 스타일에 맞춰 그려주는 SVG 임시 일러스트
  */
-function PlaceholderCharacterPortrait({ member }: { member: MemberConfig }) {
+function PlaceholderCharacterPortrait({ member }: Readonly<{ member: MemberConfig }>) {
   const group = getTaikoGroupById(member.appearance.groupId);
   const { hair } = member.appearance;
   const color = group.happiColor;
@@ -107,23 +109,52 @@ function PlaceholderCharacterPortrait({ member }: { member: MemberConfig }) {
   );
 }
 
+/** 로드 실패/성공이 이미 확인된 캐릭터 일러스트 URL 캐시 (모달 재열기·StrictMode 시 깜박임/깨짐 방지) */
+const failedIllustrationUrls = new Set<string>();
+const loadedIllustrationUrls = new Set<string>();
+
 /**
  * 멤버 프로필 카드와 멤버 도감 목록에서 공용으로 사용하는 원형 캐릭터 아바타 컴포넌트
- * - 실제 일러스트 파일이 있으면 이미지를, 아직 없으면 단체·종족 맞춤형 SVG 초상화를 표시합니다.
+ * - 실제 일러스트 파일이 완전히 로드되기 전까지는 SVG 초상화를 먼저 표시해 깨진 이미지 아이콘을 원천 차단하고,
+ *   URL 단위로 성공/실패를 기억해 React StrictMode나 캐시 응답에서도 안정적으로 동작합니다.
  */
 export function MemberAvatar({
   member,
   size = 'large',
-}: {
+}: Readonly<{
   member: MemberConfig;
   size?: 'small' | 'large';
-}) {
-  const [imageFailed, setImageFailed] = useState(false);
+}>) {
+  const src = member.illustration?.trim() ?? '';
+  const imgRef = useRef<HTMLImageElement | null>(null);
+  const [loadedSrc, setLoadedSrc] = useState<string | null>(() =>
+    src && loadedIllustrationUrls.has(src) ? src : null
+  );
+  const [failedSrc, setFailedSrc] = useState<string | null>(() =>
+    !src || failedIllustrationUrls.has(src) ? src : null
+  );
   const group = getTaikoGroupById(member.appearance.groupId);
 
+  const isFailed = !src || failedIllustrationUrls.has(src) || failedSrc === src;
+  const isLoaded =
+    Boolean(src) &&
+    !isFailed &&
+    (loadedIllustrationUrls.has(src) || loadedSrc === src);
+
+  // 브라우저 캐시에서 이미 로드 완료/실패한 이미지가 onLoad/onError 이벤트를 건너뛰는 경우 즉시 상태 판별
   useEffect(() => {
-    setImageFailed(false);
-  }, [member.id]);
+    if (isFailed || isLoaded) return;
+    const img = imgRef.current;
+    if (!img || !img.complete) return;
+
+    if (img.naturalWidth > 0) {
+      loadedIllustrationUrls.add(src);
+      setLoadedSrc(src);
+    } else {
+      failedIllustrationUrls.add(src);
+      setFailedSrc(src);
+    }
+  }, [src, isFailed, isLoaded]);
 
   return (
     <div
@@ -132,53 +163,57 @@ export function MemberAvatar({
       }`}
       style={{ borderColor: group.happiColor }}
     >
-      {!imageFailed ? (
+      {!isLoaded && <PlaceholderCharacterPortrait member={member} />}
+      {!isFailed && (
         <img
-          src={member.illustration}
+          ref={imgRef}
+          src={src}
           alt={`${member.nickname} 캐릭터 일러스트`}
           className="member-portrait-img"
-          onError={() => setImageFailed(true)}
+          style={{ display: isLoaded ? 'block' : 'none' }}
+          onLoad={(event) => {
+            if (event.currentTarget.naturalWidth > 0) {
+              loadedIllustrationUrls.add(src);
+              setLoadedSrc(src);
+            } else {
+              failedIllustrationUrls.add(src);
+              setFailedSrc(src);
+            }
+          }}
+          onError={() => {
+            failedIllustrationUrls.add(src);
+            setFailedSrc(src);
+          }}
         />
-      ) : (
-        <PlaceholderCharacterPortrait member={member} />
       )}
     </div>
   );
 }
 
 /**
- * 3D 공간의 NPC 멤버를 클릭/터치하거나 E 키를 눌렀을 때 열리는 미니 프로필 카드 팝업 컴포넌트
- * - 열기와 마찬가지로 PC에서 E 키(또는 ESC)를 눌러 바로 닫을 수 있습니다.
+ * 3D 공간의 NPC 멤버를 클릭/터치하거나 멤버 도감에서 선택했을 때 열리는 미니 프로필 카드 모달
+ * - 상단 우측의 뒤로가기(←) 및 닫기(✕) 원형 버튼과 바깥 영역 클릭으로 제어합니다.
  * @param props.member - 선택된 멤버 정보 객체
+ * @param props.onBack - 멤버 목록으로 돌아가기 핸들러
  * @param props.onClose - 팝업 닫기 핸들러
  */
 export function MemberProfileModal({
   member,
   songs,
+  onBack,
   onClose,
-}: MemberProfileModalProps) {
+}: Readonly<MemberProfileModalProps>) {
   const { t } = useI18n();
-
-  // E 키 또는 ESC 키로 프로필 카드 닫기 지원 (한글 입력 상태에서도 event.code로 동작)
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.repeat) return;
-      if (event.code === 'Escape' || event.code === 'KeyE') {
-        event.preventDefault();
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onClose]);
 
   const { profile } = member;
   const group = getTaikoGroupById(member.appearance.groupId);
+  // 소속 단체(거북이: 청록 kame, 토끼: 주홍 shu)에 맞춰 프로필 배지 및 링 색상 톤을 결정합니다.
+  const groupTone = group.species === 'turtle' ? 'kame' : 'shu';
   const memberSongs = songs.filter((song) => member.playableSongs.includes(song.id));
 
   return (
     <div
-      className="modal-backdrop"
+      className="modal-backdrop stitch-modal-backdrop"
       data-ui-interactive="true"
       onClick={onClose}
       role="dialog"
@@ -186,32 +221,25 @@ export function MemberProfileModal({
       aria-label={`${member.nickname}${t('members.profileAriaSuffix')}`}
     >
       <div
-        className="modal-card member-modal-card"
+        className="modal-card stitch-modal-card member-modal-card"
         onClick={(event) => event.stopPropagation()}
       >
-        {/* 상단 닫기 버튼 + 프로필 헤더 */}
-        <div className="modal-header member-modal-header">
-          <div className="member-header-main">
-            <MemberAvatar member={member} size="large" />
-
-            <div>
-              <div
-                className="member-role-badge"
-                style={{ backgroundColor: group.happiColor }}
-              >
-                {group.species === 'rabbit' ? '🐰' : '🐢'} {group.name} · {member.role}
-              </div>
-              <h2 className="modal-title member-nickname">{member.nickname}</h2>
-              <div className="member-exp-text">
-                {profile.experience}
-                {profile.status ? ` / ${profile.status}` : ''}
-              </div>
-            </div>
-          </div>
-
+        {/* 우측 상단 플로팅 뒤로가기(←) · 닫기(✕) 원형 버튼 그룹 */}
+        <div className="stitch-modal-header-actions member-actions-floating">
+          {onBack && (
+            <button
+              type="button"
+              className="stitch-back-circle-btn"
+              onClick={onBack}
+              aria-label={t('members.directoryTitle')}
+              title={t('members.directoryTitle')}
+            >
+              ←
+            </button>
+          )}
           <button
             type="button"
-            className="modal-close-btn"
+            className="stitch-circle-btn"
             onClick={onClose}
             aria-label={t('members.profileCloseAria')}
           >
@@ -219,52 +247,69 @@ export function MemberProfileModal({
           </button>
         </div>
 
-        {/* 멤버 한마디 말풍선 */}
-        <div className="member-oneliner-bubble">
-          <span className="member-quote-mark" aria-hidden="true">
-            “
-          </span>
-          <span>{profile.oneLiner}</span>
-          <span className="member-quote-mark" aria-hidden="true">
-            ”
-          </span>
-        </div>
+        <div className="stitch-modal-body member-modal-body">
+          {/* 1. 중앙 정렬 히어로 프로필 헤더 */}
+          <header className="member-hero-header">
+            <div className={`member-avatar-ring member-avatar-ring--${groupTone}`}>
+              <MemberAvatar member={member} size="large" />
+            </div>
 
-        {/* 멤버 프로필 상세 항목 리스트 */}
-        <dl className="member-profile-list">
-          <div className="member-profile-row">
-            <dt className="member-profile-label">{t('members.personalityLabel')}</dt>
-            <dd className="member-profile-value">{profile.personality}</dd>
+            <div className={`member-role-badge member-role-badge--${groupTone}`}>
+              <span>{group.species === 'rabbit' ? '🐰' : '🐢'}</span>
+              <span>
+                {group.name} · {member.role}
+              </span>
+            </div>
+
+            <h2 className="member-nickname">{member.nickname}</h2>
+            <p className="member-exp-text">
+              {profile.experience}
+              {profile.status ? ` / ${profile.status}` : ''}
+            </p>
+          </header>
+
+          {/* 2. 멤버 한마디 인용 말풍선 */}
+          <div className="member-oneliner-bubble">
+            <span className="member-quote-mark member-quote-mark--open" aria-hidden="true">
+              “
+            </span>
+            <p className="member-oneliner-text">{profile.oneLiner}</p>
+            <span className="member-quote-mark member-quote-mark--close" aria-hidden="true">
+              ”
+            </span>
           </div>
-          <div className="member-profile-row">
-            <dt className="member-profile-label">{t('members.traitsLabel')}</dt>
-            <dd className="member-profile-value">{profile.traits}</dd>
-          </div>
-          <div className="member-profile-row">
-            <dt className="member-profile-label">{t('members.favoriteTaikoLabel')}</dt>
-            <dd className="member-profile-value">{profile.favoriteTaiko}</dd>
-          </div>
-          {memberSongs.length > 0 && (
+
+          {/* 3. 통합 반투명 아이보리 상세 정보 카드 (성격 · 특징 · 좋아하는 타이코 · 연주 가능 곡) */}
+          <dl className="member-profile-list">
             <div className="member-profile-row">
-              <dt className="member-profile-label">{t('members.playableSongsLabel')}</dt>
+              <dt className="member-profile-label">{t('members.personalityLabel')}</dt>
+              <dd className="member-profile-value">{profile.personality}</dd>
+            </div>
+            <div className="member-profile-row">
+              <dt className="member-profile-label">{t('members.traitsLabel')}</dt>
+              <dd className="member-profile-value">{profile.traits}</dd>
+            </div>
+            <div className="member-profile-row">
+              <dt className="member-profile-label">{t('members.favoriteTaikoLabel')}</dt>
               <dd className="member-profile-value">
-                <div className="member-song-chips">
-                  {memberSongs.map((song) => (
-                    <span key={song.id} className="member-song-chip">
-                      {song.title.split(' (')[0]}
-                    </span>
-                  ))}
-                </div>
+                <span className="member-taiko-badge">{profile.favoriteTaiko}</span>
               </dd>
             </div>
-          )}
-        </dl>
-
-        {/* PC 단축키 안내 푸터 (모바일 터치 기기에서는 자동 숨김) */}
-        <div className="modal-key-hint">
-          <span className="key-cap key-cap--dark">E</span> {t('common.or')}{' '}
-          <span className="key-cap key-cap--dark">ESC</span>{' '}
-          {t('common.closeWithKeyEOrEscPrefix')}
+            {memberSongs.length > 0 && (
+              <div className="member-profile-row member-profile-row--stack">
+                <dt className="member-profile-label">{t('members.playableSongsLabel')}</dt>
+                <dd className="member-profile-value">
+                  <div className="member-song-chips">
+                    {memberSongs.map((song) => (
+                      <span key={song.id} className="member-song-chip">
+                        {song.title.split(' (')[0]}
+                      </span>
+                    ))}
+                  </div>
+                </dd>
+              </div>
+            )}
+          </dl>
         </div>
       </div>
     </div>

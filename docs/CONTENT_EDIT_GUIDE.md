@@ -46,20 +46,20 @@
 
 ## 2. 자주 수정하는 5가지 핵심 파일 안내
 
-### ① 메뉴 이름 · 입장 화면 문구 (`src/data/siteTexts.json`)
-입장 화면 제목, 하단 버튼(`🎨 꾸미기`, `💬 서클/문의`), 메뉴바의 모든 항목 이름과 한 줄 설명이 한곳에 모여 있습니다.
+### ① 메뉴 이름 · 입장 화면 · UI 문구 (`src/locales/ui.json`)
+입장 화면 제목, 하단 버튼(`🎨 꾸미기`, `💬 서클/문의`), 메뉴바의 모든 항목 이름과 한 줄 설명이 일본어(`ja`)와 한국어(`ko`) 쌍으로 모여 있습니다.
 ```json
 {
   "menu": {
-    "scheduleTitle": "연주 일정 캘린더",
-    "membersTitle": "멤버 정보",
-    "songsTitle": "곡 정보 · 레이어 악보 / 직접 작곡",
-    "taikoGuideTitle": "타이코 종류 · 지역 단체 소개",
-    "circleTitle": "서클 소개 · 문의 / 인스타 QR"
+    "scheduleTitle": { "ja": "演奏スケジュール", "ko": "연주 일정 캘린더" },
+    "membersTitle": { "ja": "メンバー図鑑", "ko": "멤버 정보" },
+    "songsTitle": { "ja": "楽曲・パート譜 / 作曲", "ko": "곡 정보 · 레이어 악보 / 직접 작곡" },
+    "taikoGuideTitle": { "ja": "和太鼓の種類 · 地域団体", "ko": "타이코 종류 · 지역 단체 소개" },
+    "circleTitle": { "ja": "サークル紹介 · お問い合わせ / QR", "ko": "서클 소개 · 문의 / 인스타 QR" }
   }
 }
 ```
-> 따옴표(`"..."`) 안의 **오른쪽 한글 글자만** 원하는 이름으로 바꿔 저장하시면 됩니다!
+> 수정 후 `npm run i18n:review`를 실행하면 `docs/TRANSLATION_REVIEW.md` 검수표도 함께 갱신됩니다!
 
 ### ② 서클 소개 · 링크 · QR 이미지 (`src/data/circle.json`)
 - `name`, `tagline`, `description`, `practiceInfo`: 서클 소개 문구와 연습 시간

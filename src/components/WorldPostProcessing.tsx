@@ -18,8 +18,6 @@ import type {
 } from '../types/world';
 
 interface WorldPostProcessingProps {
-  /** 그래픽 후처리 효과(빛 번짐·보케·비네팅) 활성화 여부 */
-  enabled: boolean;
   /** 플레이어 현재 위치 ref (초점 거리 실시간 추적용) */
   playerStateRef: MutableRefObject<PlayerState>;
   /** 현재 연주 중인 악기 (연주 모드에서는 북에 초점 고정) */
@@ -38,7 +36,6 @@ interface WorldPostProcessingProps {
  * - 3) Vignette & ToneMapping: 화면 모서리를 은은하게 감싸고 자연스러운 색감을 유지
  */
 export const WorldPostProcessing = memo(function WorldPostProcessing({
-  enabled,
   playerStateRef,
   activeInstrument,
   isCustomizing,
@@ -50,7 +47,6 @@ export const WorldPostProcessing = memo(function WorldPostProcessing({
 
   // 카메라 모드(탐색 / 북 연주 / 꾸미기 / 합주 참가)에 맞춰 초점 위치와 선명 구간(focusRange)을 부드럽게 전환
   useFrame((_, rawDelta) => {
-    if (!enabled) return;
     const dof = dofRef.current;
     if (!dof || !dof.target) return;
 
@@ -80,8 +76,6 @@ export const WorldPostProcessing = memo(function WorldPostProcessing({
     dof.cocMaterial.focusRange =
       curRange + (targetFocusRange - curRange) * Math.min(delta * 6, 1);
   });
-
-  if (!enabled) return null;
 
   return (
     <EffectComposer multisampling={4}>

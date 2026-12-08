@@ -24,13 +24,15 @@ import {
   TAIKO_GROUPS,
   createRandomAppearance,
   getAccessoriesBySlot,
-  getTaikoGroupById,
 } from '../../utils/characterAppearance';
 import {
   serializeAccessoryCode,
   serializeFaceCode,
 } from '../../utils/memberSheetLoader';
 
+/**
+ * CharacterCustomizerPanel 컴포넌트가 받는 Props 타입
+ */
 interface CharacterCustomizerPanelProps {
   /** 현재 게스트 캐릭터의 5-레이어 외형 설정 */
   appearance: CharacterAppearance;
@@ -74,7 +76,10 @@ const EYEBROW_IDS: readonly FaceEyebrowStyle[] = FACE_EYEBROW_OPTIONS;
 const CHEEK_IDS: readonly FaceCheekStyle[] = FACE_CHEEK_OPTIONS;
 
 /**
- * 화면 하단 [🎨 꾸미기] 버튼을 눌렀을 때 열리는 실시간 3D 캐릭터 커스터마이징 패널 컴포넌트
+ * 실시간 3D 캐릭터 커스터마이징 패널 컴포넌트 (Stitch 하단/우측 플로팅 드로어 적용)
+ * - 왜 이렇게 구성하나요? 상단 45%의 3D 캐릭터 프리뷰 영역을 완전히 열어둔 채,
+ *   아래쪽 반투명 화지 드로어에서 5개 탭(단체·얼굴·헤어·장식·북)을 한 손으로 넘기며
+ *   실시간으로 캐릭터 외형과 표정을 조율하고 localStorage에 자동 저장하기 위함입니다.
  */
 export function CharacterCustomizerPanel({
   appearance,
@@ -83,14 +88,13 @@ export function CharacterCustomizerPanel({
   onTogglePreviewPlay,
   onRotatePreview,
   onClose,
-}: CharacterCustomizerPanelProps) {
+}: Readonly<CharacterCustomizerPanelProps>) {
   const { lang, t } = useI18n();
   const [activeTab, setActiveTab] = useState<CustomizerTab>('group');
   const [copyFeedback, setCopyFeedback] = useState<string | null>(null);
   const [accCopyFeedback, setAccCopyFeedback] = useState<string | null>(null);
 
-  const currentGroup = localizeGroup(getTaikoGroupById(appearance.groupId), lang);
-
+  // ESC 키로 꾸미기 패널 닫기
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.code === 'Escape') {
@@ -102,6 +106,7 @@ export function CharacterCustomizerPanel({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [onClose]);
 
+  // 얼굴 세부 설정(눈·눈썹·코·입·볼)을 부분 업데이트하는 헬퍼 함수
   const updateFace = (patch: Partial<CharacterFaceConfig>) => {
     onChangeAppearance({
       ...appearance,
@@ -112,10 +117,12 @@ export function CharacterCustomizerPanel({
     });
   };
 
+  // 랜덤 스타일 생성 버튼 핸들러
   const handleRandomize = () => {
     onChangeAppearance(createRandomAppearance());
   };
 
+  // 구글 시트용 얼굴 코드 복사 핸들러
   const handleCopyFaceCode = async () => {
     const faceCode = serializeFaceCode(appearance.face);
     try {
@@ -128,6 +135,7 @@ export function CharacterCustomizerPanel({
     window.setTimeout(() => setCopyFeedback(null), 2600);
   };
 
+  // 장식 슬롯(귀·소매·안경·등·풀헬멧) 변경 핸들러
   const updateAccessorySlot = (slot: AccessorySlot, itemId: string | null) => {
     const nextAccessories: CharacterAccessoriesConfig = {
       ...(appearance.accessories ?? {}),
@@ -143,6 +151,7 @@ export function CharacterCustomizerPanel({
     });
   };
 
+  // 장착한 모든 장식 초기화
   const handleClearAccessories = () => {
     onChangeAppearance({
       ...appearance,
@@ -150,6 +159,7 @@ export function CharacterCustomizerPanel({
     });
   };
 
+  // 구글 시트용 장식 코드 복사 핸들러
   const handleCopyAccessoryCode = async () => {
     const accCode = serializeAccessoryCode(appearance.accessories);
     try {
@@ -162,6 +172,9 @@ export function CharacterCustomizerPanel({
     window.setTimeout(() => setAccCopyFeedback(null), 2600);
   };
 
+  // 슬라이더 우측 수치 표시를 위한 포맷 헬퍼 (배율은 %, 오프셋은 정수)
+  const formatScalePct = (scale: number) => `${Math.round(scale * 100)}%`;
+
   return (
     <div
       className="customizer-overlay"
@@ -169,29 +182,31 @@ export function CharacterCustomizerPanel({
       role="dialog"
       aria-label={t('customizer.dialogAria')}
     >
-      {/* 3D 캐릭터 회전 & 연주 포즈 테스트용 작은 플로팅 컨트롤 */}
+      {/* 상단 3D 캐릭터 회전 & 연주 포즈 플로팅 컨트롤 */}
       <div className="customizer-preview-controls">
-        <button
-          type="button"
-          className="customizer-preview-btn"
-          onClick={() => onRotatePreview(-Math.PI / 4)}
-        >
-          {t('customizer.rotateLeft')}
-        </button>
-        <button
-          type="button"
-          className="customizer-preview-btn"
-          onClick={() => onRotatePreview('reset')}
-        >
-          {t('customizer.rotateReset')}
-        </button>
-        <button
-          type="button"
-          className="customizer-preview-btn"
-          onClick={() => onRotatePreview(Math.PI / 4)}
-        >
-          {t('customizer.rotateRight')}
-        </button>
+        <div className="customizer-rotate-group">
+          <button
+            type="button"
+            className="customizer-preview-btn"
+            onClick={() => onRotatePreview(-Math.PI / 4)}
+          >
+            {t('customizer.rotateLeft')}
+          </button>
+          <button
+            type="button"
+            className="customizer-preview-btn"
+            onClick={() => onRotatePreview('reset')}
+          >
+            {t('customizer.rotateReset')}
+          </button>
+          <button
+            type="button"
+            className="customizer-preview-btn"
+            onClick={() => onRotatePreview(Math.PI / 4)}
+          >
+            {t('customizer.rotateRight')}
+          </button>
+        </div>
         <button
           type="button"
           className={`customizer-preview-btn ${isPreviewPlaying ? 'is-active' : ''}`}
@@ -201,16 +216,16 @@ export function CharacterCustomizerPanel({
         </button>
       </div>
 
-      {/* 실제 꾸미기 드로어 */}
+      {/* 반투명 화지 커스터마이징 드로어 (모바일: 하단 둥근 시트 / PC: 우측 플로팅 카드) */}
       <aside className="customizer-drawer">
+        {/* 상단 바텀 시트 그래버 핸들 */}
+        <div className="customizer-grabber-wrap" aria-hidden="true">
+          <div className="customizer-grabber" />
+        </div>
+
+        {/* 드로어 헤더 (제목 + 랜덤 버튼 + 돌빛 원형 ✕ 닫기 버튼) */}
         <div className="customizer-header">
-          <div>
-            <div className="customizer-kicker">
-              {currentGroup.species === 'rabbit' ? '🐰' : '🐢'} {currentGroup.name} ·{' '}
-              {t('customizer.autoSaveSuffix')}
-            </div>
-            <h2 className="customizer-title">{t('customizer.title')}</h2>
-          </div>
+          <h2 className="customizer-title">{t('customizer.title')}</h2>
 
           <div className="customizer-header-actions">
             <button
@@ -223,15 +238,16 @@ export function CharacterCustomizerPanel({
             </button>
             <button
               type="button"
-              className="customizer-done-btn"
+              className="stitch-circle-btn"
               onClick={onClose}
+              aria-label={t('customizer.doneBtn')}
             >
-              {t('customizer.doneBtn')}
+              ✕
             </button>
           </div>
         </div>
 
-        {/* 5개 카테고리 탭 */}
+        {/* 5개 카테고리 알약 탭 스트립 */}
         <div className="customizer-tabs" role="tablist">
           <button
             type="button"
@@ -280,7 +296,7 @@ export function CharacterCustomizerPanel({
           </button>
         </div>
 
-        {/* 탭별 상세 선택 영역 */}
+        {/* 탭별 상세 선택 스크롤 영역 */}
         <div className="customizer-body">
           {/* 1) 단체 · 종족 · 法被 탭 */}
           {activeTab === 'group' && (
@@ -334,7 +350,7 @@ export function CharacterCustomizerPanel({
             <div className="customizer-section">
               <div className="customizer-block">
                 <div className="customizer-label">{t('customizer.eyesLabel')}</div>
-                <div className="customizer-chip-grid">
+                <div className="customizer-chip-grid customizer-chip-grid--4">
                   {EYE_IDS.map((eyeId) => (
                     <button
                       key={eyeId}
@@ -351,34 +367,44 @@ export function CharacterCustomizerPanel({
                     <span>{t('customizer.eyeScale')}</span>
                     <input
                       type="range"
+                      className="washi-slider"
                       min={0.75}
                       max={1.3}
                       step={0.05}
                       value={appearance.face.eyeScale}
                       onChange={(e) => updateFace({ eyeScale: Number(e.target.value) })}
                     />
+                    <span className="customizer-slider-val">
+                      {formatScalePct(appearance.face.eyeScale)}
+                    </span>
                   </label>
                   <label className="customizer-slider-row">
                     <span>{t('customizer.eyeY')}</span>
                     <input
                       type="range"
+                      className="washi-slider"
                       min={-12}
                       max={12}
                       step={1}
                       value={appearance.face.eyeY}
                       onChange={(e) => updateFace({ eyeY: Number(e.target.value) })}
                     />
+                    <span className="customizer-slider-val">{appearance.face.eyeY}</span>
                   </label>
                   <label className="customizer-slider-row">
                     <span>{t('customizer.eyeSpacing')}</span>
                     <input
                       type="range"
+                      className="washi-slider"
                       min={-8}
                       max={8}
                       step={1}
                       value={appearance.face.eyeSpacing}
                       onChange={(e) => updateFace({ eyeSpacing: Number(e.target.value) })}
                     />
+                    <span className="customizer-slider-val">
+                      {appearance.face.eyeSpacing}
+                    </span>
                   </label>
                 </div>
               </div>
@@ -421,30 +447,36 @@ export function CharacterCustomizerPanel({
                     <span>{t('customizer.noseScale')}</span>
                     <input
                       type="range"
+                      className="washi-slider"
                       min={0.75}
                       max={1.3}
                       step={0.05}
                       value={appearance.face.noseScale}
                       onChange={(e) => updateFace({ noseScale: Number(e.target.value) })}
                     />
+                    <span className="customizer-slider-val">
+                      {formatScalePct(appearance.face.noseScale)}
+                    </span>
                   </label>
                   <label className="customizer-slider-row">
                     <span>{t('customizer.noseY')}</span>
                     <input
                       type="range"
+                      className="washi-slider"
                       min={-10}
                       max={10}
                       step={1}
                       value={appearance.face.noseY}
                       onChange={(e) => updateFace({ noseY: Number(e.target.value) })}
                     />
+                    <span className="customizer-slider-val">{appearance.face.noseY}</span>
                   </label>
                 </div>
               </div>
 
               <div className="customizer-block">
                 <div className="customizer-label">{t('customizer.mouthLabel')}</div>
-                <div className="customizer-chip-grid">
+                <div className="customizer-chip-grid customizer-chip-grid--4">
                   {MOUTH_IDS.map((mouthId) => (
                     <button
                       key={mouthId}
@@ -461,23 +493,29 @@ export function CharacterCustomizerPanel({
                     <span>{t('customizer.mouthScale')}</span>
                     <input
                       type="range"
+                      className="washi-slider"
                       min={0.75}
                       max={1.3}
                       step={0.05}
                       value={appearance.face.mouthScale}
                       onChange={(e) => updateFace({ mouthScale: Number(e.target.value) })}
                     />
+                    <span className="customizer-slider-val">
+                      {formatScalePct(appearance.face.mouthScale)}
+                    </span>
                   </label>
                   <label className="customizer-slider-row">
                     <span>{t('customizer.mouthY')}</span>
                     <input
                       type="range"
+                      className="washi-slider"
                       min={-10}
                       max={10}
                       step={1}
                       value={appearance.face.mouthY}
                       onChange={(e) => updateFace({ mouthY: Number(e.target.value) })}
                     />
+                    <span className="customizer-slider-val">{appearance.face.mouthY}</span>
                   </label>
                 </div>
 
@@ -525,7 +563,7 @@ export function CharacterCustomizerPanel({
           {activeTab === 'hair' && (
             <div className="customizer-section">
               <p className="customizer-hint">{t('customizer.hairHint')}</p>
-              <div className="customizer-chip-grid">
+              <div className="customizer-chip-grid customizer-chip-grid--3">
                 {HAIR_OPTIONS.map((opt) => (
                   <button
                     key={opt.id}
@@ -582,10 +620,10 @@ export function CharacterCustomizerPanel({
                 );
               })}
 
-              <div className="customizer-sheet-helper" style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              <div className="customizer-sheet-helper">
                 <button
                   type="button"
-                  className="customizer-preview-btn"
+                  className="customizer-reset-btn"
                   onClick={handleClearAccessories}
                 >
                   {t('customizer.clearAccessories')}
@@ -608,7 +646,7 @@ export function CharacterCustomizerPanel({
           {activeTab === 'instrument' && (
             <div className="customizer-section">
               <p className="customizer-hint">{t('customizer.instrumentHint')}</p>
-              <div className="customizer-chip-grid">
+              <div className="customizer-chip-grid customizer-chip-grid--2">
                 {INSTRUMENT_IDS.map((instId) => (
                   <button
                     key={instId}

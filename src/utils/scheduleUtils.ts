@@ -10,9 +10,6 @@ export const WEEKDAY_LABELS_BY_LANG: Record<
   ko: ['일', '월', '화', '수', '목', '금', '토'],
 };
 
-/** 하위 호환용 기본 요일 배열 */
-export const WEEKDAY_LABELS = WEEKDAY_LABELS_BY_LANG.ko;
-
 /** 현재 언어에 맞는 7요일 라벨 배열 반환 */
 export function getWeekdayLabels(lang: SupportedLanguage = 'ja') {
   return WEEKDAY_LABELS_BY_LANG[lang] ?? WEEKDAY_LABELS_BY_LANG.ja;
@@ -87,6 +84,16 @@ export function getNextUpcomingEvent(
 ): ScheduleEvent | null {
   const upcoming = getUpcomingEvents(events, todayKey);
   return upcoming.length > 0 ? upcoming[0] : null;
+}
+
+/**
+ * 상단 일정 알약 뱃지용 초간단 월/일 문자열로 변환하는 함수 (예: "2026-12-20" -> "12/20")
+ * @param dateKey - YYYY-MM-DD 문자열
+ * @returns "M/D" 형식 문자열
+ */
+export function formatMonthDay(dateKey: string): string {
+  const { monthIndex, day } = parseDateKey(dateKey);
+  return `${monthIndex + 1}/${day}`;
 }
 
 /**

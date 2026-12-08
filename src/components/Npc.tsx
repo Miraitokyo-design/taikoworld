@@ -31,6 +31,8 @@ interface NpcProps {
   isInteractionActive: boolean;
   /** 현재 머리 위로 떠오르고 있는 추임새 텍스트 (없으면 null) */
   floatingKakegoe: { id: number; text: string } | null;
+  /** 합주 리더가 모이면서 머리 위에 띄우는 곡 제안 알림 (예: "響宴") */
+  songCallout?: string | null;
   /** 가까워진 상태에서 NPC 또는 근처를 눌렀을 때 프로필 카드를 여는 콜백 */
   onSelect: (member: MemberConfig) => void;
 }
@@ -51,6 +53,7 @@ export const Npc = memo(function Npc({
   isPlayerNear,
   isInteractionActive,
   floatingKakegoe,
+  songCallout,
   onSelect,
 }: NpcProps) {
   // 모달이 열리거나 연주 모드에 들어가면 호버 커서 복원
@@ -155,6 +158,18 @@ export const Npc = memo(function Npc({
             <span>!</span>
             <span className="npc-alert-key">E</span>
           </button>
+        </Html>
+      )}
+
+      {/* 리더가 합주를 제안해 멤버를 모을 때 머리 위에 띄우는 곡 알림 말풍선 */}
+      {songCallout && isInteractionActive && (
+        <Html
+          position={[0, isPlayerNear ? 2.45 : 1.98, 0]}
+          center
+          zIndexRange={[9, 0]}
+          style={{ pointerEvents: 'none' }}
+        >
+          <div className="npc-song-callout">♪ {songCallout}</div>
         </Html>
       )}
 

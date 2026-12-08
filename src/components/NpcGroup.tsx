@@ -9,9 +9,11 @@ import type {
   PlayerState,
   SpaceConfig,
 } from '../types/world';
-import { getDistance2D } from '../systems/collision';
+import { getDistance2D, resolvePlayerPosition } from '../systems/collision';
 import { createNpcGroupState, stepNpcGroup } from '../systems/npcStateMachine';
 import { audioManager } from '../systems/audioManager';
+import { useI18n } from '../i18n/I18nContext';
+import { localizeSongs } from '../i18n/localizeData';
 import { Npc } from './Npc';
 
 interface NpcGroupProps {
@@ -23,8 +25,6 @@ interface NpcGroupProps {
   tracksById: Record<string, TaikoTrackDefinition>;
   /** 현재 공간 설정 (2D 경계 및 장애물 충돌 계산용) */
   space: SpaceConfig;
-  /** 합주 시 모인 위치에 따라 바라볼 각 존의 중앙 오브젝트 좌표 목록 (왼편 대타이코 / 오른편 시즌 오브제) */
-  focusPoints?: Array<[number, number]>;
   /** 플레이어 현재 위치 확인용 단일 상태 ref */
   playerStateRef: MutableRefObject<PlayerState>;
   /** 입장 완료 여부 (입장 후에만 합주 배경 북소리 출력) */
@@ -43,8 +43,8 @@ interface NpcGroupProps {
 
 /** 플레이어가 NPC에 가까워졌다고 판정하는 거리 (m) */
 const NPC_INTERACT_RADIUS = 2.2;
-/** 플레이어가 합주 중인 NPC 옆으로 다가가 함께 연주 참가할 수 있는 거리 (m) */
-const ENSEMBLE_JOIN_RADIUS = 3.5;
+/** 플레이어가 합주 중인 NPC 원형 그룹 옆에 다가가 함께 연주 참가할 수 있는 거리 (m) */
+const ENSEMBLE_JOIN_RADIUS = 4.8;
 
 /**
  * 공원의 모든 NPC 멤버들을 하나의 루프에서 통합 관리하는 컴포넌트
@@ -57,7 +57,6 @@ export function NpcGroup({
   songs,
   tracksById,
   space,
-  focusPoints,
   playerStateRef,
   hasEntered,
   isInteractionActive,
@@ -66,8 +65,15 @@ export function NpcGroup({
   onNearbyEnsembleChange,
   onSelectMember,
 }: NpcGroupProps) {
+  const { lang } = useI18n();
   // 전체 NPC 그룹 런타임 상태 + 합주 상태 (단일 useRef로 60fps 관리)
   const groupStateRef = useRef(createNpcGroupState(members, space));
+  const ensembleCircleRef = useRef<Mesh | null>(null);
+  const [leaderCallout, setLeaderCallout] = useState<{
+    memberId: string;
+    title: string;
+  } | null>(null);
+  const lastCalloutSigRef = useRef<string | null>(null);
 
   // 각 NPC의 3D 그룹·리듬 링·애니메이션 action·고개 돌림·걸음 속도 ref 배열
   const groupRefs = useRef<Array<Group | null>>([]);
@@ -87,6 +93,7 @@ export function NpcGroup({
   // 현재 [!] 말풍선이 떠 있는 가장 가까운 NPC ID 및 근접 합주 시그니처
   const lastNearbyIdRef = useRef<string | null>(null);
   const lastEnsembleSigRef = useRef<string | null>(null);
+  const lockedPlayerSpotRef = useRef<[number, number] | null>(null);
   const [nearbyMemberId, setNearbyMemberId] = useState<string | null>(null);
 
   // 멤버별 머리 위 추임새 텍스트 상태 맵
@@ -128,8 +135,7 @@ export function NpcGroup({
       songs,
       space,
       delta,
-      [px, pz],
-      focusPoints
+      [px, pz]
     );
 
     let closestMember: MemberConfig | null = null;
@@ -158,9 +164,13 @@ export function NpcGroup({
 
       const ringObj = playRingRefs.current[i];
       if (ringObj) {
-        const isPlaying = npc.state === 'play';
-        ringObj.visible = isPlaying;
-        if (isPlaying) {
+        const isEnsembleActive =
+          npc.state === 'play' ||
+          npc.state === 'ready_1' ||
+          npc.state === 'ready_2' ||
+          npc.state === 'ready_3';
+        ringObj.visible = isEnsembleActive;
+        if (isEnsembleActive) {
           ringObj.scale.set(ringPulse, ringPulse, 1);
         }
       }
@@ -182,52 +192,124 @@ export function NpcGroup({
       onNearbyMemberChange(closestMember);
     }
 
-    // 2-2) 합주 중인 NPC 그룹 옆에 플레이어가 접근했는지 감지 -> [E] 합주 참가하기 연동
+    // 2-1) 리더 NPC 머리 위 곡 제안 알림(gathering / ready 중 표시) & 바닥 원형 대형 링 업데이트
+    const leaderNpc =
+      ensemble.leaderIndex !== null ? npcs[ensemble.leaderIndex] : undefined;
+    const showLeaderCallout =
+      isInteractionActive &&
+      ensemble.isActive &&
+      (ensemble.phase === 'gathering' || ensemble.phase === 'ready') &&
+      Boolean(leaderNpc) &&
+      Boolean(ensemble.activeSong);
+
+    const nextCalloutTitle =
+      showLeaderCallout && ensemble.activeSong
+        ? localizeSongs([ensemble.activeSong], lang)[0].title.split(' (')[0]
+        : '';
+    const nextCalloutSig =
+      showLeaderCallout && leaderNpc ? `${leaderNpc.memberId}:${nextCalloutTitle}` : null;
+
+    if (nextCalloutSig !== lastCalloutSigRef.current) {
+      lastCalloutSigRef.current = nextCalloutSig;
+      setLeaderCallout(
+        showLeaderCallout && leaderNpc
+          ? { memberId: leaderNpc.memberId, title: nextCalloutTitle }
+          : null
+      );
+    }
+
+    if (ensembleCircleRef.current) {
+      const showCircle = ensemble.isActive && ensemble.phase !== 'cooldown';
+      ensembleCircleRef.current.visible = showCircle;
+      if (showCircle) {
+        ensembleCircleRef.current.position.set(ensemble.center[0], 0.018, ensemble.center[1]);
+        const circlePulse =
+          ensemble.phase === 'playing'
+            ? 1 + Math.sin(clock.getElapsedTime() * 4.5) * 0.018
+            : 1 + Math.sin(clock.getElapsedTime() * 2.2) * 0.012;
+        ensembleCircleRef.current.scale.set(
+          ensemble.radius * circlePulse,
+          ensemble.radius * circlePulse,
+          1
+        );
+      }
+    }
+
+    // 2-2) 합주 중인 원형 그룹 옆에 플레이어가 접근했는지 감지 -> [참가 E] 연동 (gathering / ready / playing 모두 지원)
     let nextEnsembleInfo: NearbyEnsembleInfo | null = null;
     if (
       isInteractionActive &&
       ensemble.isActive &&
+      ensemble.phase !== 'cooldown' &&
       ensemble.activeSong &&
       ensemble.participantIndices.length > 0
     ) {
-      let sumX = 0;
-      let sumZ = 0;
-      let minDist = Infinity;
+      const [centerX, centerZ] = ensemble.center;
+      let minDist = getDistance2D(px, pz, centerX, centerZ);
       for (const idx of ensemble.participantIndices) {
         const p = npcs[idx].position;
-        sumX += p[0];
-        sumZ += p[2];
         const d = getDistance2D(px, pz, p[0], p[2]);
         if (d < minDist) minDist = d;
       }
-      const centerX = sumX / ensemble.participantIndices.length;
-      const centerZ = sumZ / ensemble.participantIndices.length;
-      const distToCenter = getDistance2D(px, pz, centerX, centerZ);
 
-      if (
-        isPlayerJoinedEnsemble ||
-        minDist <= ENSEMBLE_JOIN_RADIUS ||
-        distToCenter <= ENSEMBLE_JOIN_RADIUS
-      ) {
-        // 플레이어 역시 해당 존의 중앙 오브젝트가 있다면 그 방향을 바라보도록 계산
-        const playerFacing = ensemble.focusTarget
-          ? getDistance2D(px, pz, ensemble.focusTarget[0], ensemble.focusTarget[1]) > 0.35
-            ? Math.atan2(ensemble.focusTarget[0] - px, ensemble.focusTarget[1] - pz)
-            : ensemble.facingRotationY
-          : ensemble.facingRotationY;
+      if (isPlayerJoinedEnsemble || minDist <= ENSEMBLE_JOIN_RADIUS) {
+        // 이미 참가 중이면 최초 배정된 원 둘레 자리를 고정 유지해 걸어가는 도중 목표가 흔들리지 않게 함
+        let bestSpot: [number, number];
+        if (isPlayerJoinedEnsemble && lockedPlayerSpotRef.current) {
+          bestSpot = lockedPlayerSpotRef.current;
+        } else {
+          // 플레이어가 원 둘레에 서기 좋은 빈 자리 계산 (접근 방향 우선, 다른 NPC 자리와 겹치지 않게 보정)
+          const approachAngle =
+            getDistance2D(px, pz, centerX, centerZ) > 0.25
+              ? Math.atan2(px - centerX, pz - centerZ)
+              : ensemble.baseAngle + Math.PI;
+          const angleOffsets = [0, 0.36, -0.36, 0.72, -0.72, 1.08, -1.08, Math.PI];
+          bestSpot = [px, pz];
+
+          for (const offset of angleOffsets) {
+            const testAngle = approachAngle + offset;
+            const rawX = centerX + Math.sin(testAngle) * ensemble.radius;
+            const rawZ = centerZ + Math.cos(testAngle) * ensemble.radius;
+            const safe = resolvePlayerPosition(rawX, rawZ, space, 0.38);
+            const overlapsNpc = ensemble.participantIndices.some((idx) => {
+              const slot = ensemble.slotPositions[idx];
+              return slot ? getDistance2D(safe.x, safe.z, slot[0], slot[1]) < 0.85 : false;
+            });
+            bestSpot = [safe.x, safe.z];
+            if (!overlapsNpc) break;
+          }
+
+          if (isPlayerJoinedEnsemble) {
+            lockedPlayerSpotRef.current = bestSpot;
+          }
+        }
+
+        const playerFacing =
+          getDistance2D(bestSpot[0], bestSpot[1], centerX, centerZ) > 0.25
+            ? Math.atan2(centerX - bestSpot[0], centerZ - bestSpot[1])
+            : ensemble.facingRotationY;
 
         nextEnsembleInfo = {
           songId: ensemble.activeSong.id,
           songTitle: ensemble.activeSong.title,
+          phase: ensemble.phase,
+          readyPose: ensemble.readyPose,
+          leaderMemberId: leaderNpc?.memberId ?? members[0]?.id ?? '',
           participantCount: ensemble.participantIndices.length,
           facingRotationY: playerFacing,
           center: [centerX, centerZ],
+          radius: ensemble.radius,
+          playerSpot: bestSpot,
         };
       }
     }
 
+    if (!isPlayerJoinedEnsemble || !nextEnsembleInfo) {
+      lockedPlayerSpotRef.current = null;
+    }
+
     const nextEnsembleSig = nextEnsembleInfo
-      ? `${nextEnsembleInfo.songId}:${nextEnsembleInfo.participantCount}:${nextEnsembleInfo.facingRotationY.toFixed(1)}`
+      ? `${nextEnsembleInfo.songId}:${nextEnsembleInfo.phase}:${nextEnsembleInfo.participantCount}`
       : null;
     if (nextEnsembleSig !== lastEnsembleSigRef.current) {
       lastEnsembleSigRef.current = nextEnsembleSig;
@@ -271,6 +353,17 @@ export function NpcGroup({
 
   return (
     <group name="npc_group">
+      {/* 모임·준비·합주 중인 원형 대형을 보여주는 바닥 가이드 링 (반지름 1 기준 -> scale로 ensemble.radius 적용) */}
+      <mesh
+        ref={ensembleCircleRef}
+        visible={false}
+        rotation={[-Math.PI / 2, 0, 0]}
+        position={[0, 0.018, 0]}
+      >
+        <ringGeometry args={[0.94, 1.0, 48]} />
+        <meshBasicMaterial color="#ffe082" transparent opacity={0.48} />
+      </mesh>
+
       {members.map((member, index) => {
         const runtime = groupStateRef.current.npcs[index];
         return (
@@ -291,6 +384,9 @@ export function NpcGroup({
             isPlayerNear={nearbyMemberId === member.id}
             isInteractionActive={isInteractionActive}
             floatingKakegoe={kakegoeMap[member.id] ?? null}
+            songCallout={
+              leaderCallout?.memberId === member.id ? leaderCallout.title : null
+            }
             onSelect={onSelectMember}
           />
         );

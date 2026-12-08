@@ -1,0 +1,181 @@
+<!DOCTYPE html><html lang="ja"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Taiko World</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&amp;family=Noto+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-surface": "#1c1c18",
+            "outline": "#8d706b",
+            "primary-fixed": "#ffdad4",
+            "on-surface-variant": "#59413d",
+            "on-secondary-fixed": "#00201c",
+            "tertiary": "#81481b",
+            "surface-variant": "#e5e2db",
+            "surface-container-lowest": "#ffffff",
+            "on-tertiary-fixed": "#301400",
+            "tertiary-container": "#9e6031",
+            "inverse-primary": "#ffb4a7",
+            "on-primary-fixed": "#400200",
+            "on-tertiary-fixed-variant": "#6d390c",
+            "on-error": "#ffffff",
+            "inverse-surface": "#31312c",
+            "primary-fixed-dim": "#ffb4a7",
+            "on-tertiary-container": "#fff1e9",
+            "on-background": "#1c1c18",
+            "on-secondary-container": "#106f65",
+            "surface-container-high": "#ebe8e1",
+            "surface-dim": "#dcdad3",
+            "on-error-container": "#93000a",
+            "background": "#fcf9f2",
+            "secondary": "#056a61",
+            "on-tertiary": "#ffffff",
+            "surface-tint": "#b02d1c",
+            "error-container": "#ffdad6",
+            "on-secondary-fixed-variant": "#005049",
+            "surface-container-highest": "#e5e2db",
+            "secondary-fixed-dim": "#85d5c9",
+            "on-primary": "#ffffff",
+            "surface-bright": "#fcf9f2",
+            "tertiary-fixed": "#ffdcc6",
+            "on-primary-fixed-variant": "#8e1306",
+            "surface-container-low": "#f6f3ec",
+            "error": "#ba1a1a",
+            "primary": "#a62515",
+            "primary-container": "#c83e2b",
+            "outline-variant": "#e1bfb9",
+            "surface": "#fcf9f2",
+            "surface-container": "#f0eee7",
+            "on-primary-container": "#fff0ee",
+            "secondary-container": "#9eefe2",
+            "on-secondary": "#ffffff",
+            "secondary-fixed": "#a0f1e5",
+            "inverse-on-surface": "#f3f0ea",
+            "tertiary-fixed-dim": "#ffb784"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": [
+              "Noto Sans"
+            ],
+            "display": [
+              "Noto Sans"
+            ],
+            "body": [
+              "Noto Sans"
+            ],
+            "label": [
+              "JetBrains Mono"
+            ]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 20;
+    }
+  </style>
+</head>
+<body class="font-body bg-background text-on-surface antialiased overflow-hidden select-none">
+<main class="relative min-h-screen w-full flex items-center justify-center">
+<!-- Full-Bleed 3D Park Backdrop -->
+<div class="fixed inset-0 z-0 overflow-hidden">
+<img alt="Taiko World 3D Floating Island Park" class="object-cover w-full h-full blur-[3px] scale-105" src="https://lh3.googleusercontent.com/aida/ALJJyrBhWALqi0SHmTOi5ts_Qp7Mj72qSS2GrmlZVqjieTRbowV_4BWQiAadaQ6nuyK2aoQQAiTFf_iOxuaQV9Or2IXy67PPZ81ChMAnUJGdbsii-xWHm7SqTVW_o_RV8Y9Iieidb12QBXmIDBvrpaP-9wNnKF_T1XWUi6_nHpilHOWgopTeqDxHMTvQRysG04ZXUsqi9SFEb7hXdlOjWVcrM0pu7VFJTmQkwb0kpG-q4Kix4Q">
+<div class="absolute inset-0 bg-background/30"></div>
+</div>
+<!-- Centered Compact Welcome Card -->
+<section class="relative z-10 backdrop-blur-md rounded-3xl shadow-xl p-6 mx-5 w-full flex flex-col items-center text-center max-w-[300px] bg-surface/60">
+<!-- Top Row: Language Switcher -->
+<div aria-label="Language Switcher" class="inline-flex items-center p-1 rounded-full bg-surface-container-low mb-6" role="tablist">
+<button aria-selected="true" class="px-4 py-1.5 rounded-full text-xs font-bold transition-all duration-200 bg-primary-container text-on-primary-container shadow-sm" id="lang-ja" type="button">
+          日本語
+        </button>
+<button aria-selected="false" class="px-4 py-1.5 rounded-full text-xs font-medium transition-all duration-200 text-on-surface-variant hover:text-on-surface" id="lang-ko" type="button">
+          한국어
+        </button>
+</div>
+<!-- Brand Mark & Title -->
+<div class="w-14 h-14 rounded-2xl bg-primary-fixed/60 flex items-center justify-center mb-3 shadow-sm">
+<svg aria-hidden="true" class="w-8 h-8 text-primary" fill="none" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">
+<circle cx="16" cy="17" fill="currentColor" fill-opacity="0.14" r="10" stroke="currentColor" stroke-width="2"></circle>
+<circle cx="16" cy="17" r="6.5" stroke="currentColor" stroke-dasharray="2 2" stroke-width="1.5"></circle>
+<path d="M8 8L13 13M24 8L19 13" stroke="currentColor" stroke-linecap="round" stroke-width="2"></path>
+<circle cx="8" cy="8" fill="currentColor" r="1.5"></circle>
+<circle cx="24" cy="8" fill="currentColor" r="1.5"></circle>
+</svg>
+</div>
+<h1 class="font-headline text-2xl font-extrabold tracking-tight text-on-surface mb-2">太鼓を叩いてみよう！</h1>
+<!-- Welcome Copy -->
+
+<!-- Primary Entry CTA -->
+<button class="w-full bg-primary hover:bg-primary-container text-on-primary rounded-full py-3.5 font-bold shadow-md active:scale-95 transition-all duration-200 text-sm tracking-wide" id="enter-cta" type="button">ワールドに入る
+      </button>
+<!-- Audio Activation Note -->
+<div class="mt-4 flex items-center justify-center gap-1.5 text-xs text-on-surface-variant">
+<span aria-hidden="true" class="material-symbols-outlined text-base">volume_up</span>
+<span id="audio-note">入場するとサウンドが有効になります</span>
+</div>
+</section>
+</main>
+<script>
+    const langJa = document.getElementById('lang-ja');
+    const langKo = document.getElementById('lang-ko');
+    const welcomeCopy = document.getElementById('welcome-copy');
+    const enterCta = document.getElementById('enter-cta');
+    const audioNote = document.getElementById('audio-note');
+
+    const copy = {
+      ja: {
+        welcome: 'あたたかな芝生広場を歩きながら<br>和太鼓を自由に叩いてみよう！',
+        cta: '太鼓ワールドに入る',
+        audio: '入場すると太鼓のサウンドが有効になります'
+      },
+      ko: {
+        welcome: '따뜻한 잔디 광장을 거닐며<br>일본 전통 북을 자유롭게 두드려 보세요!',
+        cta: '타이코 월드 입장하기',
+        audio: '입장하면 북 소리가 활성화됩니다'
+      }
+    };
+
+    function setLanguage(lang) {
+      const isJa = lang === 'ja';
+      langJa.setAttribute('aria-selected', isJa);
+      langKo.setAttribute('aria-selected', !isJa);
+
+      if (isJa) {
+        langJa.className = 'px-4 py-1.5 rounded-full text-xs font-bold transition-all duration-200 bg-primary-container text-on-primary-container shadow-sm';
+        langKo.className = 'px-4 py-1.5 rounded-full text-xs font-medium transition-all duration-200 text-on-surface-variant hover:text-on-surface';
+      } else {
+        langKo.className = 'px-4 py-1.5 rounded-full text-xs font-bold transition-all duration-200 bg-primary-container text-on-primary-container shadow-sm';
+        langJa.className = 'px-4 py-1.5 rounded-full text-xs font-medium transition-all duration-200 text-on-surface-variant hover:text-on-surface';
+      }
+
+      welcomeCopy.innerHTML = copy[lang].welcome;
+      enterCta.textContent = copy[lang].cta;
+      audioNote.textContent = copy[lang].audio;
+    }
+
+    langJa.addEventListener('click', () => setLanguage('ja'));
+    langKo.addEventListener('click', () => setLanguage('ko'));
+  </script>
+
+
+</body></html>

@@ -7,16 +7,16 @@
     {
       "label": "인스타그램 구경하기",
       "type": "instagram",
-      "url": "https://instagram.com/"
+      "url": "https://www.instagram.com/tenteko_1015/?utm_source=ig_web_button_share_sheet"
     },
     {
       "label": "대학교 홈페이지 바로가기",
       "type": "university",
-      "url": "https://www.example.ac.kr/"
+      "url": "https://www.nagaoka-id.ac.jp"
     }
   ],
   "instagramQr": {
-    "imagePath": "/images/instagram-qr.png",
+    "imagePath": "/images/tenteko_1015_qr.png",
     "caption": "인스타그램 QR"
   },
   "siteQr": {

@@ -1,3 +1,5 @@
+import type { EnsembleReadyPose } from './world';
+
 /**
  * 연주 일정 1건의 다국어(일본어·한국어) 번역 필드 타입
  */
@@ -348,6 +350,8 @@ export interface SongConfig {
   description: string;
   /** 시즌 테마 전용 곡인 경우 연결되는 테마 ID (예: "christmas") */
   seasonThemeId?: string;
+  /** 합주 시작 전 멤버들이 함께 취할 대기자세 ID (미지정 시 ready_1) */
+  readyPose?: EnsembleReadyPose;
   /** 이 곡에서 실제로 연주되는 타이코/악기 레이어 목록만 포함 */
   layers: SongLayer[];
 }
@@ -448,50 +452,6 @@ export interface WorldEnvironmentConfig {
   weather: ThemeWeatherType;
   /** 야외 나무·꽃 장식을 표시할지 여부 (실내 연습실은 false) */
   showOutdoorDecor: boolean;
-}
-
-/**
- * 입장 화면·메인 HUD·메뉴 이름 등 사이트 전반의 한글 UI 문구 설정 — src/data/siteTexts.json과 1:1 대응
- * - 코드를 열지 않고 siteTexts.json 1개 파일만 수정해 메뉴명과 안내 문구를 바꿀 수 있습니다.
- */
-export interface SiteTextsConfig {
-  landing: {
-    badge: string;
-    title: string;
-    descriptionLine1: string;
-    descriptionLine2: string;
-    enterButton: string;
-    audioNote: string;
-  };
-  hud: {
-    menuButton: string;
-    customizeButton: string;
-    circleButton: string;
-    controlHint: string;
-    ensembleJoinSuffix: string;
-  };
-  menu: {
-    kicker: string;
-    title: string;
-    scheduleTitle: string;
-    scheduleFallbackDesc: string;
-    membersTitle: string;
-    membersDesc: string;
-    songsTitle: string;
-    songsDesc: string;
-    taikoGuideTitle: string;
-    taikoGuideDesc: string;
-    circleTitle: string;
-    circleDesc: string;
-    environmentHeading: string;
-    soundHeading: string;
-  };
-  modals: {
-    memberDirectoryKicker: string;
-    memberDirectoryTitle: string;
-    memberDirectorySubtitle: string;
-    circleKicker: string;
-  };
 }
 
 /**

@@ -1,0 +1,282 @@
+<!DOCTYPE html><html lang="ja"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>サークルメンバー - Taiko World</title>
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&amp;family=Noto+Sans:wght@400;500;700;800&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-surface": "#1c1c18",
+            "on-tertiary": "#ffffff",
+            "on-primary-fixed-variant": "#8e1306",
+            "on-background": "#1c1c18",
+            "tertiary-container": "#9e6031",
+            "error-container": "#ffdad6",
+            "outline": "#8d706b",
+            "on-primary-fixed": "#400200",
+            "outline-variant": "#e1bfb9",
+            "on-secondary-fixed": "#00201c",
+            "background": "#fcf9f2",
+            "primary-fixed": "#ffdad4",
+            "secondary-fixed": "#a0f1e5",
+            "tertiary-fixed-dim": "#ffb784",
+            "surface-container-high": "#ebe8e1",
+            "on-tertiary-fixed": "#301400",
+            "on-secondary-fixed-variant": "#005049",
+            "tertiary-fixed": "#ffdcc6",
+            "surface-tint": "#b02d1c",
+            "error": "#ba1a1a",
+            "surface-container-low": "#f6f3ec",
+            "on-error": "#ffffff",
+            "surface": "#fcf9f2",
+            "surface-container-highest": "#e5e2db",
+            "primary": "#a62515",
+            "surface-container-lowest": "#ffffff",
+            "surface-bright": "#fcf9f2",
+            "on-primary": "#ffffff",
+            "surface-variant": "#e5e2db",
+            "on-secondary": "#ffffff",
+            "on-surface-variant": "#59413d",
+            "on-tertiary-fixed-variant": "#6d390c",
+            "surface-container": "#f0eee7",
+            "secondary-container": "#9eefe2",
+            "inverse-on-surface": "#f3f0ea",
+            "primary-fixed-dim": "#ffb4a7",
+            "tertiary": "#81481b",
+            "secondary-fixed-dim": "#85d5c9",
+            "on-error-container": "#93000a",
+            "secondary": "#056a61",
+            "on-primary-container": "#fff0ee",
+            "on-tertiary-container": "#fff1e9",
+            "on-secondary-container": "#106f65",
+            "inverse-primary": "#ffb4a7",
+            "inverse-surface": "#31312c",
+            "surface-dim": "#dcdad3",
+            "primary-container": "#c83e2b"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {},
+          "fontFamily": {
+            "headline": [
+              "Noto Sans"
+            ],
+            "display": [
+              "Noto Sans"
+            ],
+            "body": [
+              "Noto Sans"
+            ],
+            "label": [
+              "JetBrains Mono"
+            ]
+          },
+          "fontSize": {}
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Noto Sans', sans-serif;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background antialiased selection:bg-primary-fixed selection:text-on-primary-fixed overflow-hidden">
+<!-- Full-bleed 3D Taiko Park Backdrop -->
+<div class="relative w-full h-screen min-h-[100dvh] flex items-center justify-center p-4">
+<img alt="Taiko World 3D Plaza" class="absolute inset-0 w-full h-full object-cover scale-105" src="https://lh3.googleusercontent.com/aida/ALJJyrBhWALqi0SHmTOi5ts_Qp7Mj72qSS2GrmlZVqjieTRbowV_4BWQiAadaQ6nuyK2aoQQAiTFf_iOxuaQV9Or2IXy67PPZ81ChMAnUJGdbsii-xWHm7SqTVW_o_RV8Y9Iieidb12QBXmIDBvrpaP-9wNnKF_T1XWUi6_nHpilHOWgopTeqDxHMTvQRysG04ZXUsqi9SFEb7hXdlOjWVcrM0pu7VFJTmQkwb0kpG-q4Kix4Q">
+<!-- Softly Dimmed Overlay -->
+<div class="absolute inset-0 bg-on-surface/35 backdrop-blur-[2px]"></div>
+<!-- Tactile Washi Modal Overlay -->
+<main aria-labelledby="modal-title" aria-modal="true" class="relative z-10 w-full max-w-[430px] max-h-[88dvh] flex flex-col backdrop-blur-md shadow-2xl overflow-hidden bg-surface/65 rounded-3xl" role="dialog">
+<!-- 1. Sticky Modal Header -->
+<header class="sticky top-0 z-20 flex items-center justify-between px-4 py-3.5 backdrop-blur-md bg-surface/40 rounded-3xl shadow-md">
+<h1 class="font-headline font-extrabold text-lg tracking-tight text-on-surface" id="modal-title">
+          サークルメンバー
+        </h1>
+<div class="flex items-center gap-2">
+<button class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold active:scale-95 transition-all duration-150 shadow-md text-on-surface bg-[#d0cac0]" onclick="handleAction('メニューへ戻ります')" type="button">
+<span class="text-lg leading-none">←</span>
+</button>
+<button aria-label="閉じる" class="inline-flex items-center justify-center w-8 h-8 text-sm font-bold active:scale-95 transition-all duration-150 rounded-full shadow-md text-on-surface bg-[#d0cac0]" onclick="handleAction('モーダルを閉じます')" type="button">
+            ✕
+          </button>
+</div>
+</header>
+<!-- Scrollable Content Area -->
+<div class="flex-1 overflow-y-auto no-scrollbar px-3.5 pt-3 pb-5">
+<!-- 2. Intro Subtitle -->
+
+<!-- 3. 3-Column Compact Character Card Grid -->
+<div class="grid grid-cols-3 gap-2.5">
+<!-- Card 1: どん -->
+<button class="member-card group flex flex-col items-center p-2.5 shadow-sm hover:border-primary/50 hover:shadow-md active:scale-95 transition-all duration-200 bg-white/65 shadow-md rounded-3xl" onclick="selectMember(this, 'どん', '転太鼓舞')" type="button">
+<div class="w-16 h-16 rounded-full overflow-hidden bg-surface-container-low border-2 border-primary-fixed mb-2 shrink-0 group-hover:scale-105 transition-transform duration-200">
+<img class="w-full h-full object-cover" data-alt="A cute stylized 3D miniature illustration of a cheerful white rabbit drummer wearing a traditional Japanese indigo festival happi coat and red hachimaki headband, holding wooden bachi drumsticks. Soft sunlit outdoor lighting, warm cream washi paper and vermilion accents, charming toy-like diorama aesthetic matching a sunlit taiko plaza." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDo2kPHYjLjM9iYlVr1RzadQyaUnzR1F5Ex2k88azorGAj6corX9Zzni6l841AoCnwmpsRknN1p-nwHJctw64FMo8oRqH5OOTE_ygAQj3AGGa92fkMpkLCQCKV3mgq3TJ2lQqJl1Ljir4NgsC0FZOet5ksODye70hYaCC-Cg6Q58kM4Bx0sgGN59MMoo020iTlphSSPVEK2E8_GQIHWVbU6sNpU8PePOzZwqk_Ythn3oP1i96IZdkyj1VwgrhFNUKw">
+</div>
+<span class="font-headline font-bold text-xs text-on-surface tracking-tight truncate w-full text-center mb-1.5">
+              どん
+            </span>
+<span class="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-primary-fixed/70 text-primary border border-primary/20">
+              転太鼓舞
+            </span>
+</button>
+<!-- Card 2: まひまひ -->
+<button class="member-card group flex flex-col items-center p-2.5 shadow-sm hover:border-secondary/50 hover:shadow-md active:scale-95 transition-all duration-200 bg-white/65 rounded-3xl" onclick="selectMember(this, 'まひまひ', '鶴亀会')" type="button">
+<div class="w-16 h-16 rounded-full overflow-hidden bg-surface-container-low border-2 border-secondary-fixed mb-2 shrink-0 group-hover:scale-105 transition-transform duration-200">
+<img class="w-full h-full object-cover" data-alt="A cute stylized 3D miniature illustration of a friendly green turtle drummer wearing a traditional verdigris teal Japanese festival happi coat, holding wooden bachi drumsticks with a warm smile. Soft sunlit outdoor lighting, warm cream washi paper and teal accents, charming toy-like diorama aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBJSKTfxh_GxZqXkPZemoiN761-yY5dqrxsfjYxg_qbEz7ASqR4OHGUnykCoVpcEmrOqbErqH_tz61OkzuvXlsK9FWqE142eh9XecStMTVYB558-IgzQiEksKvHaLiGGg8UmyI_2LZgGvQQ3GoR7qbksc4Yg38-VXxdzs-YrRJx1ScbIcaYXAd-TrkABEL3b0LhskHpN0kp1PKYYzxjRzsbtX124rg3A7cv9JHYjuDuk77rCkWfQDUba1iY2dwPguU">
+</div>
+<span class="font-headline font-bold text-xs text-on-surface tracking-tight truncate w-full text-center mb-1.5">
+              まひまひ
+            </span>
+<span class="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-secondary-fixed/70 text-secondary border border-secondary/20">
+              鶴亀会
+            </span>
+</button>
+<!-- Card 3: はち -->
+<button class="member-card group flex flex-col items-center p-2.5 shadow-sm hover:border-primary/50 hover:shadow-md active:scale-95 transition-all duration-200 bg-white/65 ring-2 ring-primary rounded-3xl" onclick="selectMember(this, 'はち', '転太鼓舞')" type="button">
+<div class="w-16 h-16 rounded-full overflow-hidden bg-surface-container-low border-2 border-primary-fixed mb-2 shrink-0 group-hover:scale-105 transition-transform duration-200">
+<img class="w-full h-full object-cover" data-alt="A cute stylized 3D miniature illustration of an energetic white rabbit drummer wearing a vermilion and indigo Japanese festival happi coat, posing happily with wooden bachi drumsticks. Soft sunlit outdoor lighting, warm cream washi paper aesthetic, charming 3D diorama style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAjF3IFq-lBRXisn9qQWwAm1JY7TRVO4urzdIHYlBUpwlilEmRF32IhaO0Vquvunn7CQOh-570eNCCx5OfIukmMvCjMjgoZm3nh45zJczVG50m6quKzyEWKp-e5uzEugLN2TtvulPi2WRajipBvniClv7GhXeIy115mMwylhj7Afv7yjMsQuDgYadxDPmV8cxo9kqmC-v8V-WqGZzDl8IYY06nCeYZP3V420LwTDmQKtbK8kZ8ghP9jcXffeEIAlIU">
+</div>
+<span class="font-headline font-bold text-xs text-on-surface tracking-tight truncate w-full text-center mb-1.5">
+              はち
+            </span>
+<span class="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-primary-fixed/70 text-primary border border-primary/20">
+              転太鼓舞
+            </span>
+</button>
+<!-- Card 4: ぐっさん -->
+<button class="member-card group flex flex-col items-center p-2.5 shadow-sm hover:border-secondary/50 hover:shadow-md active:scale-95 transition-all duration-200 bg-white/65 rounded-3xl" onclick="selectMember(this, 'ぐっさん', '鶴亀会')" type="button">
+<div class="w-16 h-16 rounded-full overflow-hidden bg-surface-container-low border-2 border-secondary-fixed mb-2 shrink-0 group-hover:scale-105 transition-transform duration-200">
+<img class="w-full h-full object-cover" data-alt="A cute stylized 3D miniature illustration of a relaxed green turtle drummer wearing a traditional teal Japanese festival happi coat and headband, holding wooden taiko drumsticks. Soft sunlit outdoor lighting, warm cream washi paper and verdigris teal palette, charming 3D diorama style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAr6jXalBjofrJn94Ns5hcWCT_Wy4_KG1Dk2g6begPCr-rme8v1UAyXbB7aDEWEDAvjdY3VlI9N-tc2-6-FvK1cCtXZqufUdz7h_ejmx6fFobH2nBzovVKWXRHr-8O9ccnjxwOQoCpSEEmuxqOcmpsiDkBH35KY3B7zK8ZbmPzbsPCw72pOC8qG5iUVAe3shP_SiFlq_ld77rp6jBNA31sO0sFWxf5zop03o2pB6D9i-1pNYvIxJLTshCBpScn4Ol8">
+</div>
+<span class="font-headline font-bold text-xs text-on-surface tracking-tight truncate w-full text-center mb-1.5">
+              ぐっさん
+            </span>
+<span class="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-secondary-fixed/70 text-secondary border border-secondary/20">
+              鶴亀会
+            </span>
+</button>
+<!-- Card 5: 龍(ろん) -->
+<button class="member-card group flex flex-col items-center p-2.5 shadow-sm hover:border-primary/50 hover:shadow-md active:scale-95 transition-all duration-200 bg-white/65 rounded-3xl" onclick="selectMember(this, '龍(ろん)', '転太鼓舞')" type="button">
+<div class="w-16 h-16 rounded-full overflow-hidden bg-surface-container-low border-2 border-primary-fixed mb-2 shrink-0 group-hover:scale-105 transition-transform duration-200">
+<img class="w-full h-full object-cover" data-alt="A cute stylized 3D miniature illustration of a cool white rabbit drummer wearing dark sunglasses and a traditional indigo Japanese festival happi coat, holding wooden bachi drumsticks. Soft sunlit outdoor lighting, warm cream washi paper and vermilion accents, charming toy-like diorama aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA7EH1Y15v_eDpH_isyqdiDG90QEIZ8v6aOxUYbMTeMPszMwG88HZVn49zTl3BMyUdgP3387qs5g15UGZ73Ja52RX1ph0Kw1Z_UiHNTzBhm2kIHegbMg01jP1wTAWQ-0s3yawop4nQhau4NF3km1JwhJ08i8fPbYZk01u6vCm23AVAE1YNknUr9-JWuzNO3QBgBzyHnWrwyDHt65yVfqS4Tu-rMI-kxW2cwSKY7kWKei0Oo4g5CaOJBeUcKXPoyA7A">
+</div>
+<span class="font-headline font-bold text-xs text-on-surface tracking-tight truncate w-full text-center mb-1.5">
+              龍(ろん)
+            </span>
+<span class="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-primary-fixed/70 text-primary border border-primary/20">
+              転太鼓舞
+            </span>
+</button>
+<!-- Card 6: 勇魚 -->
+<button class="member-card group flex flex-col items-center p-2.5 shadow-sm hover:border-primary/50 hover:shadow-md active:scale-95 transition-all duration-200 bg-white/65 rounded-3xl" onclick="selectMember(this, '勇魚', '転太鼓舞')" type="button">
+<div class="w-16 h-16 rounded-full overflow-hidden bg-surface-container-low border-2 border-primary-fixed mb-2 shrink-0 group-hover:scale-105 transition-transform duration-200">
+<img class="w-full h-full object-cover" data-alt="A cute stylized 3D miniature illustration of a determined white rabbit drummer wearing a traditional Japanese festival happi coat with bold red accents, holding wooden taiko drumsticks. Soft sunlit outdoor lighting, warm cream washi paper aesthetic, charming 3D diorama style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCJj-MklqoAvvL7SjlnWEN25VkN_2nMsqKnKHp98zKvODOxmCimhWieX-9UDOhaJnxK4r4HdRr6QWE2p86zRUwdVtCkmrWHjC37_gWIj32Q7M9sZiPtm8vNZtPkexUJZyZF4XoOwBJ5Itmq3X9bMCY7ZLz36kFN1twQcReMxBj8vP3DCRI6ZjOInjweeyRD4y_AjoVGhb7DxMl6EDnUer7j4g66YKLT8o-rQHm9cFcmsL43hdN38RTJccCBNQP7dOI">
+</div>
+<span class="font-headline font-bold text-xs text-on-surface tracking-tight truncate w-full text-center mb-1.5">
+              勇魚
+            </span>
+<span class="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-primary-fixed/70 text-primary border border-primary/20">
+              転太鼓舞
+            </span>
+</button>
+<!-- Card 7: かくさん -->
+<button class="member-card group flex flex-col items-center p-2.5 shadow-sm hover:border-secondary/50 hover:shadow-md active:scale-95 transition-all duration-200 bg-white/65 rounded-3xl" onclick="selectMember(this, 'かくさん', '鶴亀会')" type="button">
+<div class="w-16 h-16 rounded-full overflow-hidden bg-surface-container-low border-2 border-secondary-fixed mb-2 shrink-0 group-hover:scale-105 transition-transform duration-200">
+<img class="w-full h-full object-cover" data-alt="A cute stylized 3D miniature illustration of a cheerful green turtle drummer wearing a traditional teal Japanese festival happi coat, smiling while holding wooden bachi drumsticks. Soft sunlit outdoor lighting, warm cream washi paper and verdigris teal palette, charming 3D diorama style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDBL5Jf_JfkGMcPsnWpNIqN8Rjg4ETmcGQW1fn-tZp2hJ_b9hvJ7RZGFLlRZs-oIyawQtAChS3m-frNd3yYkRS7A4D-xU34LjOaeuqg3ilAoPgSQpEZhoFK1jHdIDcKvvdtnTagbuKtHUmI8zmlYNeJcUl2fhIF7coiXCZ932HK0IZgWD2QipoZbVV2YI8R30uZFAYPqEz588430V8uZ9VzWa4yO48a7_VmjldH1Iq0qlWlLm0zgSyVT8V87KaJnPE">
+</div>
+<span class="font-headline font-bold text-xs text-on-surface tracking-tight truncate w-full text-center mb-1.5">
+              かくさん
+            </span>
+<span class="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-secondary-fixed/70 text-secondary border border-secondary/20">
+              鶴亀会
+            </span>
+</button>
+<!-- Card 8: 福 -->
+<button class="member-card group flex flex-col items-center p-2.5 shadow-sm hover:border-primary/50 hover:shadow-md active:scale-95 transition-all duration-200 bg-white/65 rounded-3xl" onclick="selectMember(this, '福', '転太鼓舞')" type="button">
+<div class="w-16 h-16 rounded-full overflow-hidden bg-surface-container-low border-2 border-primary-fixed mb-2 shrink-0 group-hover:scale-105 transition-transform duration-200">
+<img class="w-full h-full object-cover" data-alt="A cute stylized 3D miniature illustration of a joyful white rabbit drummer wearing a traditional Japanese festival happi coat with vermilion trim, holding wooden bachi drumsticks. Soft sunlit outdoor lighting, warm cream washi paper aesthetic, charming 3D diorama style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAAu2OF23oLB6JVgHrY9kb-smrqOgqipAJk7T_BXUWw6XHtzVOBSxEF71SZ6aoXgeQaY2MQQ0Bw68vUc3zuhbVuLk_N8oakC8y_eBvXDUYwyCJnIrlghyTK6h9YjAz275oyblVUsA4J3yFOtcKK0acUL7ukKLkGDdqOEW2xmfdW5mxh_CAZClrEF_4PcRMMx_NobHb90ugrwj6hzEbycpcXTgm5y19f_7l5CYEzbPAJ8bRFXrOrpUU9RWu2Ex3S644">
+</div>
+<span class="font-headline font-bold text-xs text-on-surface tracking-tight truncate w-full text-center mb-1.5">
+              福
+            </span>
+<span class="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-primary-fixed/70 text-primary border border-primary/20">
+              転太鼓舞
+            </span>
+</button>
+<!-- Card 9: ニキ -->
+<button class="member-card group flex flex-col items-center p-2.5 shadow-sm hover:border-secondary/50 hover:shadow-md active:scale-95 transition-all duration-200 bg-white/65 rounded-3xl" onclick="selectMember(this, 'ニキ', '鶴亀会')" type="button">
+<div class="w-16 h-16 rounded-full overflow-hidden bg-surface-container-low border-2 border-secondary-fixed mb-2 shrink-0 group-hover:scale-105 transition-transform duration-200">
+<img class="w-full h-full object-cover" data-alt="A cute stylized 3D miniature illustration of a lively green turtle drummer wearing a traditional teal Japanese festival happi coat and headband, holding wooden bachi drumsticks. Soft sunlit outdoor lighting, warm cream washi paper and verdigris teal palette, charming 3D diorama style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBjWeDi4T8gPIVYY7oXrWIL_Y75Y44iST2x80dY85Z4PiFLwWw98IQ6OQJsxtcswYtG1jQ2j7p4bcZHfaVIgqBPYpYd4VtkVJLQqLjs4fJgIgK5yvfK7GKKyMPLBxybie7NuS1S1vfuqIfuo10PkKalkA8WRQhNYPqfxHjO2wtF696mCj2ATV8u5jZ0ghYqqH8w7K6zLeKg9X-ML-y-doQ4E-xbq3TRMYS18NyyP2d-QCzZYlZPnhg9bQuaHDcQm_E">
+</div>
+<span class="font-headline font-bold text-xs text-on-surface tracking-tight truncate w-full text-center mb-1.5">
+              ニキ
+            </span>
+<span class="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-secondary-fixed/70 text-secondary border border-secondary/20">
+              鶴亀会
+            </span>
+</button>
+</div>
+</div>
+<!-- Subtle Toast Feedback -->
+<div class="pointer-events-none transition-all duration-200 absolute bottom-4 left-1/2 -translate-x-1/2 px-3.5 py-1.5 rounded-full bg-on-surface/90 text-surface text-xs font-medium shadow-lg whitespace-nowrap opacity-0 translate-y-2" id="toast">メニューへ戻ります</div>
+</main>
+</div>
+<script>
+    let toastTimeout;
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.remove('opacity-0', 'translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', 'translate-y-2');
+      }, 2000);
+    }
+
+    function selectMember(el, name, group) {
+      document.querySelectorAll('.member-card').forEach(card => {
+        card.classList.remove('ring-2', 'ring-primary', 'ring-secondary');
+      });
+      if (group === '転太鼓舞') {
+        el.classList.add('ring-2', 'ring-primary');
+      } else {
+        el.classList.add('ring-2', 'ring-secondary');
+      }
+      showToast(`${name}（${group}）のプロフィールを開きます`);
+    }
+
+    function handleAction(message) {
+      showToast(message);
+    }
+  </script>
+
+
+
+
+</body></html>
