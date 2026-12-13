@@ -1,4 +1,10 @@
-import { useEffect, useState } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type PointerEvent as ReactPointerEvent,
+} from 'react';
 import type {
   AccessorySlot,
   CharacterAccessoriesConfig,
@@ -44,6 +50,10 @@ interface CharacterCustomizerPanelProps {
   onTogglePreviewPlay: () => void;
   /** 프리뷰 캐릭터를 좌/우로 회전하거나 정면으로 되돌리는 콜백 */
   onRotatePreview: (deltaRadians: number | 'reset') => void;
+  /** 모바일 바텀 시트 접힘 여부 */
+  isSheetCollapsed: boolean;
+  /** 모바일 바텀 시트 접힘 상태 변경 콜백 */
+  onSheetCollapsedChange: (collapsed: boolean) => void;
   /** 꾸미기 패널 닫기 콜백 */
   onClose: () => void;
 }
@@ -74,6 +84,7 @@ const NOSE_IDS: readonly FaceNoseStyle[] = FACE_NOSE_OPTIONS;
 const MOUTH_IDS: readonly FaceMouthStyle[] = FACE_MOUTH_OPTIONS;
 const EYEBROW_IDS: readonly FaceEyebrowStyle[] = FACE_EYEBROW_OPTIONS;
 const CHEEK_IDS: readonly FaceCheekStyle[] = FACE_CHEEK_OPTIONS;
+const SHEET_PEEK_HEIGHT_PX = 78;
 
 /**
  * 실시간 3D 캐릭터 커스터마이징 패널 컴포넌트 (Stitch 하단/우측 플로팅 드로어 적용)
@@ -87,12 +98,28 @@ export function CharacterCustomizerPanel({
   isPreviewPlaying,
   onTogglePreviewPlay,
   onRotatePreview,
+  isSheetCollapsed,
+  onSheetCollapsedChange,
   onClose,
 }: Readonly<CharacterCustomizerPanelProps>) {
   const { lang, t } = useI18n();
   const [activeTab, setActiveTab] = useState<CustomizerTab>('group');
   const [copyFeedback, setCopyFeedback] = useState<string | null>(null);
   const [accCopyFeedback, setAccCopyFeedback] = useState<string | null>(null);
+  // 모바일 바텀 시트의 실시간 드래그 위치를 추적하는 상태
+  const [dragOffsetY, setDragOffsetY] = useState<number | null>(null);
+  const drawerRef = useRef<HTMLElement>(null);
+  const sheetDragRef = useRef<{
+    pointerId: number;
+    startY: number;
+    startCollapsed: boolean;
+    maxCollapsePx: number;
+    moved: boolean;
+  } | null>(null);
+  const stageRotateRef = useRef<{
+    pointerId: number;
+    lastX: number;
+  } | null>(null);
 
   // ESC 키로 꾸미기 패널 닫기
   useEffect(() => {
@@ -175,6 +202,96 @@ export function CharacterCustomizerPanel({
   // 슬라이더 우측 수치 표시를 위한 포맷 헬퍼 (배율은 %, 오프셋은 정수)
   const formatScalePct = (scale: number) => `${Math.round(scale * 100)}%`;
 
+  /**
+   * 3D 프리뷰 배경을 손가락/마우스로 좌우 드래그해 캐릭터를 360° 회전시키는 핸들러
+   */
+  const handleStagePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    event.currentTarget.setPointerCapture(event.pointerId);
+    stageRotateRef.current = {
+      pointerId: event.pointerId,
+      lastX: event.clientX,
+    };
+  };
+
+  const handleStagePointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const drag = stageRotateRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    const deltaX = event.clientX - drag.lastX;
+    drag.lastX = event.clientX;
+    if (Math.abs(deltaX) > 0) {
+      onRotatePreview(deltaX * 0.012);
+    }
+  };
+
+  const handleStagePointerUp = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const drag = stageRotateRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+    stageRotateRef.current = null;
+  };
+
+  /**
+   * 모바일 바텀 시트 상단 손잡이를 드래그하거나 탭해 드로어를 내리고 올리는 핸들러
+   */
+  const handleGrabberPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (window.innerWidth >= 768) return;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    const drawerHeight = drawerRef.current?.offsetHeight ?? 360;
+    const maxCollapsePx = Math.max(drawerHeight - SHEET_PEEK_HEIGHT_PX, 120);
+    sheetDragRef.current = {
+      pointerId: event.pointerId,
+      startY: event.clientY,
+      startCollapsed: isSheetCollapsed,
+      maxCollapsePx,
+      moved: false,
+    };
+    setDragOffsetY(isSheetCollapsed ? maxCollapsePx : 0);
+  };
+
+  const handleGrabberPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const drag = sheetDragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    const deltaY = event.clientY - drag.startY;
+    if (Math.abs(deltaY) > 6) {
+      drag.moved = true;
+    }
+    const baseOffset = drag.startCollapsed ? drag.maxCollapsePx : 0;
+    const clampedOffset = Math.min(Math.max(baseOffset + deltaY, 0), drag.maxCollapsePx);
+    setDragOffsetY(clampedOffset);
+  };
+
+  const handleGrabberPointerUp = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const drag = sheetDragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+    const deltaY = event.clientY - drag.startY;
+    sheetDragRef.current = null;
+    setDragOffsetY(null);
+
+    // 단순 탭이면 접기/펼치기를 반전하고, 드래그면 방향과 거리 기준으로 스냅
+    if (!drag.moved) {
+      onSheetCollapsedChange(!drag.startCollapsed);
+      return;
+    }
+    if (!drag.startCollapsed && deltaY > 48) {
+      onSheetCollapsedChange(true);
+    } else if (drag.startCollapsed && deltaY < -36) {
+      onSheetCollapsedChange(false);
+    }
+  };
+
+  const handleGrabberKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (window.innerWidth >= 768) return;
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      onSheetCollapsedChange(!isSheetCollapsed);
+    }
+  };
+
   return (
     <div
       className="customizer-overlay"
@@ -182,6 +299,15 @@ export function CharacterCustomizerPanel({
       role="dialog"
       aria-label={t('customizer.dialogAria')}
     >
+      {/* 3D 프리뷰 빈 공간 좌우 드래그(터치 스와이프)로 캐릭터 360° 회전 */}
+      <div
+        className="customizer-stage-drag"
+        onPointerDown={handleStagePointerDown}
+        onPointerMove={handleStagePointerMove}
+        onPointerUp={handleStagePointerUp}
+        onPointerCancel={handleStagePointerUp}
+      />
+
       {/* 상단 3D 캐릭터 회전 & 연주 포즈 플로팅 컨트롤 */}
       <div className="customizer-preview-controls">
         <div className="customizer-rotate-group">
@@ -217,9 +343,28 @@ export function CharacterCustomizerPanel({
       </div>
 
       {/* 반투명 화지 커스터마이징 드로어 (모바일: 하단 둥근 시트 / PC: 우측 플로팅 카드) */}
-      <aside className="customizer-drawer">
-        {/* 상단 바텀 시트 그래버 핸들 */}
-        <div className="customizer-grabber-wrap" aria-hidden="true">
+      <aside
+        ref={drawerRef}
+        className={`customizer-drawer ${isSheetCollapsed ? 'is-collapsed' : ''} ${dragOffsetY !== null ? 'is-dragging' : ''}`}
+        style={
+          dragOffsetY !== null
+            ? { transform: `translateY(${dragOffsetY}px)` }
+            : undefined
+        }
+      >
+        {/* 상단 바텀 시트 그래버 핸들 (모바일 터치 드래그/탭으로 시트 접기·펼치기) */}
+        <div
+          className="customizer-grabber-wrap"
+          role="button"
+          tabIndex={0}
+          aria-expanded={!isSheetCollapsed}
+          aria-label={t('customizer.title')}
+          onPointerDown={handleGrabberPointerDown}
+          onPointerMove={handleGrabberPointerMove}
+          onPointerUp={handleGrabberPointerUp}
+          onPointerCancel={handleGrabberPointerUp}
+          onKeyDown={handleGrabberKeyDown}
+        >
           <div className="customizer-grabber" />
         </div>
 

@@ -38,6 +38,8 @@ interface PlayerProps {
   customizeRotationOffset: number;
   /** 꾸미기 프리뷰 중 연주('play') 포즈 테스트 여부 */
   isCustomizePlaying: boolean;
+  /** 모바일 꾸미기 하단 시트가 접혀 있는지 여부 (접히면 캐릭터 중심 확대) */
+  isCustomizeSheetCollapsed: boolean;
   /** 플레이어가 현재 참가 중인 NPC 합주 정보 (미참가 시 null) */
   joinedEnsemble: NearbyEnsembleInfo | null;
   /** 합주 참가 중 이동 입력(WASD/조이스틱)이 들어오면 자연스럽게 참가 종료하는 콜백 */
@@ -79,6 +81,7 @@ export function Player({
   isCustomizing,
   customizeRotationOffset,
   isCustomizePlaying,
+  isCustomizeSheetCollapsed,
   joinedEnsemble,
   onLeaveEnsemble,
   playerKakegoe,
@@ -168,8 +171,15 @@ export function Player({
 
       const isMobilePortrait = state.size.width < 768;
       if (isMobilePortrait) {
-        desiredCameraPosRef.current.set(px, py + 1.05, pz + 3.15);
-        desiredLookAtRef.current.set(px, py + 0.36, pz);
+        if (isCustomizeSheetCollapsed) {
+          // 메뉴바를 아래로 접었을 때는 화면 전체를 활용해 캐릭터를 크게 확대
+          desiredCameraPosRef.current.set(px, py + 1.05, pz + 2.95);
+          desiredLookAtRef.current.set(px, py + 0.68, pz);
+        } else {
+          // 메뉴바가 펼쳐져 있을 때는 상단 열린 영역에 발끝·허리 타이코·귀까지 모두 담기도록 여유 구도 유지
+          desiredCameraPosRef.current.set(px, py + 1.22, pz + 4.05);
+          desiredLookAtRef.current.set(px, py + 0.28, pz);
+        }
       } else {
         desiredCameraPosRef.current.set(px + 0.62, py + 1.12, pz + 2.75);
         desiredLookAtRef.current.set(px + 0.62, py + 0.72, pz);

@@ -12,6 +12,7 @@
     "bodyColor": "#f6f5f1",
     "accentColor": "#f7b5c4",
     "happiTexture": "/textures/happi/happi_tentaikomai.png",
+    "happiModelPath": "/models/characters/char_happi_base.glb",
     "bodyModelPath": "/models/characters/char_body_rabbit.glb"
   },
   {
@@ -27,6 +28,7 @@
     "bodyColor": "#93c572",
     "accentColor": "#4b7b43",
     "happiTexture": "/textures/happi/happi_tsurukamekai.webp",
+    "happiModelPath": "/models/characters/char_happi_turtle.glb",
     "bodyModelPath": "/models/characters/char_body_turtle.glb"
   }
 ]

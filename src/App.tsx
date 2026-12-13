@@ -257,10 +257,11 @@ export function App() {
     loadOrCreateGuestAppearance()
   );
 
-  // 캐릭터 꾸미기 모드 상태 (열림 여부, 3D 회전 각도, 연주 포즈 테스트)
+  // 캐릭터 꾸미기 모드 상태 (열림 여부, 3D 회전 각도, 연주 포즈 테스트, 모바일 시트 접힘)
   const [isCustomizing, setIsCustomizing] = useState(false);
   const [customizeRotationOffset, setCustomizeRotationOffset] = useState(0);
   const [isCustomizePlaying, setIsCustomizePlaying] = useState(false);
+  const [isCustomizeSheetCollapsed, setIsCustomizeSheetCollapsed] = useState(false);
 
   // 화면 진입 및 세분화 소리·볼륨 설정 상태
   const [hasEntered, setHasEntered] = useState(false);
@@ -675,6 +676,7 @@ export function App() {
           isCustomizing={isCustomizing}
           customizeRotationOffset={customizeRotationOffset}
           isCustomizePlaying={isCustomizePlaying}
+          isCustomizeSheetCollapsed={isCustomizeSheetCollapsed}
           joinedEnsemble={activeJoinedEnsemble}
           playerKakegoe={playerKakegoe}
           activeInstrument={activeInstrument}
@@ -1086,9 +1088,12 @@ export function App() {
             isPreviewPlaying={isCustomizePlaying}
             onTogglePreviewPlay={() => setIsCustomizePlaying((prev) => !prev)}
             onRotatePreview={handleRotateCustomizePreview}
+            isSheetCollapsed={isCustomizeSheetCollapsed}
+            onSheetCollapsedChange={setIsCustomizeSheetCollapsed}
             onClose={() => {
               setIsCustomizing(false);
               setIsCustomizePlaying(false);
+              setIsCustomizeSheetCollapsed(false);
             }}
           />
         )}

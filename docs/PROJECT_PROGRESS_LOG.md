@@ -1,6 +1,6 @@
 # Taiko World (`P.Taiko`) 프로젝트 진행 현황 & 날짜별 개발 로그
 
-> 최종 정리일: `2026-12-08`
+> 최종 정리일: `2026-12-13`
 > 이 문서는 Google Gemini 등 AI 분석 도구에 프로젝트 전체 맥락과 개발 진행 상태를 전달하기 위해 날짜별 이력, 현재 코드/데이터/에셋 현황, 남은 과제를 구조화한 요약 문서입니다.
 
 ---
@@ -11,7 +11,7 @@
 - **기술 스택**:
   - **프론트엔드 / 3D**: Vite + TypeScript + React / Three.js + `@react-three/fiber` + `@react-three/drei` + `@react-three/postprocessing`
   - **오디오**: Web Audio API (`src/systems/audioManager.ts`, 사전 디코딩 + 합성음 폴백)
-  - **배포**: Vercel (GitHub 연동 자동 배포, `vercel.json`)
+  - **배포**: Vercel (GitHub 연동 자동 배포, `vercel.json`, `https://taikotenteko.vercel.app`)
 - **핵심 아키텍처 원칙**:
   1. **데이터와 코드 분리**: 공간·악기·멤버·곡·테마·다국어를 `src/data/*.json` 및 `src/locales/*.json`에 정의하고, Google Sheets CSV 실시간 로더(`scheduleSheetLoader.ts`, `memberSheetLoader.ts`)와 연동
   2. **5-레이어 모듈식 캐릭터**: 단체별 종족 바디 + 공통 하피 + 2D `CanvasTexture` 얼굴 + 헤어 + 장착 악기
@@ -20,7 +20,7 @@
 
 ---
 
-## 2. 날짜별 주요 작업 이력 (`2026-11-20` ~ `2026-12-08`)
+## 2. 날짜별 주요 작업 이력 (`2026-11-20` ~ `2026-12-13`)
 
 ### `2026-11-20` (Day 1) — 프로젝트 초기 세팅 & 3D 프로토타입
 - `bc94c3d` `feat: 프로젝트 초기 세팅 및 잔디 광장 3D 프로토타입 구성`
@@ -79,17 +79,32 @@
   - **실제 서클 정보 반영**: 인스타그램(`@tenteko_1015`)·長岡造形大学(`nagaoka-id.ac.jp`) 링크 및 압축된 QR 이미지(`/images/tenteko_1015_qr.png`, 445×512 · 167KB) 연결 후 `origin/main` 푸시 및 Vercel 자동 배포 트리거
   - **변천사 아카이브 확장 (`docs/history/README.md`)**: `v8`(`a35aebe`), `v9`(`4e64c69`), `v10`(`5e9afc9`) `1280×800` 비교 스크린샷 및 상세 기록 추가
 
+### `2026-12-13` (Day 9) — 거북이 3D 바디/하피 · 공통 바치 · 5종 모션 & 2-소켓 연동
+- **신규/업데이트 캐릭터·하피·바치 `.glb` 5종 반영 (`public/models/`)**:
+  - 토끼 바디(`char_body_rabbit.glb`, 40본, `321.8KB`) & 토끼 전용 하피(`char_happi_base.glb`, 40본, `27.5KB`) 업데이트
+  - 거북이 바디(`char_body_turtle.glb`, 35본, 등껍질 포함, `277.4KB`) & 거북이 전용 하피(`char_happi_turtle.glb`, 35본, 츠루카메카이 체크무늬 내장 `Mat_Happi`, `24.5KB`) 신규 탑재
+  - 공통 나무 북채(`inst_bachi.glb`, `0.34m`, `7.1KB`) 탑재
+- **웹 로더 & 애니메이션 고도화 (`SkinnedCharacterGlb.tsx`, `Character.tsx`, `groups.json`)**:
+  - 종족별 하피 분기(`happiModelPath`) 및 `bone.name` 기반 스켈레톤 매칭(토끼 40본 / 거북이 35본)
+  - 5종 클립(`walk`, `idle`, `play_onehand`, `play_twohand`, `happy`, 0.2초 크로스페이드) 및 `Mat_Face` 원본 `roughness` 보존(`#93c572` 거북이 얼굴 이음새 제거)
+  - 어깨북 2-소켓 전환 및 바치 표시 규칙 고도화:
+    - `oki` · `shaku_2` · `shaku_4`: 항상 `Socket_Instrument_Hip_L` 고정 + `play_onehand` + 오른손 바치 1개
+    - `shaku_6`: 평소(`idle`/`walk`/`happy`) `Socket_Instrument_Hip_L`에 매고 다니다가 대기자세(`ready_1~3`)·연주(`play`) 시 `Socket_Instrument_Chest`로 이동 + `play_twohand` + 양손 바치 2개
+    - `paranku`: 이동/대기/연주 전체에서 오른손(`Socket_Hand_R`) 바치 1개 상시 표시 + 연주 시 `play_onehand`
+
 ---
 
 ## 3. 현재 에셋 & 데이터 파일 현황
 
 ### 3D 모델 & 이미지 (`public/`)
 - **캐릭터 (`public/models/characters/`)**:
-  - `char_body_rabbit.glb`, `char_happi_base.glb`, `hair_hachimaki.glb`
+  - `char_body_rabbit.glb`, `char_happi_base.glb`, `char_body_turtle.glb`, `char_happi_turtle.glb`, `hair_hachimaki.glb`
 - **악기 & 받침대 (`public/models/instruments/`)**:
-  - `inst_shaku_2.glb`, `inst_shaku_4.glb`, `inst_shaku_6.glb`, `inst_oki.glb`
+  - `inst_bachi.glb`, `inst_shaku_2.glb`, `inst_shaku_4.glb`, `inst_shaku_6.glb`, `inst_oki.glb`
   - `inst_shime.glb`, `inst_taiko_nagado.glb`
   - `stand_shaku_2.glb`, `stand_shaku_4.glb`, `stand_shaku_6.glb`, `stand_shime.glb`, `stand_oosueashi.glb`
+- **텍스처 (`public/textures/happi/`)**:
+  - `happi_tentaikomai.png`, `happi_tsurukamekai.png`, `tex_rabbit_skin.png`, `tex_turtle_skin.png`, `tex_face_rabbit_default.png`, `tex_face_turtle_default.png`
 - **테마 소품 (`public/models/themes/`)**:
   - `prop_xmas_tree.glb`
 - **이미지 (`public/images/`)**:
@@ -107,6 +122,6 @@
 1. **체험존 및 손 악기 3D 에셋 추가 제작/교체**:
    - 체험존 거치형: `inst_chu.glb` (`中太鼓`), `inst_odaiko.glb` (`大太鼓` 전용), `inst_hira.glb` (`平太鼓`)
    - 캐릭터 장착용: `inst_paranku.glb`, `inst_chappa.glb` 등
-   - 캐릭터 바디·모션: 토끼 연주 모션(`play_strong`, `play_weak`), `鶴亀会` 거북이 바디(`char_body_turtle.glb`), 추가 헤어 파츠
+   - 캐릭터 파츠·모션: 추가 헤어 파츠 및 곡별 합주 시작 대기자세(`ready_1~3`, 현재 코드 폴백)
    - 공간·랜드마크: 원형 잔디 공원(`space_park_grass.glb`), 단체 아지트 2종(`hideout_tentaikomai.glb`, `hideout_tsurukamekai.glb`)
 2. **실제 콘텐츠 마감**: 실제 타이코 타격음 MP3 녹음본(`public/audio/taiko/`) 교체, 멤버 캐릭터 일러스트(`.webp`) 제작/배치, 모바일 10MB 로딩 및 실기 프레임 최종 점검

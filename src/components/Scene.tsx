@@ -57,6 +57,8 @@ interface SceneProps {
   customizeRotationOffset: number;
   /** 꾸미기 프리뷰 중 연주('play') 포즈 테스트 여부 */
   isCustomizePlaying: boolean;
+  /** 모바일 꾸미기 시트가 접혀 있는지 여부 (접히면 카메라 확대) */
+  isCustomizeSheetCollapsed: boolean;
   /** 플레이어가 현재 함께 참가 중인 NPC 합주 정보 (미참가 시 null) */
   joinedEnsemble: NearbyEnsembleInfo | null;
   /** 합주 참가 중 플레이어 머리 위에 띄울 추임새 텍스트 */
@@ -105,6 +107,7 @@ export function Scene({
   isCustomizing,
   customizeRotationOffset,
   isCustomizePlaying,
+  isCustomizeSheetCollapsed,
   joinedEnsemble,
   playerKakegoe,
   activeInstrument,
@@ -298,6 +301,7 @@ export function Scene({
         isCustomizing={isCustomizing}
         customizeRotationOffset={customizeRotationOffset}
         isCustomizePlaying={isCustomizePlaying}
+        isCustomizeSheetCollapsed={isCustomizeSheetCollapsed}
         joinedEnsemble={joinedEnsemble}
         onLeaveEnsemble={onLeaveEnsemble}
         playerKakegoe={playerKakegoe}

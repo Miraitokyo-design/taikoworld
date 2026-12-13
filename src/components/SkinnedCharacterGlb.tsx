@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { MutableRefObject } from 'react';
 import { createPortal, useFrame } from '@react-three/fiber';
 import { useAnimations, useGLTF } from '@react-three/drei';
@@ -25,10 +25,7 @@ import type {
   TaikoGroupConfig,
 } from '../types/content';
 import type { PlayerAction } from '../types/world';
-import {
-  CharacterChestInstrument,
-  CharacterHairPart,
-} from './Character';
+import { CharacterHairPart } from './Character';
 import { CharacterAccessoryPart } from './CharacterAccessoryPart';
 import { GlbModel, useAssetAvailability } from './GlbModel';
 import { resolveActiveAccessories } from '../utils/characterAppearance';
@@ -73,16 +70,49 @@ function getInstrumentModelUrl(instrument: EquippedInstrumentId): string | undef
 }
 
 /**
- * GLB에 아직 'walk' 클립만 있고 'idle' 또는 'play' 클립이 없을 때,
- * T-포즈(양팔 수평 벌림)나 제자리 걸음 대신 자연스러운 차렷 대기('idle')와
- * 양팔 연주('play') 클립을 Rigify 본 구조에 맞춰 자동 생성하는 보조 함수
+ * 장착 악기가 한손 연주형(허리 소켓), 양손 연주형(가슴 소켓), 기타 손악기인지 구분하는 헬퍼
+ * - 한손 연주형(`oki`, `shaku_2`, `shaku_4`) -> Socket_Instrument_Hip_L + play_onehand + 오른손 바치 1개
+ * - 양손 연주형(`shaku_6`) -> 대기/이동 시 Socket_Instrument_Hip_L, 준비/연주 시 Socket_Instrument_Chest + play_twohand + 양손 바치 2개
+ */
+function getDrumPlayStyle(
+  instrument: EquippedInstrumentId
+): 'onehand' | 'twohand' | 'other' {
+  if (instrument === 'oki' || instrument === 'shaku_2' || instrument === 'shaku_4') {
+    return 'onehand';
+  }
+  if (instrument === 'shaku_6') {
+    return 'twohand';
+  }
+  return 'other';
+}
+
+/**
+ * `Socket_Instrument_Hip_L`에 매는 어깨북의 크기별 로컬 위치 보정 테이블 (단위: m)
+ * - 한손 연주형(`oki`, `shaku_4`, `shaku_2`): 평소와 연주 모두 허리(Hip_L)에 매므로 상시 적용
+ * - 양손 연주형(`shaku_6`): 평소(Hip_L)일 때만 적용하고 연주·대기(Chest) 때는 `[0, 0, 0]` 사용
+ * - `Socket_Instrument_Hip_L` 로컬 축 기준 `-Y`는 아래 방향, `-Z`는 몸통 안쪽(밀착) 방향
+ */
+const HIP_SHOULDER_DRUM_OFFSETS: Partial<
+  Record<EquippedInstrumentId, [number, number, number]>
+> = {
+  oki: [0, -0.07, -0.02], // 아래로 7cm + 몸통 쪽으로 2cm
+  shaku_6: [0, -0.08, -0.02], // 아래로 8cm + 몸통 쪽으로 2cm
+  shaku_4: [0, -0.09, -0.04], // 아래로 9cm + 몸통 쪽으로 4cm
+  shaku_2: [0, -0.11, -0.08], // 아래로 11cm + 몸통 쪽으로 8cm
+};
+
+/**
+ * GLB에 아직 일부 클립이 빠졌을 때 T-포즈 대신 자연스러운 차렷 대기('idle')와
+ * 연주('play') 클립을 Rigify 본 구조에 맞춰 자동 생성하는 보조 함수
  */
 function buildFallbackAnimationClips(
   rootScene: Object3D,
   existingClips: AnimationClip[]
 ): AnimationClip[] {
   const hasIdle = existingClips.some((c) => /^idle$/i.test(c.name));
-  const hasPlay = existingClips.some((c) => /^play(_strong|_weak)?$/i.test(c.name));
+  const hasPlay = existingClips.some((c) =>
+    /^play(_twohand|_onehand|_strong|_weak)?$/i.test(c.name)
+  );
   const hasReady1 = existingClips.some((c) => /^ready_1$/i.test(c.name));
   const hasReady2 = existingClips.some((c) => /^ready_2$/i.test(c.name));
   const hasReady3 = existingClips.some((c) => /^ready_3$/i.test(c.name));
@@ -306,10 +336,11 @@ function buildFallbackAnimationClips(
 /**
  * Blender에서 제작한 뼈대(Armature) 포함 캐릭터 GLB를 불러와 5-레이어 모듈화를 자동 연결하는 컴포넌트
  * - SkeletonUtils.clone을 사용해 여러 NPC가 같은 토끼/거북이 GLB를 써도 뼈대가 서로 꼬이지 않습니다.
- * - char_body_rabbit.glb(바디)와 char_happi_base.glb(하피 의상)가 분리되어 있을 때 동일한 40개 DEF-* 뼈대에 자동 결합합니다.
- * - useAnimations로 Blender Action 클립(idle, walk, play_strong, play_weak)을 0.2초 크로스페이드로 부드럽게 전환합니다.
- * - Mat_Face 머티리얼에는 2D CanvasTexture 얼굴을, Mat_Happi 머티리얼에는 단체 하피 텍스처/색상을 자동 연결합니다.
- * - Socket_Head / Socket_Instrument_Chest / Socket_Hand_L / Socket_Hand_R 소켓을 찾아 헤어·악기·북채 GLB를 자동 장착합니다.
+ * - 토끼(40본: char_body_rabbit + char_happi_base)와 거북이(35본: char_body_turtle + char_happi_turtle)의
+ *   하피 스켈레톤은 본 이름(bone.name) 기준으로 자동 매칭해 결합합니다.
+ * - useAnimations로 Blender Action 클립(idle, walk, play_onehand, play_twohand, happy)을 0.2초 크로스페이드로 전환합니다.
+ * - Mat_Face 머티리얼에는 2D CanvasTexture 얼굴을(원래 roughness 유지), Mat_Happi 머티리얼에는 내장/외부 텍스처를 연결합니다.
+ * - 6개 소켓(Head, Instrument_Chest, Instrument_Hip_L, Hand_L, Hand_R, Back)에 헤어·악기·북채 GLB를 부착합니다.
  */
 export function SkinnedCharacterGlb({
   bodyUrl,
@@ -320,11 +351,14 @@ export function SkinnedCharacterGlb({
   actionRef,
   headLookYawRef,
   walkSpeedScaleRef,
-}: SkinnedCharacterGlbProps) {
+}: Readonly<SkinnedCharacterGlbProps>) {
   const wrapperRef = useRef<Group>(null);
   const bachiLeftRef = useRef<Group>(null);
   const bachiRightRef = useRef<Group>(null);
   const currentHeadYawRef = useRef(0);
+  // 2척·4척·沖(onehand)는 항상 허리(Hip_L), 6척(twohand)은 평소 허리(Hip_L) -> 연주·대기자세에만 가슴(Chest)으로 이동
+  const [isPlayPose, setIsPlayPose] = useState(false);
+  const lastIsPlayPoseRef = useRef(false);
 
   // 1) 바디 GLB 및(존재 시) 공통 하피 의상 GLB 로드 & 동일한 뼈대(Skeleton)로 결합
   const gltfResult = useGLTF(happiUrl ? [bodyUrl, happiUrl] : [bodyUrl]);
@@ -356,7 +390,8 @@ export function SkinnedCharacterGlb({
       }
     });
 
-    // char_happi_base.glb가 분리되어 있다면 SkinnedMesh를 복제해 baseScene의 동일 이름 Bone들에 바인딩
+    // 분리된 하피 GLB(char_happi_base / char_happi_turtle)의 SkinnedMesh를 복제해
+    // 바디(토끼 40본 / 거북이 35본)의 동일 이름(bone.name) Bone들에 바인딩
     if (happiGltf && !hasBuiltInHappi) {
       const clonedHappiScene = cloneSkinnedScene(happiGltf.scene);
       const happiMeshes: SkinnedMesh[] = [];
@@ -383,7 +418,7 @@ export function SkinnedCharacterGlb({
     return { clonedScene: baseScene, mergedAnimations: clips };
   }, [bodyGltf.animations, bodyGltf.scene, happiGltf]);
 
-  // 2) Blender Action 클립 바인딩 (idle, walk, play_strong, play_weak, ready_1~3)
+  // 2) Blender Action 클립 바인딩 (walk, idle, play_onehand, play_twohand, happy, ready_1~3)
   const { actions } = useAnimations(mergedAnimations, clonedScene);
   const currentClipRef = useRef<string | null>(null);
   const bouncePhaseRef = useRef(Math.random() * Math.PI * 2);
@@ -400,7 +435,7 @@ export function SkinnedCharacterGlb({
   // 3) 단체 하피 외부 텍스처 파일 존재 여부 확인 (public/textures/happi/*.webp)
   const hasHappiTexture = useAssetAvailability(group.happiTexture);
 
-  // 4) Blender 내 소켓(Empty 또는 Bone) 탐색 — 머리/귀/팔소매/등 본 포함
+  // 4) Blender 내 6개 소켓 및 머리/귀/팔소매 본 탐색
   const sockets = useMemo(() => {
     const findSocket = (name: string): Object3D | null =>
       clonedScene.getObjectByName(name) ?? null;
@@ -408,6 +443,7 @@ export function SkinnedCharacterGlb({
     return {
       head: findSocket('Socket_Head'),
       chest: findSocket('Socket_Instrument_Chest'),
+      hipL: findSocket('Socket_Instrument_Hip_L'),
       handL: findSocket('Socket_Hand_L'),
       handR: findSocket('Socket_Hand_R'),
       back: findSocket('Socket_Back'),
@@ -472,7 +508,8 @@ export function SkinnedCharacterGlb({
       const matNameLower = original.name.toLowerCase();
       const meshNameLower = meshName.toLowerCase();
 
-      // Layer 3: 얼굴 앞면 슬롯(Mat_Face) -> 피부 배경색 2D CanvasTexture 연결 + Mat_Skin과 동일한 림라이트·roughness(0.78)로 경계 이음새 제거
+      // Layer 3: 얼굴 앞면 슬롯(Mat_Face) -> 피부 배경색 2D CanvasTexture 연결
+      // (Blender 원본 roughness(예: 거북이 0.76)는 덮어쓰지 않고 그대로 유지해 피부 재질과 광택 이질감 방지)
       if (matNameLower === 'mat_face' || meshNameLower === 'mat_face') {
         const cloned = original.clone();
         if (cloned instanceof MeshStandardMaterial) {
@@ -480,8 +517,6 @@ export function SkinnedCharacterGlb({
           cloned.color.set('#ffffff');
           cloned.transparent = false;
           cloned.alphaTest = 0;
-          // Mat_Skin(roughness: 0.78)과 동일한 재질·림라이트 셰이더를 적용해 턱 아래/볼 경계 명암 차이를 없앰
-          cloned.roughness = 0.78;
           applyRimLightToMaterial(cloned);
           cloned.needsUpdate = true;
         }
@@ -530,32 +565,65 @@ export function SkinnedCharacterGlb({
 
   const hairUrl = getHairModelUrl(appearance.hair);
   const instrumentUrl = getInstrumentModelUrl(appearance.equippedInstrument);
-  const isChestInstrument =
-    appearance.equippedInstrument === 'shaku_2' ||
-    appearance.equippedInstrument === 'shaku_4' ||
-    appearance.equippedInstrument === 'shaku_6' ||
-    appearance.equippedInstrument === 'oki';
+  const drumPlayStyle = getDrumPlayStyle(appearance.equippedInstrument);
+  const isShoulderDrum = drumPlayStyle === 'onehand' || drumPlayStyle === 'twohand';
+  // 어깨북 2-소켓 분기:
+  // - oki, shaku_2, shaku_4: 항상 왼쪽 허리(Hip_L) 고정
+  // - shaku_6: 평소(idle/walk/happy)는 왼쪽 허리(Hip_L), 연주/대기자세(ready_1~3/play)일 때만 가슴 앞(Chest)으로 이동
+  const drumSocket =
+    drumPlayStyle === 'onehand'
+      ? sockets.hipL ?? sockets.chest
+      : drumPlayStyle === 'twohand'
+        ? isPlayPose
+          ? sockets.chest
+          : sockets.hipL ?? sockets.chest
+        : null;
+  // 한손 연주형(oki, shaku_2, shaku_4)은 연주 때도 허리(Hip_L) 보정 유지, 양손 연주형(shaku_6)은 가슴(Chest) 연주 시 원점(0,0,0) 사용
+  const useHipOffset =
+    drumPlayStyle === 'onehand' || (drumPlayStyle === 'twohand' && !isPlayPose);
+  const shoulderDrumPosition: [number, number, number] = useHipOffset
+    ? (HIP_SHOULDER_DRUM_OFFSETS[appearance.equippedInstrument] ?? [0, 0, 0])
+    : [0, 0, 0];
   const isDualHandInstrument = appearance.equippedInstrument === 'chappa';
   const isLeftHandInstrument = appearance.equippedInstrument === 'paranku';
 
-  // 6) 매 프레임 행동 상태(actionRef)에 따라 0.2초 크로스페이드 애니메이션 + 시선/어깨북 팔 간격/미세 탄력감 구동
+  // 6) 매 프레임 행동 상태(actionRef)에 따라 0.2초 크로스페이드 애니메이션 + 시선/어깨북 팔 간격/바치 표시 구동
   useFrame((_, rawDelta) => {
     const delta = Math.min(rawDelta, 0.05);
     const action = actionRef.current;
+    const nextIsPlayPose =
+      action === 'play' ||
+      action === 'ready_1' ||
+      action === 'ready_2' ||
+      action === 'ready_3';
 
-    // 상태별 우선순위 클립 탐색 (Blender 액션 또는 자동 합성 클립과 매칭)
+    // 상태가 바뀔 때만 React state를 갱신해 불필요한 리렌더 없이 6척(shaku_6) 소켓을 Hip_L ↔ Chest로 전환
+    if (nextIsPlayPose !== lastIsPlayPoseRef.current) {
+      lastIsPlayPoseRef.current = nextIsPlayPose;
+      setIsPlayPose(nextIsPlayPose);
+    }
+
+    // oki, shaku_2, shaku_4, paranku는 한손 연주 모션(play_onehand), shaku_6 등은 양손 연주 모션(play_twohand)
+    const usesOneHandMotion =
+      drumPlayStyle === 'onehand' || appearance.equippedInstrument === 'paranku';
+
+    // 상태별 우선순위 클립 탐색 (Blender 5종 클립: walk, idle, play_onehand, play_twohand, happy)
     const desiredCandidates =
       action === 'walk'
         ? ['walk', 'Walk']
-        : action === 'play'
-          ? ['play_strong', 'play_weak', 'play', 'Play']
-          : action === 'ready_1'
-            ? ['ready_1', 'Ready_1', 'idle', 'Idle']
-            : action === 'ready_2'
-              ? ['ready_2', 'Ready_2', 'idle', 'Idle']
-              : action === 'ready_3'
-                ? ['ready_3', 'Ready_3', 'idle', 'Idle']
-                : ['idle', 'Idle'];
+        : action === 'happy'
+          ? ['happy', 'Happy', 'idle', 'Idle']
+          : action === 'play'
+            ? usesOneHandMotion
+              ? ['play_onehand', 'play_twohand', 'play', 'Play']
+              : ['play_twohand', 'play_onehand', 'play', 'Play']
+            : action === 'ready_1'
+              ? ['ready_1', 'Ready_1', 'idle', 'Idle']
+              : action === 'ready_2'
+                ? ['ready_2', 'Ready_2', 'idle', 'Idle']
+                : action === 'ready_3'
+                  ? ['ready_3', 'Ready_3', 'idle', 'Idle']
+                  : ['idle', 'Idle'];
 
     let nextClipName: string | null = null;
     for (const candidate of desiredCandidates) {
@@ -609,8 +677,8 @@ export function SkinnedCharacterGlb({
         action === 'walk' ? 0.45 + 0.55 * speedScale : 1;
     }
 
-    // 왼쪽 허리(+X)에 카츠기 어깨북을 메고 있을 때는 캐릭터 왼팔(DEF-upper_arm.L)을 살짝 바깥으로 벌려 북과 겹치지 않게 보정
-    if (sockets.leftUpperArm && isChestInstrument && action !== 'play') {
+    // 왼쪽 허리(Hip_L)에 어깨북을 매고 대기/걷기 중일 때는 왼팔을 살짝 벌려 북과 겹침 완화
+    if (sockets.leftUpperArm && isShoulderDrum && !nextIsPlayPose) {
       sockets.leftUpperArm.rotateZ(-0.22);
     }
 
@@ -659,18 +727,19 @@ export function SkinnedCharacterGlb({
       );
     }
 
-    // 연주 중 또는 대기자세 중 타이코 계열 악기일 때만 양손 소켓의 북채(바치) 표시 (차파·미장착 제외)
+    // 소켓의 북채(바치) 표시 규칙
+    // - onehand(oki, shaku_2, shaku_4): 대기자세/연주 시 오른손(Socket_Hand_R)에만 바치 1개 표시
+    // - paranku: 왼손에 북을 들고 있으므로 이동/대기/연주 전체에서 오른손(Socket_Hand_R)에 바치 1개 상시 표시
+    // - twohand(shaku_6): 대기자세/연주 시 양손(Socket_Hand_L, Socket_Hand_R) 모두 바치 표시
     const usesBachi =
       appearance.equippedInstrument !== 'none' &&
       appearance.equippedInstrument !== 'chappa';
-    const isHoldingBachiAction =
-      action === 'play' ||
-      action === 'ready_1' ||
-      action === 'ready_2' ||
-      action === 'ready_3';
-    const showBachi = isHoldingBachiAction && usesBachi;
-    if (bachiLeftRef.current) bachiLeftRef.current.visible = showBachi;
-    if (bachiRightRef.current) bachiRightRef.current.visible = showBachi;
+    const isParanku = appearance.equippedInstrument === 'paranku';
+    const isSingleRightHandBachi = drumPlayStyle === 'onehand' || isParanku;
+    const showRightBachi = usesBachi && (nextIsPlayPose || isParanku);
+    const showLeftBachi = usesBachi && nextIsPlayPose && !isSingleRightHandBachi;
+    if (bachiLeftRef.current) bachiLeftRef.current.visible = showLeftBachi;
+    if (bachiRightRef.current) bachiRightRef.current.visible = showRightBachi;
   });
 
   // 아직 GLB 파일이 준비되지 않은 소형 손 악기/북채용 임시 메쉬
@@ -678,6 +747,14 @@ export function SkinnedCharacterGlb({
     <mesh position={[0, 0, 0.14]} rotation={[Math.PI / 2, 0, 0]}>
       <cylinderGeometry args={[0.02, 0.024, 0.34, 6]} />
       <meshStandardMaterial color="#e8c891" roughness={0.7} />
+    </mesh>
+  );
+
+  // 어깨북 GLB 로드 실패/대기 시 표시할 원점(0,0,0) 기준 임시 북 도형
+  const shoulderDrumFallback = (
+    <mesh rotation={[0, 0, Math.PI / 2]}>
+      <cylinderGeometry args={[0.16, 0.16, 0.18, 16]} />
+      <meshStandardMaterial color="#a85a2b" roughness={0.72} />
     </mesh>
   );
 
@@ -738,14 +815,14 @@ export function SkinnedCharacterGlb({
         );
       })}
 
-      {/* Layer 5: 어깨북(尺 2·4·6, 沖) + 대각선 어깨 끈 -> Socket_Instrument_Chest([0, 0.56, 0.24])에 포털 부착 */}
-      {sockets.chest &&
-        isChestInstrument &&
+      {/* Layer 5: 어깨북(한손 沖·尺2·尺4 -> Hip_L 고정, 양손 尺6 -> 평소 Hip_L / 연주·대기 Chest 전환, 평소 크기별 위치 보정) */}
+      {drumSocket &&
+        instrumentUrl &&
         createPortal(
-          <group position={[0, -0.56, -0.24]}>
-            <CharacterChestInstrument instrument={appearance.equippedInstrument} />
+          <group position={shoulderDrumPosition}>
+            <GlbModel url={instrumentUrl} rimLight fallback={shoulderDrumFallback} />
           </group>,
-          sockets.chest
+          drumSocket
         )}
 
       {/* Layer 5: 왼손 휴대 악기(パーランクー) -> Socket_Hand_L */}

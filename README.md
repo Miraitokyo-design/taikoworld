@@ -1,9 +1,21 @@
 # Taiko World (P.Taiko)
 
-지역 타이코 서클 **P.Taiko**의 3D 가상공간 웹사이트입니다.  
-방문자가 따뜻한 저폴리 3D 잔디 공원을 돌아다니며 직접 타이코(돈/카)를 체험하고, 멤버·연주 일정·서클 문의를 구경할 수 있도록 만들고 있습니다.
+지역 타이코 서클 **P.Taiko** (`転太鼓舞` · `鶴亀会`)의 3D 가상공간 웹사이트입니다.  
+방문자가 따뜻한 저폴리 플로팅 아일랜드 3D 광장을 돌아다니며 직접 타이코(돈/카)를 체험하고, 멤버·연주 일정·서클 문의를 구경할 수 있습니다.
 
-상세 기획과 개발 규칙은 [TAIKO_WORLD_PLAN.md](./TAIKO_WORLD_PLAN.md)와 [AGENTS.md](./AGENTS.md)를 참고하세요.
+- **배포 주소**: https://taikotenteko.vercel.app
+- **주요 구현 기능**:
+  - 토끼(40본)·거북이(35본) 모듈식 GLB 캐릭터, 전용 하피, 2D 표정 커스터마이징 및 6소켓 악기/바치 전환
+  - 14곡 다층 구전보 악보 · 직접 작곡 스튜디오, NPC 합주 난입(`E`), 한/일 실시간 다국어 전환
+  - Stitch 모바일 디자인 시스템(`.stitch/DESIGN.md`) 기반 11개 UI 화면 및 Google Sheets 실시간 일정/멤버 연동
+
+### 문서 바로가기
+- 전체 기획서 & 스키마: [TAIKO_WORLD_PLAN.md](./TAIKO_WORLD_PLAN.md)
+- AI 협업 및 개발 규칙: [AGENTS.md](./AGENTS.md)
+- 3D 에셋·소켓·모션 규격서: [docs/ASSET_MODULAR_GUIDE.md](./docs/ASSET_MODULAR_GUIDE.md)
+- 문구·시트·테마 수정 가이드: [docs/CONTENT_EDIT_GUIDE.md](./docs/CONTENT_EDIT_GUIDE.md)
+- 날짜별 개발 진행 로그: [docs/PROJECT_PROGRESS_LOG.md](./docs/PROJECT_PROGRESS_LOG.md)
+- 버전별 UI/3D 변천사 아카이브: [docs/history/README.md](./docs/history/README.md)
 
 ---
 

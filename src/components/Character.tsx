@@ -275,8 +275,13 @@ export const Character = memo(function Character({
 
   // public/models/characters/char_body_rabbit.glb 또는 char_body_turtle.glb 존재 여부 자동 감지
   const hasBodyGlb = useAssetAvailability(group.bodyModelPath);
-  // public/models/characters/char_happi_base.glb 공통 하피 의상 GLB 존재 여부 자동 감지
-  const hasHappiGlb = useAssetAvailability('/models/characters/char_happi_base.glb');
+  // 종족에 맞는 전용 하피 GLB(토끼: char_happi_base.glb, 거북이: char_happi_turtle.glb) 존재 여부 자동 감지
+  const happiModelPath =
+    group.happiModelPath ??
+    (species === 'turtle'
+      ? '/models/characters/char_happi_turtle.glb'
+      : '/models/characters/char_happi_base.glb');
+  const hasHappiGlb = useAssetAvailability(happiModelPath);
 
   // 애니메이션 제어용 3D 그룹 ref
   const bodyGroupRef = useRef<Group>(null);
@@ -797,9 +802,9 @@ export const Character = memo(function Character({
       <ModelErrorBoundary fallback={placeholderCharacter}>
         <Suspense fallback={placeholderCharacter}>
           <SkinnedCharacterGlb
-            key={hasHappiGlb ? 'with-happi' : 'body-only'}
+            key={`${group.bodyModelPath}:${hasHappiGlb ? happiModelPath : 'body-only'}`}
             bodyUrl={group.bodyModelPath}
-            happiUrl={hasHappiGlb ? '/models/characters/char_happi_base.glb' : undefined}
+            happiUrl={hasHappiGlb ? happiModelPath : undefined}
             group={group}
             appearance={appearance}
             faceTexture={faceResources.texture}

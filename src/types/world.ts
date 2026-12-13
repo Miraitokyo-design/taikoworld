@@ -153,7 +153,7 @@ export type EnsemblePhase = 'cooldown' | 'gathering' | 'ready' | 'playing';
  * 플레이어의 현재 행동 상태
  * - 추후 멀티플레이 동기화나 애니메이션 연결 시 그대로 확장합니다.
  */
-export type PlayerAction = 'idle' | 'walk' | EnsembleReadyPose | 'play';
+export type PlayerAction = 'idle' | 'walk' | EnsembleReadyPose | 'play' | 'happy';
 
 /**
  * 현재 공원에서 진행 중인 NPC 합주 근처에 플레이어가 다가가 참가할 수 있을 때 전달되는 정보

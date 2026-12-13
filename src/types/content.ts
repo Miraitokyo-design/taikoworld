@@ -220,6 +220,8 @@ export interface TaikoGroupConfig {
   bodyColor: string;
   /** 포인트 색상 (토끼 귀 안쪽 / 거북이 등껍질 등) */
   accentColor: string;
+  /** 단체 공통 3D 法被(하피) GLB 경로 (미지정 시 종족 기본 하피 사용) */
+  happiModelPath?: string;
   /** 추후 실제 3D 하피 GLB에 입힐 512px 텍스처 경로 */
   happiTexture: string;
   /** 추후 실제 종족 바디 GLB 경로 */

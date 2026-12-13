@@ -3480,6 +3480,19 @@ input[type='range'].washi-slider::-moz-range-thumb {
   z-index: 42;
 }
 
+.customizer-stage-drag {
+  position: fixed;
+  inset: 0;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+  z-index: 0;
+}
+
+.customizer-stage-drag:active {
+  cursor: grabbing;
+}
+
 .customizer-preview-controls {
   position: fixed;
   top: 16px;
@@ -3491,6 +3504,7 @@ input[type='range'].washi-slider::-moz-range-thumb {
   flex-wrap: wrap;
   gap: 8px;
   pointer-events: none;
+  z-index: 2;
 }
 
 .customizer-rotate-group {
@@ -3551,19 +3565,27 @@ input[type='range'].washi-slider::-moz-range-thumb {
   overflow: hidden;
   pointer-events: auto;
   touch-action: pan-y;
+  z-index: 3;
 }
 
 .customizer-grabber-wrap {
   width: 100%;
   display: flex;
   justify-content: center;
-  padding: 4px 0 8px;
+  padding: 8px 0 10px;
   flex-shrink: 0;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+
+.customizer-grabber-wrap:active {
+  cursor: grabbing;
 }
 
 .customizer-grabber {
-  width: 40px;
-  height: 4px;
+  width: 44px;
+  height: 5px;
   border-radius: var(--radius-pill);
   background: var(--stitch-outline-variant);
 }
@@ -3933,9 +3955,19 @@ input[type='range'].washi-slider::-moz-range-thumb {
     width: auto;
     max-width: 448px;
     margin: 0 auto;
-    height: min(54dvh, 460px);
+    height: min(44dvh, 380px);
     border-radius: var(--radius-xl);
     padding: 6px 14px calc(12px + env(safe-area-inset-bottom));
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+  }
+
+  .customizer-drawer.is-dragging {
+    transition: none;
+  }
+
+  .customizer-drawer.is-collapsed {
+    transform: translateY(calc(100% - 78px - env(safe-area-inset-bottom)));
   }
 
   .bottom-perimeter-actions {

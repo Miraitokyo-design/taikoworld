@@ -64,10 +64,10 @@
 ### ② 서클 소개 · 링크 · QR 이미지 (`src/data/circle.json`)
 - `name`, `tagline`, `description`, `practiceInfo`: 서클 소개 문구와 연습 시간
 - `links`: 인스타그램 주소와 대학교 홈페이지 주소(`https://...`로 시작)
-- `instagramQr` / `siteQr`: 각각 `public/images/instagram-qr.png`, `public/images/site-qr.png`에 이미지 파일을 넣으면 자동으로 표시됩니다.
+- `instagramQr` / `siteQr`: 각각 `public/images/tenteko_1015_qr.png`, `public/images/site-qr.png`에 이미지 파일을 넣으면 자동으로 표시됩니다.
 
 ### ③ 단체 설정 (`src/data/groups.json`) & 단체 소개글 (`src/data/taikoGuide.json`)
-- **`groups.json`**: 단체의 표시 이름(`name`), 동물 종족(`rabbit` / `turtle`), 공통 `法被` 색상(`happiColor`, `happiBorderColor`), 텍스처 경로 관리
+- **`groups.json`**: 단체의 표시 이름(`name`), 동물 종족(`rabbit` / `turtle`), 공통 `法被` 색상(`happiColor`, `happiBorderColor`), 텍스처 경로 및 종족별 3D 모델 경로(`bodyModelPath`, `happiModelPath`) 관리
 - **`taikoGuide.json`**: `localGroups` 안의 단체 소개 문단과 `instruments` 안의 각 타이코 설명 문구 관리
 - *(3D 아지트 간판 이름까지 바꾸려면 `src/data/spaces.json`의 `hideouts[].name`도 함께 맞춰주세요.)*
 

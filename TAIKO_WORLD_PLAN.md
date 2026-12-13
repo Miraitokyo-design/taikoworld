@@ -5,9 +5,10 @@
 방문자가 동물의 숲·포코피아 같은 **저폴리(폴리곤 수가 적어 가볍고 아기자기한)·따뜻한 스타일**의 3D 가상공간을 귀여운 동물 캐릭터로 돌아다니며 다음을 경험할 수 있다.
 
 - **연주 일정 & 멤버 확인**: 화면 상단의 가장 빠른 일정 배너와 구글 시트 CSV 실시간 연동 캘린더·멤버 도감 제공
-- **타이코 체험 · 합주 참가 · 다층 레이어 악보/작곡**: 잔디 공원의 북을 직접 두드리고, 산책하다 모여 합주하는 NPC 옆에서 **`E` 키/버튼으로 함께 합주 참가**, 18개 악기 트랙 악보 감상 및 직접 작곡 체험
+- **타이코 체험 · 합주 참가 · 다층 레이어 악보/작곡**: 잔디 공원의 북을 직접 두드리고, 산책하다 모여 합주하는 NPC 옆에서 **`E` 키/버튼으로 함께 합주 참가**, 15개 악기 트랙 악보 감상 및 직접 작곡 체험
 - **멤버·지역 단체 구경**: NPC 근접 상호작용(고개 돌림·걷기 감속·프로필 카드)과 좌/우 지역 단체 아지트(転太鼓舞·鶴亀会 등) 소개 → 서클 소개·체험/가입 문의·인스타/사이트 공유 QR로 연결
 - **운영자 일괄 시즌 테마 & 기본 배경 선택**: 크리스마스(산타·트리·캐롤 합주), 졸업식, 입학식, 오봉, 여름 등 시즌 분위기와 사용자가 고를 수 있는 기본 배경 테마 지원
+- **한/일 실시간 다국어 전환 & 모바일 최적화 UI**: 기본 일본어(`ja`) 및 한국어(`ko`) 실시간 전환과 Stitch 디자인 시스템("Translucent Washi · Sumi · Shu") 기반 모바일 친화적 UI 제공
 
 ### 핵심 타겟 & 방문자 동선 (CTA, 최종 유도 행동)
 - **주요 방문자**: 지역 주민, 공연 관객, 타이코 체험/입부에 관심 있는 학생·일반인
@@ -18,32 +19,32 @@
 ## 2. 목표 기능 구성 (현재 구현 기준 + 확장 구조)
 
 ### 공간 & 이동
-- **원형 잔디 공원 광장** (반지름 9m, 스폰 `[0, 0, 3.6]`): 나무·꽃이 소박하게 배치된 밝고 가벼운 야외 공간
+- **플로팅 아일랜드형 원형 잔디 공원 광장** (반지름 9m, 스폰 `[0, 0, 3.6]`): 나무·꽃·테마 소품이 배치된 밝고 가벼운 야외 공간 + 후처리(DoF/Bloom/Vignette/ACES ToneMapping) 및 시즌별 조명/트리 연출
 - **지역 타이코 단체 아지트**: 입장 시 바라보는 방향의 앞쪽 좌/우에 배치 (`転太鼓舞`, `鶴亀会` — `spaces.json`으로 확장 가능), 가까이 다가가면 `[! E]` 말풍선으로 해당 단체 소개 바로 열기
 - **카메라 & 이동**: 쿼터뷰(부드러운 추적 카메라) + 모바일 플로팅 가상 조이스틱(터치·드래그) + PC `WASD`/방향키(한글 입력 상태 대응) 및 바닥 클릭 이동
 
 ### 모듈식 동물 캐릭터 & 게스트 커스터마이징
 - **단체 ↔ 동물 종족 고정 구조**: 각 지역 타이코 단체마다 고유 동물 캐릭터 종족과 공통 `法被(하피)` 의상을 가짐
-  - `転太鼓舞` (조형대학) → **토끼(`rabbit`)** + 오렌지·블랙 계열 공통 `法被` *(3D 바디·하피·하치마키 GLB 투입 완료)*
-  - `鶴亀会` (기술대학) → **거북이(`turtle`)** + 네이비 계열 공통 `法被` *(현재 임시 로우폴리 모델 적용, 추후 거북이 GLB 교체 예정)*
-  - *(추후 새 단체 추가 시 `groups.json`에 종족·하피 설정만 추가해 확장 가능)*
+  - `転太鼓舞` (조형대학) → **토끼(`rabbit`)** + 오렌지·블랙 계열 공통 `法被` *(`char_body_rabbit.glb` 40본 · `char_happi_base.glb` 40본 · 하치마키 GLB 투입 완료)*
+  - `鶴亀会` (기술대학) → **거북이(`turtle`)** + 남청색·체크무늬 계열 공통 `法被` *(`char_body_turtle.glb` 35본·등껍질 포함 · `char_happi_turtle.glb` 35본 체크무늬 내장 투입 완료)*
+  - *(추후 새 단체 추가 시 `groups.json`에 종족·바디·하피 설정만 추가해 확장 가능)*
 - **게스트 입장 & 자동 저장**:
   - **첫 입장**: 복잡한 생성 화면 없이 **랜덤 커스터마이징된 캐릭터로 즉시 월드 진입**
   - **재방문**: 커스터마이징 결과가 브라우저 `localStorage`에 자동 저장되어 다음 접속 시 기존 캐릭터 그대로 유지
   - **언제든 꾸미기**: 화면 하단 `[🎨 꾸미기]` 버튼(3D 클로즈업 + 360° 회전·연주 포즈 미리보기)으로 원하는 단체(종족 + `法被`), 2D 얼굴(눈·코·입 모양/크기/간격/위치 + 볼터치), 헤어 스타일, 좋아하는 타이코 장비 선택 및 **`[📋 시트용 얼굴코드 복사]`** 지원
 - **2D 캔버스(`CanvasTexture`) 얼굴 시스템**:
-  - 3D 얼굴 메쉬 폴리곤을 늘리지 않고 `256×256px` 2D 캔버스에 눈·코·입·볼터치를 합성해 `Mat_Face` 머티리얼(피부색 `#f6f5f1` 배경 일체화)에 투영
+  - 3D 얼굴 메쉬 폴리곤을 늘리지 않고 `256×256px` 2D 캔버스에 눈·코·입·볼터치를 합성해 `Mat_Face` 머티리얼(토끼 `#f6f5f1` · 거북이 `#93c572` 피부색 일체화 + 원본 `roughness` 보존)에 투영
   - 자동 눈 깜빡임 + 상태별 표정 변화(`idle`, `play`, `happy`) 구현
 - **스킨드 GLB 애니메이션 로더 (`SkinnedCharacterGlb.tsx`)**:
-  - Blender Rigify 공통 40본(`DEF-*`) 기반 `SkeletonUtils.clone` 복제 + `char_happi_base.glb` 자동 스켈레톤 결합 + `0.2초` 크로스페이드
-  - `walk` 클립만 있을 때도 멈췄을 때 자연스러운 차렷 숨쉬기(`idle`)·양팔 타격(`play`) 포즈를 자동 보완(실제 `play_strong`/`play_weak` 클립 추가 시 자동 전환)
+  - Blender Rigify 기반(`DEF-*` 본 이름 `bone.name` 매칭) `SkeletonUtils.clone` 복제 + 종족별 하피(`happiModelPath` — 토끼 40본 `char_happi_base.glb` / 거북이 35본 `char_happi_turtle.glb`) 자동 스켈레톤 결합 + `0.2초` 크로스페이드
+  - 5종 모션 클립(`walk`, `idle`, `play_onehand`, `play_twohand`, `happy`) 및 6소켓 기반 어깨북/바치 분기(`oki`·`shaku_2`·`shaku_4`: `Socket_Instrument_Hip_L` + `play_onehand` + 오른손 바치 1개 / `shaku_6`: 평소 `Hip_L` ↔ 연주·대기자세 `Chest` 자동 이동 + `play_twohand` + 양손 바치 2개 / `paranku`: 오른손 바치 상시 표시 + `play_onehand`) 지원
 
 ### NPC 멤버 · 근접 반응 · 합주 난입 참가 시스템
-- 각 멤버는 구글 시트 `멤버` 탭(실패 시 `members.json` 폴백)에서 불러온 소속 단체, 2D 얼굴, 헤어, 장비 악기, 연주 가능 곡(`playableSongs`)을 보유
+- 기본 12명(`members.json`) 또는 구글 시트 `멤버` 탭(실패 시 `members.json` 폴백)에서 불러온 소속 단체, 2D 얼굴, 헤어, 장비 악기, 연주 가능 곡(`playableSongs`)을 보유
 - 자유 랜덤 산책 중 **플레이어가 3.2m 안으로 가까이 오면** NPC가 살짝 고개(`DEF-spine.006`)를 돌리고 걸음 속도와 걷기 모션 배율을 자연스럽게 늦춤(최저 38%)
 - 공통 연주 가능 곡을 가진 NPC들이 최소 합주 인원(3명 이상)만큼 모이면 같은 방향을 바라보고 자동 합주 + 추임새 텍스트(`それ！`, `はっ`, `ちょいさ〜！`) 연출
 - **합주 난입 참가**: 합주 중인 NPC 그룹 근처로 가면 **`E` 키 또는 하단 버튼으로 함께 나란히 서서 합주에 참가** 가능 (`F/J` 돈, `D/K` 카, `Space` 추임새)
-- NPC 가까이 접근 시 `[! E]` 말풍선 → 미니 프로필 카드 열기/닫기 (캐릭터 일러스트, `타이코력 / 학년·졸업 정보`, 연주 가능 곡 칩)
+- NPC 가까이 접근 시 `[! E]` 말풍선 → 미니 프로필 카드 열기 (캐릭터 일러스트, `타이코력 / 학년·졸업 정보`, 연주 가능 곡 칩) — 상단 원형 `←` / `✕` 버튼으로 메뉴 이동 및 닫기 통일
 
 ### 타이코 체험 · 보유 악기 분류 · 다층 레이어 악보/작곡기
 - **직접 타이코 체험 (받침대 거치형 4종)**: 왼편 타이코 체험존에 배치된 거치형 타이코(`大`, `中`, `締め`, `平`) 근처에서 `[🥁 연주하기]` 또는 `Space`로 진입 → 북 중앙(`돈`, `F/J`)·테두리(`카`, `D/K`) 멀티터치/키보드 연주
@@ -59,16 +60,16 @@
   - **⑨ 금속 타악기 3종 & 연출 소품 2종**: 양 단체 공통 **`チャッパ`**(캐릭터 장착 가능)·**`ジャンガラ`**·**`チキ`**, 転太鼓舞 **`鈴`**·**`うちわ`**
 - **다층 레이어 구전보 악보 (`taikoTracks.json`, `songs.json`)**:
   - 지원 트랙 15종: `fue`, `shime`, `shaku_2`, `shaku_4`, `shaku_6`, `oki`, `hira`, `chu`, `odaiko`, `taru`, `paranku`, `chappa`, `jangara`, `chiki`, `suzu`
-  - 레이어별 볼륨 조절·음소거, 강약 기호(`f` 강하게, `p` 약하게, `<` 점점 크게, `>` 점점 작게), 재생 바 이동 + 가로 자동 스크롤, `localStorage` 직접 작곡 저장 + 6레이어 크리스마스 캐롤(`song_carol_taiko`) 등 4곡 수록
+  - 레이어별 볼륨 조절·음소거, 강약 기호(`f` 강하게, `p` 약하게, `<` 점점 크게, `>` 점점 작게), 재생 바 이동 + 가로 자동 스크롤, `localStorage` 직접 작곡 저장 + 6레이어 크리스마스 캐롤(`song_carol_taiko`) 등 **14곡 수록**
 
 ### 시즌 · 이벤트 테마 (운영자 일괄 배포) & 기본 배경 테마 (사용자 선택)
 - **운영자 일괄 시즌 테마 (`themes.json`)**: 사용자가 임의로 바꾸지 않고, 제작자가 `themes.json`의 `activeOverride` 지정 또는 달력 날짜(`dateRange`)에 맞춰 배포하면 모든 사용자에게 일괄 적용 (`christmas`, `winter`, `graduation`, `entrance`, `summer`, `obon`)
 - **사용자 기본 배경 테마 (`worldEnvironments.json`)**: 메뉴에서 `🌿 잔디 공원`, `🏯 연습실`, `❄️ 눈오는 들판`, `🌇 노을 광장` 중 방문자가 자유롭게 변경 가능
 
-### 정보 UI · 메뉴 · 오디오 · 손쉬운 문구 수정
-- **통합 메뉴바**: 연주 일정(구글 시트 캘린더), 멤버 도감(카드 그리드), 곡 정보/악보·작곡기, 타이코 종류 & 지역 단체 소개, 서클 소개(대학/인스타 링크 + **인스타 QR · 사이트 공유 QR 나란히 2칸**), 기본 배경 테마, 소리 볼륨 슬라이더 — 모든 하위 창에서 `[← 메뉴]` 복귀 지원
+### 정보 UI · 메뉴 · 오디오 · 한/일 다국어 전환
+- **Stitch 디자인 시스템 & 통합 메뉴바**: `.stitch/DESIGN.md`("Translucent Washi · Sumi · Shu") 기반 11개 모바일/반응형 화면 전면 적용 — 연주 일정(구글 시트 캘린더), 멤버 도감(카드 그리드), 곡 정보/악보·작곡기, 타이코 종류 & 지역 단체 소개(**지역 단체 탭 우선 노출**), 서클 소개(대학/인스타 링크 + **인스타 QR · 사이트 공유 QR 나란히 2칸**), 기본 배경 테마, 소리 볼륨 슬라이더 — 모든 하위 창에서 상단 `←` / `✕` 복귀 지원
 - **소리 설정 세분화**: `[🥁 직접 연주 소리]`와 `[👥 NPC 합주 소리]` 각각 **0% ~ 100% 볼륨 슬라이더 + 음소거 토글** + 모달/연주 모드 진입 시 NPC 합주 볼륨 자동 축소(덕킹 20%)
-- **문구/데이터 손쉬운 수정**: UI 문구(`siteTexts.json`), 서클(`circle.json`), 단체(`groups.json`), 멤버·일정(구글 시트)을 코드 수정 없이 편집 가능 ([`docs/CONTENT_EDIT_GUIDE.md`](./docs/CONTENT_EDIT_GUIDE.md) 참고)
+- **다국어 & 손쉬운 데이터 수정**: `I18nContext.tsx` + `src/locales/*.json`(`ui.json`, `taikoGuide.json`, `content.json`) 기반 일본어(`ja`, 기본) ↔ 한국어(`ko`) 실시간 전환 및 서클(`circle.json`), 단체(`groups.json`), 멤버·일정(구글 시트)을 코드 수정 없이 편집 가능 ([`docs/CONTENT_EDIT_GUIDE.md`](./docs/CONTENT_EDIT_GUIDE.md) 참고)
 
 ---
 
@@ -108,11 +109,12 @@
 
 ## 5. 기술 스택
 - **프론트엔드**: Vite + TypeScript + React
-- **3D 엔진**: Three.js + React Three Fiber (`@react-three/fiber`) + drei (`@react-three/drei`)
+- **3D 엔진**: Three.js + React Three Fiber (`@react-three/fiber`) + drei (`@react-three/drei`) + postprocessing (`@react-three/postprocessing`)
 - **오디오**: Web Audio API (사전 디코딩 + 악기별 합성 폴백 + 멀티채널 게인 분리)
 - **3D 에셋**: Blender → **GLB(glTF 2.0)**, Draco 압축 ([`docs/ASSET_MODULAR_GUIDE.md`](./docs/ASSET_MODULAR_GUIDE.md) 규격 준수)
+- **다국어(i18n)**: `I18nContext.tsx` + `src/locales/*.json` (`ja` 기본 / `ko` 전환, `npm run i18n:review` 자동 검수)
 - **구글 시트 실시간 연동**: Google Sheets 웹 게시 CSV (`VITE_SCHEDULE_CSV_URL` 일정, `VITE_MEMBERS_CSV_URL` 멤버 — 실패 시 로컬 JSON 자동 폴백)
-- **배포**: **Vercel** (GitHub `main` 푸시 시 자동 배포, OG 태그 포함)
+- **배포**: **Vercel** (GitHub `main` 푸시 시 자동 배포, `https://taikotenteko.vercel.app`, OG 태그 포함)
 - **상태관리**: React 기본 State + `localStorage`
 
 ---
@@ -126,32 +128,40 @@ taikoworld/
 ├─ package.json
 ├─ vite.config.ts
 ├─ .env.example                     # 구글 시트 CSV URL(일정·멤버) 환경변수 예시
+├─ .stitch/
+│  └─ DESIGN.md                      # Stitch 모바일 UI 디자인 시스템 (Washi · Sumi · Shu)
 ├─ docs/
 │  ├─ ASSET_MODULAR_GUIDE.md        # Blender 3D 에셋·Rigify 뼈대·모듈화 규격서
-│  └─ CONTENT_EDIT_GUIDE.md         # 코드 수정 없는 문구·시트·테마 편집 가이드
+│  ├─ CONTENT_EDIT_GUIDE.md         # 코드 수정 없는 문구·시트·테마 편집 가이드
+│  ├─ PROJECT_PROGRESS_LOG.md       # 날짜별 진행 현황 & 에셋/로드맵 요약 로그
+│  ├─ TRANSLATION_REVIEW.md         # 일본어/한국어 번역 자동 검수표
+│  └─ history/README.md             # v1~v10 버전별 비교 스크린샷 아카이브
 ├─ public/
 │  ├─ models/                       # 배포용 GLB (characters/, instruments/, spaces/, props/, themes/)
-│  ├─ textures/                     # happi/ (단체별 512px 하피 텍스처)
-│  ├─ images/                       # characters/ (멤버 일러스트), faces/, og/, instagram-qr.png, site-qr.png
+│  ├─ textures/                     # happi/ (단체별 512px 하피·피부·기본 얼굴 텍스처)
+│  ├─ images/                       # characters/ (멤버 일러스트), faces/, og/, tenteko_1015_qr.png, site-qr.png
 │  └─ audio/taiko/                  # 악기·음별 mp3
 ├─ src/
 │  ├─ main.tsx
 │  ├─ App.tsx
+│  ├─ styles/tokens.css             # Washi · Sumi · Shu 디자인 토큰 CSS
+│  ├─ i18n/                         # I18nContext.tsx, localizeData.ts
+│  ├─ locales/                      # ui.json, taikoGuide.json, content.json (ja/ko 병렬 사전)
 │  ├─ components/
 │  │  ├─ Scene.tsx, Space.tsx, Player.tsx, Npc.tsx, NpcGroup.tsx
-│  │  ├─ Character.tsx, SkinnedCharacterGlb.tsx, Taiko.tsx, GroupHideout.tsx
-│  │  ├─ ThemeProps.tsx, ThemeWeather.tsx, DestinationMarker.tsx, GlbModel.tsx
+│  │  ├─ Character.tsx, SkinnedCharacterGlb.tsx, CharacterAccessoryPart.tsx, Taiko.tsx, GroupHideout.tsx
+│  │  ├─ ThemeProps.tsx, ThemeWeather.tsx, VolumetricLightBeams.tsx, WorldPostProcessing.tsx, DestinationMarker.tsx, GlbModel.tsx
 │  │  └─ ui/                        # LandingOverlay, ScheduleBanner, SoundControl, VirtualJoystick,
 │  │                                # MenuModal, ScheduleCalendarModal, MemberDirectoryModal,
 │  │                                # MemberProfileModal, SongBookModal, TaikoGuideModal,
 │  │                                # CircleInfoModal, CharacterCustomizerPanel, TaikoPlayOverlay
 │  ├─ systems/                      # npcStateMachine, audioManager, inputController, collision, faceCanvasRenderer
 │  ├─ hooks/                        # useScheduleEvents, useMembers, useKeyboardInput
-│  ├─ data/                         # groups.json, members.json, spaces.json, instruments.json,
+│  ├─ data/                         # accessories.json, groups.json, members.json, spaces.json, instruments.json,
 │  │                                # taikoTracks.json, songs.json, taikoGuide.json, schedule.json,
-│  │                                # circle.json, themes.json, worldEnvironments.json, siteTexts.json
+│  │                                # circle.json, themes.json, worldEnvironments.json
 │  ├─ types/                        # content.ts, world.ts (데이터 스키마용 TypeScript 타입)
-│  └─ utils/                        # scheduleSheetLoader, memberSheetLoader, scheduleUtils,
+│  └─ utils/                        # scheduleSheetLoader, memberSheetLoader, scheduleUtils, rimLight,
 │                                   # characterAppearance, songScoreUtils, customSongsStorage, themeResolver
 └─ assets-src/                      # 원본 .blend, 일러스트 원본, 녹음 원본 (배포 제외)
 ```
@@ -177,8 +187,10 @@ taikoworld/
     "bodyColor": "#f6f5f1",
     "accentColor": "#f7b5c4",
     "happiTexture": "/textures/happi/happi_tentaikomai.png",
-    "bodyModelPath": "/models/characters/char_body_rabbit.glb"
+    "bodyModelPath": "/models/characters/char_body_rabbit.glb",
+    "happiModelPath": "/models/characters/char_happi_base.glb"
   }
+  // group_tsurukamekai(거북이): bodyColor "#93c572", bodyModelPath "char_body_turtle.glb", happiModelPath "char_happi_turtle.glb"
 ]
 ```
 
@@ -249,20 +261,22 @@ taikoworld/
 ```
 
 ### 기타 데이터 파일 요약
-- `spaces.json`: 원형 잔디 광장(반지름 9m), 장애물 7개, 좌/우 아지트 좌표, NPC 산책 경로 4종
-- `taikoTracks.json`: 18종 악기 트랙 정의(피리 11음계 포함), 음 목록, 오디오 경로
+- `spaces.json`: 플로팅 아일랜드형 원형 잔디 광장(반지름 9m), 장애물 7개, 좌/우 아지트 좌표, NPC 산책 경로 4종
+- `accessories.json`: 3D 캐릭터 헤어·장식 파츠 목록 (`hair_hachimaki` 등)
+- `taikoTracks.json`: 15종 악기 트랙 정의(피리 11음계 포함), 음 목록, 오디오 경로
 - `taikoGuide.json`: 중복 통합·세분화된 타이코 10종 소개 + 지역 단체(`転太鼓舞`·`鶴亀会`) 소개
-- `songs.json`: 다층 레이어 악보 4곡 (`song_carol_taiko` 16마디 6레이어 등)
+- `songs.json`: 다층 레이어 악보 14곡 (`song_carol_taiko` 16마디 6레이어 등)
+- `members.json`: 기본 서클 멤버 12명(구글 시트 `멤버` 탭 실패 시 폴백)
 - `worldEnvironments.json`: 사용자가 고를 수 있는 4종 기본 배경 테마 (잔디 공원, 연습실, 눈오는 들판, 노을 광장)
-- `siteTexts.json`: 입장 화면·HUD·메뉴·모달 한글 문구 일괄 관리
+- `src/locales/*.json`: 입장 화면·HUD·메뉴·모달·타이코 설명 일본어(`ja`)/한국어(`ko`) 병렬 사전 관리
 - `schedule.json`: 연주 일정 기본 데이터 (`VITE_SCHEDULE_CSV_URL` 우선)
-- `circle.json`: 서클 소개, 연습 시간, 링크, `instagramQr` & `siteQr` 설정
+- `circle.json`: 서클 소개, 연습 시간, 링크(`nagaoka-id.ac.jp`, `@tenteko_1015`), `instagramQr` & `siteQr` 설정
 - `instruments.json`: 중앙 체험용 나가도 다이코 위치·상호작용 반경·사운드 경로
 
 ---
 
 ## 8. 성능 예산 & 에셋 요약
-> 상세 수치, Rigify 40본 계층 트리, 5개 소켓 좌표, Blender Export 체크리스트, 1:1 악기 제작 상태표는 **[`docs/ASSET_MODULAR_GUIDE.md`](./docs/ASSET_MODULAR_GUIDE.md)** 를 따른다.
+> 상세 수치, Rigify 40본(토끼)·35본(거북이) 계층 트리, 6개 소켓 좌표, Blender Export 체크리스트, 1:1 악기 제작 상태표는 **[`docs/ASSET_MODULAR_GUIDE.md`](./docs/ASSET_MODULAR_GUIDE.md)** 를 따른다.
 
 - **첫 로딩 총 용량**: **10MB 이하** (Draco 압축 GLB, 모달 `React.lazy` 코드 분할, 시즌 소품 조건부 로딩)
 - **렌더링·충돌**: `devicePixelRatio` 최대 2 제한, 블롭 그림자, 2D 원형 경계·장애물 체크
@@ -279,12 +293,19 @@ taikoworld/
   - [x] **Step B**: `[🎨 꾸미기]` 3D 프리뷰(단체·얼굴 미세조정·헤어·악기 + 랜덤 + 시트용 얼굴코드 복사)
   - [x] **Step C**: 운영자 일괄 시즌 테마(`themes.json`) + 사용자 기본 배경(`worldEnvironments.json` 4종) + 날씨 파티클·소품·16마디 캐롤 합주곡
   - [x] **Step D**: 스킨드 GLB 로더(`SkinnedCharacterGlb.tsx`) + 바디·하피 자동 스켈레톤 결합 + `idle`/`play` 자동 보완
+- [x] **2.8 플로팅 아일랜드 · 다국어 · Stitch UI · 14곡/12명 동기화**:
+  - [x] 플로팅 아일랜드 월드 개편, 존 합주, 후처리(DoF/Bloom/Vignette), 크리스마스 트리(`prop_xmas_tree.glb`) & 조명
+  - [x] 일본어(`ja`) / 한국어(`ko`) 실시간 다국어 전환(`I18nContext.tsx`, `src/locales/*.json`) & 번역 검수(`npm run i18n:review`)
+  - [x] Stitch 디자인 시스템(`.stitch/DESIGN.md`) 기반 11개 모바일/반응형 UI 전면 적용 & 아바타 폴백 안정화
+  - [x] 기본 멤버 12명(`members.json`) · 악보 14곡(`songs.json`) 동기화 및 실제 서클 링크·QR(`tenteko_1015_qr.png`, `site-qr.png`) · 배포 도메인(`https://taikotenteko.vercel.app`) 반영
 - [ ] **3. 에셋 제작 및 교체 ([`docs/ASSET_MODULAR_GUIDE.md`](./docs/ASSET_MODULAR_GUIDE.md) 기준)**:
-  - [x] 토끼 바디+뼈대+walk 모션 (`char_body_rabbit.glb`), 공통 하피 (`char_happi_base.glb`, `happi_tentaikomai.png`), 하치마키 (`hair_hachimaki.glb`)
-  - [x] 타이코 · 받침대 11종 GLB (`inst_taiko_nagado.glb`, `stand_oosueashi.glb`, `inst_shaku_2.glb`, `inst_shaku_4.glb`, `inst_shaku_6.glb`, `stand_shaku_2.glb`, `stand_shaku_4.glb`, `stand_shaku_6.glb`, `inst_oki.glb`, `inst_shime.glb`, `stand_shime.glb`)
-  - [ ] 토끼 연주 모션(`play_strong`, `play_weak`) 및 거북이 바디(`char_body_turtle.glb`) + 추가 헤어 파츠
-  - [ ] 잔여 악기/소품(`hira`, `paranku`, `fue`, `chappa`, `jangara`, `chiki`, `suzu`, `uchiwa`, `bachi`, `chu`, `odaiko`, `taru`) + 추가 받침대 선택 제작
-  - [ ] 원형 잔디 공원, 단체 아지트 2종, 시즌 소품, 멤버 일러스트, QR 이미지 2종, 실제 타이코 타격음 MP3 녹음
-- [ ] **4. 최종 통합/최적화**: 실제 대학/인스타 URL·QR 이미지·OG 썸네일 반영, 10MB 로딩 & 모바일 실기 프레임 최종 점검
+  - [x] 토끼 바디·하피·하치마키 (`char_body_rabbit.glb` 40본, `char_happi_base.glb` 40본, `hair_hachimaki.glb`, `happi_tentaikomai.png`)
+  - [x] 거북이 바디·전용 하피 (`char_body_turtle.glb` 35본·등껍질 포함, `char_happi_turtle.glb` 35본·체크무늬 내장, `#93c572` 얼굴 일치)
+  - [x] 공통 모션 5종(`walk`, `idle`, `play_onehand`, `play_twohand`, `happy`) & 6소켓 동적 전환 연동
+  - [x] 타이코 · 받침대 · 북채 12종 GLB (`inst_bachi.glb`, `inst_taiko_nagado.glb`, `stand_oosueashi.glb`, `inst_shaku_2.glb`, `inst_shaku_4.glb`, `inst_shaku_6.glb`, `stand_shaku_2.glb`, `stand_shaku_4.glb`, `stand_shaku_6.glb`, `inst_oki.glb`, `inst_shime.glb`, `stand_shime.glb`)
+  - [ ] 합주 시작 대기자세(`ready_1~3`) 클립 & 추가 헤어 파츠
+  - [ ] 잔여 악기/소품(`hira`, `paranku`, `fue`, `chappa`, `jangara`, `chiki`, `suzu`, `uchiwa`, `chu`, `odaiko`, `taru`) + 추가 받침대 선택 제작
+  - [ ] 원형 잔디 공원(`space_park_grass.glb`), 단체 아지트 2종(`hideout_*`), 멤버 일러스트(`.webp`), 실제 타이코 타격음 MP3 녹음본
+- [ ] **4. 최종 통합/최적화**: 10MB 첫 로딩 예산 & 모바일 실기 프레임 최종 점검
 - [ ] **5. 서클 멤버 테스트 & 정식 공개**: 서클 멤버 모바일 테스트 → 피드백 반영 → 정식 공개
 - [ ] **(확장 아이디어)**: 실내 연습실·축제 무대 공간 GLB, NPC 대화(`talk`) 연출, 실시간 멀티플레이

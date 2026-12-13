@@ -14,8 +14,8 @@
 
 | 전문 용어 | 쉬운 한 줄 설명 |
 | --- | --- |
-| **Rigify `DEF-*` 본** | Blender의 Rigify 애드온이 생성하는 실제 변형(Deform) 40개 뼈대. 웹으로 내보낼 때 제어용 본(Control Rig)을 제외한 `DEF-*` 본과 소켓만 깔끔하게 포함됩니다. |
-| **Socket (소켓)** | 머리 위(`Socket_Head`), 가슴 앞(`Socket_Instrument_Chest`), 양손(`Socket_Hand_L/R`)처럼 헤어·악기·북채를 딱 끼워 넣는 빈 오브젝트(Empty) 부착점입니다. |
+| **Rigify `DEF-*` 본** | Blender의 Rigify 애드온이 생성하는 실제 변형(Deform) 뼈대(토끼 40본 · 거북이 35본). 웹으로 내보낼 때 제어용 본을 제외한 `DEF-*` 본과 6개 소켓만 깔끔하게 포함됩니다. |
+| **Socket (소켓)** | 머리 위(`Socket_Head`), 가슴 앞(`Socket_Instrument_Chest`), 왼쪽 허리(`Socket_Instrument_Hip_L`), 양손(`Socket_Hand_L/R`)처럼 헤어·악기·북채를 딱 끼워 넣는 빈 오브젝트(Empty) 부착점입니다. |
 | **CanvasTexture (2D 캔버스 텍스처)** | 웹 브라우저가 `256×256px` 그림판에 눈·코·입·볼터치를 실시간 합성해 `Mat_Face` 머티리얼에 투영하는 기술. 폴리곤 0개 증가로 깜빡임과 표정 변화가 가능합니다. |
 | **Crossfade (크로스페이드)** | `idle` ↔ `walk` ↔ `play` 전환 시 `0.2초` 동안 두 동작을 부드럽게 섞어 뚝 끊기지 않게 만드는 애니메이션 블렌딩 기법입니다. |
 | **Draco (드라코 압축)** | `.glb` 정점 데이터를 압축해 파일 용량을 50~80% 줄여주는 glTF 표준 기술 (예: 토끼 바디 `83.5KB`, 하피 `81.8KB`). |
@@ -79,21 +79,21 @@ flowchart LR
 
 ```text
 [캐릭터 1명 = 5개 레이어 자동 조립]
- ├─ Layer 1: 종족 바디 + Rigify 40본 (char_body_rabbit.glb ✅ / char_body_turtle.glb ⬜)
- ├─ Layer 2: 단체 공통 法被(하피) (char_happi_base.glb ✅ — 바디와 동일 40본에 자동 결합)
+ ├─ Layer 1: 종족 바디 + Rigify 본 (char_body_rabbit.glb 40본 ✅ / char_body_turtle.glb 35본 ✅)
+ ├─ Layer 2: 종족별 전용 法被(하피) (char_happi_base.glb 40본 ✅ / char_happi_turtle.glb 35본 ✅ — 본 이름 매칭 결합)
  ├─ Layer 3: 2D CanvasTexture 얼굴 (Mat_Face 머티리얼에 피부색 배경 + 눈·코·입·볼터치 투영)
  ├─ Layer 4: 헤어 / 머리 장식 (hair_*.glb → Socket_Head에 부착)
- └─ Layer 5: 장비 타이코 / 북채 (inst_*.glb → Socket_Instrument_Chest / Socket_Hand_L·R / 바닥에 부착)
+ └─ Layer 5: 장비 타이코 / 북채 (한손 沖·尺2·尺4 → Hip_L, 양손 尺6 → 평소 Hip_L ↔ 연주 Chest, 북채 → Socket_Hand_L·R)
 ```
 
 ---
 
-### Layer 1: 종족 바디 & 실제 Rigify 40본 (`Armature`) 규격
+### Layer 1: 종족 바디 & 실제 Rigify `DEF-*` 본 (`Armature`) 규격
 
-| 상태 | 파일 경로 (`public/` 기준) | 대상 | 실제/권장 사양 | 비고 |
+| 상태 | 파일 경로 (`public/` 기준) | 대상 | 실제 사양 (Draco L6 + WebP Q85) | 비고 |
 | --- | --- | --- | --- | --- |
-| ✅ 완료 | `/models/characters/char_body_rabbit.glb` | 転太鼓舞 토끼 바디 | `83.5 KB` / `1,526 tris` / 높이 `1.519m` | `Rabbit_Control_Rig` 40본 + 5개 소켓 + `walk`(0.80s) 포함 |
-| ⬜ 예정 | `/models/characters/char_body_turtle.glb` | 鶴亀会 거북이 바디 | ≤ `1,500 tris` | 토끼와 **동일한 Rigify 40본 & 5소켓 이름** 사용 (귀 8본은 생략 가능) |
+| ✅ 완료 | `/models/characters/char_body_rabbit.glb` | 転太鼓舞 토끼 바디 | `321.8 KB` / `Mat_Skin` · `Mat_Face` | Rigify `DEF-*` **40본** + **6개 소켓** + **모션 5종** (`walk`, `idle`, `play_onehand`, `play_twohand`, `happy`) |
+| ✅ 완료 | `/models/characters/char_body_turtle.glb` | 鶴亀会 거북이 바디 + 등껍질(`turtle_shell`) | `277.4 KB` / `Mat_Turtle_Skin` · `Mat_Face` · 등껍질 2종 | Rigify `DEF-*` **35본** (`DEF-ear.*` 없음 / `DEF-shell`, `DEF-tail.001/.002` 포함) + **6개 소켓** + **모션 5종** |
 
 > 💡 **내보내기 추천 팁 (바디 + 하피)**:
 > 현재 웹 코드(`SkinnedCharacterGlb.tsx`)는 바디와 `char_happi_base.glb`가 따로 있어도 40개 `DEF-*` 본 이름이 같으면 자동으로 합쳐 주지만, 추후 뼈대 중복 용량(약 80KB)을 아끼고 싶을 때는 **한 파일 안에 바디 메쉬 + 하피 메쉬를 함께 넣어 내보내셔도** 동일하게 동작합니다.
@@ -113,37 +113,34 @@ Rabbit_Control_Rig (Armature 루트)
 └─ DEF-thigh.R → .001 → DEF-shin.R → .001 → DEF-foot.R → DEF-toe.R
 ```
 
-#### 검증된 5개 소켓(Socket) 위치 & 부모 본 (`char_body_rabbit.glb` 실측값)
-5개 소켓 모두 월드 회전이 `(0°, 0°, 0°)`으로 정렬되어 있어 파츠가 삐뚤어지지 않습니다.
+#### 확정된 6개 소켓(Socket) 구조 & 부모 본 (`BONE` 페어런팅)
+토끼(40본)와 거북이(35본) 모두 아래 **6개 소켓**이 `DEF-*` 본에 직접 부모 연결되어 있으며, 본 이름(`bone.name`) 기준 매칭으로 결합됩니다.
 
-| 소켓 이름 (정확히 일치) | 실제 부모 본 | 월드 좌표 `[X, Y, Z]` (m) | 용도 (무엇이 붙나요?) |
-| --- | --- | --- | --- |
-| `Socket_Head` | `DEF-spine.006` | `[0.000, 1.150, 0.000]` | 헤어, 하치마키, 모자 (`hair_*.glb`) |
-| `Socket_Instrument_Chest` | `DEF-spine.003` | `[0.000, 0.560, 0.240]` | 왼쪽 허리 카츠기 어깨북 (`尺2·4·5·6`, `沖`) + 어깨 끈 |
-| `Socket_Hand_L` | `DEF-hand.L` | `[+0.495, 0.640, 0.020]` | 왼손 북채(`바치`), `パーランクー`, `チキ`, `チャッパ`(좌) |
-| `Socket_Hand_R` | `DEF-hand.R` | `[-0.495, 0.640, 0.020]` | 오른손 북채(`바치`), `笛`, `鈴`, `うちわ`, `チャッパ`(우) |
-| `Socket_Back` | `DEF-spine.002` | `[0.000, 0.550, -0.200]` | 등 장식, 거북이 등껍질(분리 제작 시), 시즌 등짐 소품 |
+| 소켓 이름 (정확히 일치) | 실제 부모 본 | 용도 (무엇이 붙나요?) |
+| --- | --- | --- |
+| `Socket_Head` | `DEF-spine.006` | 헤어, 하치마키, 모자 (`hair_*.glb`) |
+| `Socket_Instrument_Chest` | `DEF-spine.003` (가슴 앞 중앙, 회전 `0°`) | **양손 연주(`play_twohand`)** 시 어깨북 (`inst_shaku_6.glb` — 연주/대기 시 자동 이동) |
+| `Socket_Instrument_Hip_L` | `DEF-spine.003` (왼쪽 허리/겨드랑이, 사선 기울기 내장) | **한손 연주(`play_onehand`)** 어깨북 (`inst_oki`, `inst_shaku_2`, `inst_shaku_4`) & `shaku_6` 평소 이동/대기 시 매는 위치 |
+| `Socket_Hand_L` | `DEF-hand.L` | 왼손 북채(`inst_bachi.glb` · `shaku_6` `play_twohand` 시 표시), `パーランクー`, `チキ`, `チャッパ`(좌) |
+| `Socket_Hand_R` | `DEF-hand.R` | 오른손 북채(`inst_bachi.glb` · `oki`/`shaku_2`/`shaku_4`/`shaku_6` 연주 시 및 `paranku` 상시 표시), `笛`, `鈴`, `うちわ`, `チャッパ`(우) |
+| `Socket_Back` | `DEF-spine.002` *(거북이는 등껍질 뒤로 오프셋)* | 등 장식, 시즌 등짐 소품 |
 
 ---
 
-### Layer 2: 단체 공통 `法被(하피)` 의상 규격
+### Layer 2: 종족별 전용 `法被(하피)` 의상 규격
 
-| 항목 | 실제/권장 규격 |
+| 항목 | 실제 규격 |
 | --- | --- |
-| **상태 & 경로** | ✅ **`/models/characters/char_happi_base.glb`** (`81.8 KB` / `692 tris` / Rigify 40본 스키닝 완료) |
-| **머티리얼 이름** | **`Mat_Happi`** (GLB 내장 텍스처 `happi_tentaikomai` 자동 보존 지원) |
-| **외부 텍스처 교체(선택)** | `512 × 512 px` PNG/WebP를 `/textures/happi/happi_tentaikomai.png`(✅ 완료 `11KB`), `happi_tsurukamekai.webp`(⬜ 예정)에 두면 단체별 텍스처로 자동 교체 |
-
-> **Blender 팁 (거북이 등껍질과 하피 겹침 방지)**:
-> 거북이는 등껍질이 볼록하므로 ① 하피 등쪽 폭에 여유를 두거나 ② 등껍질이 하피 위로 얹힌 디자인(`Socket_Back` 또는 바디 일체형)으로 잡으면 관통(Clipping) 없이 깔끔합니다.
+| **토끼 전용 (`rabbit`)** | ✅ **`/models/characters/char_happi_base.glb`** (`27.5 KB` / 40본 스키닝 · Solidify 적용 · `Mat_Happi`) |
+| **거북이 전용 (`turtle`)** | ✅ **`/models/characters/char_happi_turtle.glb`** (`24.5 KB` / 35본 스키닝 · 넓은 체형 핏 & 등껍질 관통 방지 · 남청색+적/백 체크무늬 WebP 내장 `Mat_Happi`) |
+| **외부 텍스처 교체(선택)** | `/textures/happi/happi_tentaikomai.png`(✅ 완료 `11KB`) 등 파일이 있으면 자동 덮어쓰고, 없으면 GLB 내장 `Mat_Happi` 텍스처(`char_happi_turtle.glb` 등)를 그대로 보존 |
 
 ---
 
 ### Layer 3: 2D `CanvasTexture` 얼굴 시스템 (`Mat_Face`)
 
-1. 머리 메쉬의 앞면 얼굴 폴리곤에만 별도 머티리얼 **`Mat_Face`**를 할당하고 UV를 `(0, 0) ~ (1, 1)` 정사각형에 맞춥니다.
-2. **피부 배경색 일치 규칙 (중요)**: Blender에서 `Mat_Face`가 머리 피부 폴리곤 자체를 대체하는 구조이므로, 웹 코드(`faceCanvasRenderer.ts`)는 캔버스 배경을 투명이 아니라 **`groups.json`의 `bodyColor`**(토끼 `#f6f5f1` — `tex_rabbit_skin.png` 실제 RGB와 동일)로 채운 뒤 눈·코·입을 그립니다.
-   - 추후 거북이 바디(`char_body_turtle.glb`)를 만들 때도 `tex_turtle_skin` 피부색 헥스값을 `groups.json`의 `bodyColor`에 맞춰 주시면 얼굴 경계선이 전혀 티 나지 않습니다!
+1. 머리 메쉬의 앞면 얼굴 폴리곤에만 별도 머티리얼 **`Mat_Face`**를 할당하고 UV를 `(0, 0) ~ (1, 1)` 정사각형에 맞춥니다. (`roughness` 등 원본 재질 값을 코드에서 덮어쓰지 않고 그대로 유지해 피부와 광택 이질감 방지)
+2. **피부 배경색 일치 규칙 (중요)**: Blender에서 `Mat_Face`가 머리 피부 폴리곤 자체를 대체하는 구조이므로, 웹 코드(`faceCanvasRenderer.ts`)는 캔버스 배경을 투명이 아니라 **`groups.json`의 `bodyColor`**(토끼 `#f6f5f1` · 거북이 `#93c572` — 각 `Mat_Skin` 텍스처 RGB와 100% 동일)로 채운 뒤 눈·코·입을 그려 얼굴 경계선이 전혀 티 나지 않습니다.
 3. **2D 눈·코·입 커스터마이징 기준 (`256×256px`)**:
    - 눈 중심 `Y ≈ 108px`, 볼터치 `Y ≈ 148px`, 코 `Y ≈ 144px`, 입 `Y ≈ 176px`
    - 기본은 Canvas 벡터 드로잉으로 폴리곤·용량 부담 0으로 그려지며, 필요 시 `public/images/faces/*.png` 손그림 파츠로도 확장 가능합니다.
@@ -202,7 +199,7 @@ Rabbit_Control_Rig (Armature 루트)
 | ⬜ 예정 | `inst_chiki.glb` | **チキ** (공통 아타리가네 꽹과리) | `Socket_Hand_L` (지름 `~0.12m` 작은 놋쇠 꽹과리) |
 | ⬜ 예정 | `inst_suzu.glb` | **鈴** (방울 · 転太鼓舞) | `Socket_Hand_R` (길이 `~0.20m` 손잡이 + 금색 방울) |
 | ⬜ 예정 | `inst_uchiwa.glb` | **うちわ** (부채 · 転太鼓舞) | `Socket_Hand_R` (지름 `~0.24m` 둥근 축제 부채) |
-| ⬜ 예정 | `inst_bachi.glb` | **공통 북채 (바치)** | `Socket_Hand_L` & `R` (길이 `~0.34m` 원통형 나무 채, 현재 임시 원기둥 자동 표시 중) |
+| ✅ 완료 | `inst_bachi.glb` | **공통 나무 북채 (바치)** | `7.1 KB`, `Mat_Bachi`, 길이 `~0.34m`, 그립 중심 원점 `(0,0,0)` (`play_onehand` → `Socket_Hand_R` 1개, `play_twohand` → `Socket_Hand_L/R` 2개) |
 
 #### 2) 2순위 제작 — 鶴亀会 추가 보유 악기 & 무대용 받침대
 
@@ -250,21 +247,22 @@ Rabbit_Control_Rig (Armature 루트)
 ### 애니메이션 클립 이름표 & 현재 상태
 Blender **Action Editor → Push Down (NLA Track)**에 아래 이름으로 등록해 `.glb`로 내보냅니다.
 
-| 클립 이름 | 현재 상태 | 길이 (30fps) | 루프 | 동작 포인트 |
+| 클립 이름 | 현재 상태 | 기준 | 루프 | 동작 포인트 |
 | --- | --- | --- | --- | --- |
-| `walk` | ✅ 제작 완료 | 24프레임 (0.80s) | 루프 | **제자리 걸음(In-Place)** — 귀·꼬리 흔들림과 팔·다리 스윙 포함 |
-| `idle` | 🔄 코드 보완중 *(BLENDER 예정)* | 60프레임 (2.0s) | 루프 | Blender 클립이 들어오기 전까지 코드가 차렷 숨쉬기 자세 자동 생성 중 |
-| `ready_1` | 🔄 코드 보완중 *(BLENDER 예정)* | 60프레임 (2.0s) | 루프 | 합주 시작 전 대기자세 ① — 양팔 높이 들어 기합 잡는 자세 (`songs.json` `readyPose`) |
-| `ready_2` | 🔄 코드 보완중 *(BLENDER 예정)* | 60프레임 (2.0s) | 루프 | 합주 시작 전 대기자세 ② — 양손 가슴 앞에 모아 호흡 맞추는 자세 |
-| `ready_3` | 🔄 코드 보완중 *(BLENDER 예정)* | 60프레임 (2.0s) | 루프 | 합주 시작 전 대기자세 ③ — 오른팔 들어 시작 신호를 기다리는 비대칭 자세 |
-| `play_strong` | 🔄 코드 보완중 *(BLENDER 예정)* | 18프레임 (0.6s) | 루프/단발 | 양팔을 높게 들었다가 힘차게 내려치는 강한 타격 (`どん` / `う`) |
-| `play_weak` | 🔄 코드 보완중 *(BLENDER 예정)* | 14프레임 (0.47s) | 루프/단발 | 경쾌하고 가볍게 손목 위주로 톡톡 치는 동작 (`かっ` / `さ`) |
-| `happy` *(선택)* | ⬜ 선택 | 36프레임 (1.2s) | 단발 | 추임새(`それ！`)나 꾸미기 완료 시 두 손 들고 점프 |
+| `walk` | ✅ 제작 완료 | 30fps (t=0 시작) | 루프 | **제자리 걸음(In-Place)** — 귀·꼬리 흔들림과 팔·다리 스윙 포함 |
+| `idle` | ✅ 제작 완료 | 30fps (t=0 시작) | 루프 | 기본 대기 호흡 자세 |
+| `play_onehand` | ✅ 제작 완료 | 30fps (t=0 시작) | 루프 | **한손 연주** — 왼팔로 북(`Socket_Instrument_Hip_L`의 `inst_oki/shaku_2/shaku_4` 또는 왼손 `paranku`)을 잡고 오른손 바치 1개로 타격 |
+| `play_twohand` | ✅ 제작 완료 | 30fps (t=0 시작) | 루프 | **양손 연주** — 북(`inst_shaku_6`)을 연주 시 `Socket_Instrument_Chest`로 옮겨 양손 바치로 번갈아 타격 |
+| `happy` | ✅ 제작 완료 | 30fps (t=0 시작) | 단발/루프 | 기쁨/추임새 점프 |
+| `ready_1` ~ `ready_3` | 🔄 코드 보완중 *(선택)* | 60프레임 (2.0s) | 루프 | 합주 시작 전 곡별 대기자세 ①~③ (`songs.json` `readyPose`, 미포함 시 자동 합성 폴백) |
 
 ### 제작 팁 (현재 구현 기준)
 1. **제자리(In-Place) 원칙**: `walk`에서 `DEF-spine`이 전진하지 않도록 제자리에서만 걷게 만들어야 웹 좌표와 겹치지 않습니다.
-2. **외부 모션 데이터 활용**: Mixamo 등 모션 사이트의 `.fbx`/`.glb` 파일을 넣어주시면 코드로 Rigify 40본에 리타겟팅 연결도 가능하지만, 2.5등신 체형과 타이코 타격 각도를 맞추려면 연주 모션(`play_strong`, `play_weak`)은 블렌더에서 직접 다듬는 것을 권장합니다.
-3. **전환 동작 불필요**: `idle ↔ walk ↔ play` 전환은 `SkinnedCharacterGlb.tsx`가 **`0.2초` 크로스페이드**로 자동 블렌딩합니다.
+2. **어깨북 & 바치 분기**: `SkinnedCharacterGlb.tsx`가 장착 악기와 행동 상태에 따라 자동 전환합니다:
+   - `oki` / `shaku_2` / `shaku_4`: 항상 `Socket_Instrument_Hip_L` 고정, 연주 시 `play_onehand` + 오른손 바치 1개 표시
+   - `shaku_6`: 평소(`idle`/`walk`/`happy`)에는 `Socket_Instrument_Hip_L`에 매고 다니다가, 대기자세(`ready_1~3`)·연주(`play`) 시 `Socket_Instrument_Chest`로 이동 + `play_twohand` + 양손 바치 2개 표시
+   - `paranku`: 왼손에 파랭크를 들고 있으므로 이동/대기/연주 내내 오른손(`Socket_Hand_R`)에 바치 1개 상시 표시, 연주 시 `play_onehand` 실행
+3. **전환 동작 불필요**: `idle ↔ walk ↔ play_onehand / play_twohand ↔ happy` 전환은 `SkinnedCharacterGlb.tsx`가 **`0.2초` 크로스페이드**로 자동 블렌딩합니다.
 
 ---
 
@@ -357,10 +355,9 @@ Blender **Action Editor → Push Down (NLA Track)**에 아래 이름으로 등�
 
 ## 6. 단계별 교체 테스트 워크플로우 (현재 진행 현황)
 
-1. ✅ **캐릭터 토끼 + 하피 + 하치마키 (`char_body_rabbit.glb` `83.5KB`, `char_happi_base.glb` `81.8KB`, `hair_hachimaki.glb` `97.8KB`, `happi_tentaikomai.png`)** — 40본 스켈레톤 결합, `walk` 모션, 2D 얼굴 커스터마이징, 경량 림라이트 실기 연동 완료
+1. ✅ **캐릭터 토끼 · 거북이 + 전용 하피 + 바치 + 모션 5종 (`char_body_rabbit.glb` `321.8KB`, `char_happi_base.glb` `27.5KB`, `char_body_turtle.glb` `277.4KB`, `char_happi_turtle.glb` `24.5KB`, `inst_bachi.glb` `7.1KB`, `hair_hachimaki.glb` `97.8KB`)** — 40본/35본 스켈레톤 이름 매칭, 6소켓(`Hip_L`/`Chest` 2-소켓 분기), 5종 클립(`walk`, `idle`, `play_onehand`, `play_twohand`, `happy`), 2D 얼굴 커스터마이징 실기 연동 완료
 2. ✅ **어깨북 · 시메 · 체험존 나가도 타이코 · 받침대 11종 (`inst_shaku_2/4/6.glb`, `stand_shaku_2/4/6.glb`, `inst_oki.glb`, `inst_shime.glb`, `stand_shime.glb`, `inst_taiko_nagado.glb`, `stand_oosueashi.glb`)** — 캐릭터 장착 어깨북, `Socket_Drum` 받침대 결합 로더(`SocketMountedGlb`), 체험존 거치형 타이코 연동 완료
-3. ⬜ **다음 추천 A — 토끼 연주 모션(`play_strong`, `play_weak`) & 거북이 바디(`char_body_turtle.glb`)**: 鶴亀会 거북이 모델 추가 시 모든 캐릭터가 3D 모델로 전환됨
-4. ⬜ **다음 추천 B — 단체 아지트 2종(`hideout_tentaikomai.glb`, `hideout_tsurukamekai.glb`) & 원형 잔디 공원(`space_park_grass.glb`)**: 광장 배경 랜드마크 완성
-5. ⬜ **다음 추천 C — 잔여 체험존/소형 악기(`chu`, `taru`, `hira`, `paranku`, `fue`, `chappa`, `jangara`, `chiki`, `suzu`, `uchiwa`, `bachi`) & 시즌 소품 + 실제 녹음 MP3**
+3. ⬜ **다음 추천 A — 단체 아지트 2종(`hideout_tentaikomai.glb`, `hideout_tsurukamekai.glb`) & 원형 잔디 공원(`space_park_grass.glb`)**: 광장 배경 랜드마크 완성
+4. ⬜ **다음 추천 B — 잔여 체험존/소형 악기(`chu`, `taru`, `hira`, `paranku`, `fue`, `chappa`, `jangara`, `chiki`, `suzu`, `uchiwa`) & 시즌 소품 + 추가 헤어 + 실제 녹음 MP3**
 
 > **문제 해결 팁**: `.glb`를 넣었는데 모델이 안 보이거나 크기가 이상하면 ① `Apply Scale (Ctrl+A)` 누락, ② 원점 `(0, 0, 0)` 이탈, ③ `char_body_rabbit.glb`와 본 이름이 불일치할 가능성이 가장 높습니다.
