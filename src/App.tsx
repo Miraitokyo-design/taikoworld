@@ -295,7 +295,7 @@ export function App() {
 
   // 메뉴 진입 여부 및 지역 단체 아지트 진입 시 초기 탭/강조 단체 상태
   const [openedFromMenu, setOpenedFromMenu] = useState(false);
-  const [guideInitialTab, setGuideInitialTab] = useState<'types' | 'groups'>('types');
+  const [guideInitialTab, setGuideInitialTab] = useState<'types' | 'groups'>('groups');
   const [highlightedGroupId, setHighlightedGroupId] = useState<string | null>(null);
   const [guideOpenedFromHideout, setGuideOpenedFromHideout] = useState(false);
 
@@ -986,7 +986,7 @@ export function App() {
             onOpenTaikoGuide={() => {
               closeAllModals();
               setOpenedFromMenu(true);
-              setGuideInitialTab('types');
+              setGuideInitialTab('groups');
               setIsTaikoGuideOpen(true);
             }}
             onOpenCircle={() => {

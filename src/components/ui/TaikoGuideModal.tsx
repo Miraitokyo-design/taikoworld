@@ -35,7 +35,7 @@ function getAccentToneClass(index: number): 'is-shu' | 'is-kame' | 'is-ochre' {
 export function TaikoGuideModal({
   guide,
   tracksById,
-  initialTab = 'types',
+  initialTab = 'groups',
   highlightedGroupId = null,
   allowKeyEClose = false,
   onBackToMenu,
@@ -135,17 +135,8 @@ export function TaikoGuideModal({
         <div className="stitch-modal-body guide-modal-body">
           <p className="guide-intro">{guide.intro}</p>
 
-          {/* 타이코 종류 / 지역 타이코 단체 2단 알약 전환 탭 */}
+          {/* 지역 타이코 단체 / 타이코 종류 2단 알약 전환 탭 */}
           <div className="guide-tabs" role="tablist" aria-label={t('taikoGuide.dialogAria')}>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'types'}
-              className={`guide-tab-btn ${activeTab === 'types' ? 'is-active' : ''}`}
-              onClick={() => setActiveTab('types')}
-            >
-              {t('taikoGuide.tabTypes')}
-            </button>
             <button
               type="button"
               role="tab"
@@ -154,6 +145,15 @@ export function TaikoGuideModal({
               onClick={() => setActiveTab('groups')}
             >
               {t('taikoGuide.tabGroups')}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'types'}
+              className={`guide-tab-btn ${activeTab === 'types' ? 'is-active' : ''}`}
+              onClick={() => setActiveTab('types')}
+            >
+              {t('taikoGuide.tabTypes')}
             </button>
           </div>
 

@@ -1,6 +1,6 @@
 # Taiko World (`P.Taiko`) 프로젝트 진행 현황 & 날짜별 개발 로그
 
-> 최종 정리일: `2026-12-06`
+> 최종 정리일: `2026-12-08`
 > 이 문서는 Google Gemini 등 AI 분석 도구에 프로젝트 전체 맥락과 개발 진행 상태를 전달하기 위해 날짜별 이력, 현재 코드/데이터/에셋 현황, 남은 과제를 구조화한 요약 문서입니다.
 
 ---
@@ -20,7 +20,7 @@
 
 ---
 
-## 2. 날짜별 주요 작업 이력 (`2026-11-20` ~ `2026-12-06`)
+## 2. 날짜별 주요 작업 이력 (`2026-11-20` ~ `2026-12-08`)
 
 ### `2026-11-20` (Day 1) — 프로젝트 초기 세팅 & 3D 프로토타입
 - `bc94c3d` `feat: 프로젝트 초기 세팅 및 잔디 광장 3D 프로토타입 구성`
@@ -61,44 +61,52 @@
   - 크리스마스 트리 3D(`prop_xmas_tree.glb`), 포인트 조명 3종, 볼륨 빛기둥(`VolumetricLightBeams.tsx`), 후처리(`WorldPostProcessing.tsx` — DoF/Bloom/Vignette/ACES ToneMapping) 추가
   - Google Sheets 기반 멤버(초기 10명) 및 연주 가능 곡 데이터베이스 동기화
 
-### `2026-12-05` ~ `2026-12-06` (현재 미커밋 작업) — UI 리디자인·신규 악기 GLB·체험존/재질 정비
-- **NPC 확장 & 다국어 보완**:
-  - 월드 NPC를 12명으로 확대 반영 및 `members.json` 멤버 소개 한/일 다국어 분리, `memberSheetLoader.ts` 개선
-- **UI 디자인 시스템 개선**:
-  - `src/styles/` 기반 디자인 토큰 도입, 불필요한 알약 배지·이모지 정리 및 모달·패널·오버레이 전반 UI 리디자인 (기존 폰트 유지)
-- **신규 악기 GLB 5종 반영 (`public/models/instruments/`)**:
-  - `inst_shaku_2.glb`, `inst_shaku_4.glb`, `inst_oki.glb`, `inst_shime.glb`, `stand_shime.glb` 추가 반영
-- **악기 체계 정리 & 장착형 vs 체험존 거치형 분리**:
-  - 캐릭터 장착 가능 악기(`EquippedInstrumentId`)를 `shaku_2`, `shaku_4`, `shaku_6`, `oki`, `paranku`, `chappa`, `none`으로 제한
-  - 받침대 거치형 타이코(`大`, `中`, `締め`, `平`)는 왼편 체험존(`instruments.json`)에 배치해 직접 다가가 연주할 수 있도록 분리 (기존 임시 큐브 `zonePlaceholders` 제거, `樽太鼓`는 체험존 배치에서 임시 제외)
-  - `shaku_5`, 별도 악기명 `担ぎ(katsugi)` 제거 및 `エイサー`는 도감 설명 문구에만 남겨 모델/트랙/상호작용을 `oki`로 통일 (지원 트랙 `18종 → 15종`)
-- **오키(`沖`) · 시메(`締め`) 과발광(하얗게 타는 현상) 수정**:
-  - `GlbModel.tsx`에서 `metalnessMap`을 가진 재질에 `RoomEnvironment` 반사맵이 잘못 붙어 `Bloom` 임계값(`0.95`)을 넘기던 현상 해결 (단색 금속 오너먼트는 반사맵 유지, `metalnessMap` 재질은 `envMap` 제외 및 `metalness` 상한 `0.45` 적용)
+### `2026-12-07` (Day 7) — UI 토큰화 · 신규 악기/받침대(`Socket_Drum`) GLB · 12명 NPC/표정 확장
+- `4e64c69` `feat: UI 리디자인, 신규 악기·据台 Socket_Drum 로더, 장식·표정 확장 및 연주/모바일 UX 개선`
+  - **NPC 확장 & 다국어 보완**: 월드 NPC를 12명으로 확대 반영하고 `members.json`·`memberSheetLoader.ts` 한/일 다국어 분리 보완
+  - **UI 디자인 토큰화**: `src/styles/tokens.css`("Washi · Sumi · Shu") 도입 및 모달·패널·연주/모바일 UX 전반 개선
+  - **신규 악기 & 받침대(`Socket_Drum`) GLB 탑재**: `inst_shaku_2/4/6.glb`, `inst_oki.glb`, `inst_shime.glb`, `stand_shaku_2/4/6.glb`, `stand_shime.glb` 반영 및 체험존 거치형(`大`, `中`, `締め`, `平`)과 캐릭터 장착형 악기 체계 분리
+  - **장식·표정 확장**: `accessories.json` (`CharacterAccessoryPart.tsx`) 및 2D 캔버스 얼굴 표정 확장
+  - **재질/과발광 수정**: `GlbModel.tsx`에서 `metalnessMap` 재질이 `Bloom` 임계값을 넘지 않도록 `envMap` 및 `metalness` 상한(0.45) 정리
+
+### `2026-12-08` (Day 8) — Stitch 모바일 UI 11개 화면 전면 적용 · 아바타/QR 마감 · 프로덕션 배포
+- `5e9afc9` `feat: Stitch 모바일 UI 11개 화면 전면 적용, 아바타 폴백 수정 및 서클 링크·QR 업데이트`
+  - **Stitch 디자인 시스템 구축 (`.stitch/DESIGN.md`) & 11개 전 화면 적용**:
+    1. 입장 랜딩(`LandingOverlay.tsx`) · 2. 탐색 HUD/합주 바(`ScheduleBanner.tsx`, `SoundControl.tsx`, `App.tsx`) · 3. 통합 메뉴(`MenuModal.tsx`) · 4. 솔로 타이코 반원 패드(`TaikoPlayOverlay.tsx`) · 5. 캐릭터 꾸미기 드로어(`CharacterCustomizerPanel.tsx`) · 6. 서클 멤버 목록(`MemberDirectoryModal.tsx`) · 7. 곡 정보·멀티레이어 악보/작곡(`SongBookModal.tsx`) · 8. 연주 일정 캘린더(`ScheduleCalendarModal.tsx`) · 9. 서클 소개·QR(`CircleInfoModal.tsx`) · 10. 타이코 가이드(`TaikoGuideModal.tsx`) · 11. 멤버 프로필(`MemberProfileModal.tsx`)
+  - **UX & 렌더링 안정화**:
+    - 소리 팝오버 `.washi-slider` 통일, 멤버 프로필 상단 `←`/`✕` 원형 버튼 통일(E/ESC 닫기 제거)
+    - `MemberAvatar` URL 캐시 및 `naturalWidth` 검사 도입으로 미존재 캐릭터 일러스트 시 깨진 `<img>` 아이콘 방지(SVG 초상화 안정 폴백)
+  - **실제 서클 정보 반영**: 인스타그램(`@tenteko_1015`)·長岡造形大学(`nagaoka-id.ac.jp`) 링크 및 압축된 QR 이미지(`/images/tenteko_1015_qr.png`, 445×512 · 167KB) 연결 후 `origin/main` 푸시 및 Vercel 자동 배포 트리거
+  - **변천사 아카이브 확장 (`docs/history/README.md`)**: `v8`(`a35aebe`), `v9`(`4e64c69`), `v10`(`5e9afc9`) `1280×800` 비교 스크린샷 및 상세 기록 추가
 
 ---
 
 ## 3. 현재 에셋 & 데이터 파일 현황
 
-### 3D 모델 (`public/models/`)
+### 3D 모델 & 이미지 (`public/`)
 - **캐릭터 (`public/models/characters/`)**:
-  - `char_body_rabbit.glb`, `char_happi_base.glb`, `char_rabbit_walk_full.glb`, `hair_hachimaki.glb`
+  - `char_body_rabbit.glb`, `char_happi_base.glb`, `hair_hachimaki.glb`
 - **악기 & 받침대 (`public/models/instruments/`)**:
   - `inst_shaku_2.glb`, `inst_shaku_4.glb`, `inst_shaku_6.glb`, `inst_oki.glb`
-  - `inst_shime.glb`, `stand_shime.glb`, `inst_taiko_nagado.glb`, `stand_oosueashi.glb`
+  - `inst_shime.glb`, `inst_taiko_nagado.glb`
+  - `stand_shaku_2.glb`, `stand_shaku_4.glb`, `stand_shaku_6.glb`, `stand_shime.glb`, `stand_oosueashi.glb`
 - **테마 소품 (`public/models/themes/`)**:
   - `prop_xmas_tree.glb`
+- **이미지 (`public/images/`)**:
+  - `tenteko_1015_qr.png` (인스타그램 QR · 445×512 PNG, 167KB)
+  - `site-qr.png` (`https://taikotenteko.vercel.app` 사이트 공유 QR · 512×512 PNG)
 
-### 데이터 & 다국어 (`src/data/`, `src/locales/`)
-- **데이터 JSON**: `circle.json`, `groups.json`, `instruments.json`, `members.json`, `schedule.json`, `siteTexts.json`, `songs.json`, `spaces.json`, `taikoGuide.json`, `taikoTracks.json`, `themes.json`, `worldEnvironments.json`
-- **다국어 JSON**: `content.json`, `taikoGuide.json`, `ui.json` (총 `426`개 항목, `npm run i18n:review` 기준 누락 `0`건)
+### 데이터 & 다국어 (`src/data/`, `src/locales/`, `.stitch/`)
+- **데이터 JSON**: `accessories.json`, `circle.json`, `groups.json`, `instruments.json`, `members.json`, `schedule.json`, `songs.json`, `spaces.json`, `taikoGuide.json`, `taikoTracks.json`, `themes.json`, `worldEnvironments.json`
+- **디자인 시스템**: `.stitch/DESIGN.md` ("Translucent Washi · Sumi · Shu") + `.stitch/designs/` (11개 화면 HTML/PNG 시안)
+- **다국어 JSON**: `content.json`, `taikoGuide.json`, `ui.json` (총 `459`개 항목, `npm run i18n:review` 기준 누락 `0`건)
 
 ---
 
 ## 4. 현재 남은 주요 과제 (Next Roadmap)
-1. **미커밋 작업 검수 & 배포**: 현재 로컬 수정 내역 실기 확인 후 Git 커밋 및 Vercel 프로덕션 배포
-2. **체험존 및 손 악기 3D 에셋 추가 제작/교체**:
+1. **체험존 및 손 악기 3D 에셋 추가 제작/교체**:
    - 체험존 거치형: `inst_chu.glb` (`中太鼓`), `inst_odaiko.glb` (`大太鼓` 전용), `inst_hira.glb` (`平太鼓`)
    - 캐릭터 장착용: `inst_paranku.glb`, `inst_chappa.glb` 등
    - 캐릭터 바디·모션: 토끼 연주 모션(`play_strong`, `play_weak`), `鶴亀会` 거북이 바디(`char_body_turtle.glb`), 추가 헤어 파츠
    - 공간·랜드마크: 원형 잔디 공원(`space_park_grass.glb`), 단체 아지트 2종(`hideout_tentaikomai.glb`, `hideout_tsurukamekai.glb`)
-3. **실제 콘텐츠 마감**: 실제 타이코 타격음 MP3 녹음본(`public/audio/taiko/`) 교체, 멤버 일러스트·QR·실제 URL 반영, 모바일 10MB 로딩 및 프레임 최종 점검
+2. **실제 콘텐츠 마감**: 실제 타이코 타격음 MP3 녹음본(`public/audio/taiko/`) 교체, 멤버 캐릭터 일러스트(`.webp`) 제작/배치, 모바일 10MB 로딩 및 실기 프레임 최종 점검
