@@ -5,6 +5,12 @@ import type { InstrumentSounds } from '../types/world';
 export type TaikoHitType = 'don' | 'ka';
 
 /**
+ * 실제 녹음 파일(.mp3)을 public/audio/taiko/에 배치하기 전까지
+ * 존재하지 않는 URL에 대한 404 프리로드 요청을 막는 스위치
+ */
+const ENABLE_AUDIO_FILE_PRELOAD = false;
+
+/**
  * 笛(시노부에 · 피리) 전체 11음계 -> 주파수(Hz) 매핑 표
  * - C5(ド) ~ G6(ソ↑)까지 기본 7음계와 시노부에 특유의 맑은 고음역(↑)을 모두 지원합니다.
  */
@@ -42,6 +48,9 @@ class AudioManager {
 
   /** 실제 오디오 파일(.mp3)을 미리 디코딩해 보관하는 캐시 맵 */
   private decodedBuffers = new Map<string, AudioBuffer>();
+  /** 이미 요청 중이거나 없는 파일로 확인된 URL을 기록해 중복 fetch 방지 */
+  private inFlightUrls = new Set<string>();
+  private failedUrls = new Set<string>();
   /** 타격/심벌 합성 시 매번 새 버퍼를 만들지 않고 재사용하는 공용 화이트노이즈 버퍼 */
   private sharedNoiseBuffer: AudioBuffer | null = null;
 
@@ -98,7 +107,7 @@ class AudioManager {
    * 실제 녹음 파일(.mp3)이 public/audio에 존재할 경우 미리 메모리에 디코딩해 두는 함수
    */
   public async preloadSoundUrls(urls: Array<string | undefined>): Promise<void> {
-    if (!this.context) return;
+    if (!ENABLE_AUDIO_FILE_PRELOAD || !this.context) return;
 
     const uniqueUrls = Array.from(
       new Set(urls.filter((url): url is string => Boolean(url && url.trim())))
@@ -106,18 +115,34 @@ class AudioManager {
 
     await Promise.all(
       uniqueUrls.map(async (url) => {
-        if (this.decodedBuffers.has(url)) return;
+        if (
+          this.decodedBuffers.has(url) ||
+          this.inFlightUrls.has(url) ||
+          this.failedUrls.has(url)
+        ) {
+          return;
+        }
+        this.inFlightUrls.add(url);
         try {
           const response = await fetch(url);
-          if (!response.ok) return;
+          if (!response.ok) {
+            this.failedUrls.add(url);
+            return;
+          }
           const contentType = response.headers.get('content-type') ?? '';
-          if (contentType.includes('text/html')) return;
+          if (contentType.includes('text/html')) {
+            this.failedUrls.add(url);
+            return;
+          }
 
           const arrayBuffer = await response.arrayBuffer();
           const audioBuffer = await this.context!.decodeAudioData(arrayBuffer);
           this.decodedBuffers.set(url, audioBuffer);
         } catch {
-          // 파일이 아직 없거나 디코딩 불가 시 합성음 fallback 사용
+          // 파일이 아직 없거나 디코딩 불가 시 재시도하지 않고 합성음 fallback 사용
+          this.failedUrls.add(url);
+        } finally {
+          this.inFlightUrls.delete(url);
         }
       })
     );

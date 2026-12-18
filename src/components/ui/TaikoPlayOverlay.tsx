@@ -49,18 +49,19 @@ export function TaikoPlayOverlay({
 
   const effectIdRef = useRef(0);
   const flashTimerRef = useRef<number | null>(null);
-  const cleanupTimersRef = useRef<number[]>([]);
+  const cleanupTimersRef = useRef<Set<number>>(new Set());
 
   // 컴포넌트가 닫힐 때 대기 중인 타이머들을 안전하게 정리합니다.
   useEffect(() => {
+    const timers = cleanupTimersRef.current;
     return () => {
       if (flashTimerRef.current !== null) {
         window.clearTimeout(flashTimerRef.current);
       }
-      for (const timerId of cleanupTimersRef.current) {
+      for (const timerId of timers) {
         window.clearTimeout(timerId);
       }
-      cleanupTimersRef.current = [];
+      timers.clear();
     };
   }, []);
 
@@ -86,13 +87,16 @@ export function TaikoPlayOverlay({
       setRipples((prev) => [...prev.slice(-7), { id: nextId, type: hitType, xPct, yPct }]);
 
       const effectTimer = window.setTimeout(() => {
+        cleanupTimersRef.current.delete(effectTimer);
         setEffects((prev) => prev.filter((item) => item.id !== nextId));
       }, 650);
       const rippleTimer = window.setTimeout(() => {
+        cleanupTimersRef.current.delete(rippleTimer);
         setRipples((prev) => prev.filter((item) => item.id !== nextId));
       }, 480);
 
-      cleanupTimersRef.current.push(effectTimer, rippleTimer);
+      cleanupTimersRef.current.add(effectTimer);
+      cleanupTimersRef.current.add(rippleTimer);
     },
     [onHit, t]
   );
@@ -188,10 +192,9 @@ export function TaikoPlayOverlay({
 
         {/* 동심원 반원형 2존 타격 패드 */}
         <div className="taiko-pad-frame">
-          {/* 바깥 나무 테두리 아치 (カッ / Ka) */}
+          {/* 바깥 나무 테두리 아치 (カッ / Ka) — 중첩 role="button"을 피하기 위해 group 역할 사용 */}
           <div
-            role="button"
-            tabIndex={0}
+            role="group"
             aria-label={t('taikoPlay.rimAria')}
             className={`taiko-rim-pad ${activeFlash === 'ka' ? 'is-active' : ''}`}
             onPointerDown={handleRimPointerDown}

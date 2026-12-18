@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { MutableRefObject } from 'react';
 import { useFrame } from '@react-three/fiber';
 import type { Group, Mesh } from 'three';
@@ -95,6 +95,35 @@ export function NpcGroup({
   const lastEnsembleSigRef = useRef<string | null>(null);
   const lockedPlayerSpotRef = useRef<[number, number] | null>(null);
   const [nearbyMemberId, setNearbyMemberId] = useState<string | null>(null);
+  // useFrame 안에서 매 프레임 localizeSongs를 호출하지 않도록 곡 ID + 언어별 제목 캐시
+  const calloutTitleCacheRef = useRef<{
+    key: string;
+    title: string;
+  } | null>(null);
+
+  // 각 NPC별 초기 위치 튜플과 ref 등록 콜백을 고정해 React.memo(Npc)가 무효화되지 않게 유지
+  const npcBindings = useMemo(
+    () =>
+      members.map((member, index) => {
+        const runtime = groupStateRef.current.npcs[index];
+        return {
+          key: member.id,
+          initialPosition: [
+            runtime.position[0],
+            runtime.position[1],
+            runtime.position[2],
+          ] as [number, number, number],
+          initialRotationY: runtime.rotationY,
+          registerGroupRef: (group: Group | null) => {
+            groupRefs.current[index] = group;
+          },
+          registerPlayRingRef: (mesh: Mesh | null) => {
+            playRingRefs.current[index] = mesh;
+          },
+        };
+      }),
+    [members]
+  );
 
   // 멤버별 머리 위 추임새 텍스트 상태 맵
   const [kakegoeMap, setKakegoeMap] = useState<
@@ -202,10 +231,20 @@ export function NpcGroup({
       Boolean(leaderNpc) &&
       Boolean(ensemble.activeSong);
 
-    const nextCalloutTitle =
-      showLeaderCallout && ensemble.activeSong
-        ? localizeSongs([ensemble.activeSong], lang)[0].title.split(' (')[0]
-        : '';
+    let nextCalloutTitle = '';
+    if (showLeaderCallout && ensemble.activeSong) {
+      const cacheKey = `${ensemble.activeSong.id}:${lang}`;
+      if (calloutTitleCacheRef.current?.key === cacheKey) {
+        nextCalloutTitle = calloutTitleCacheRef.current.title;
+      } else {
+        nextCalloutTitle =
+          localizeSongs([ensemble.activeSong], lang)[0].title.split(' (')[0];
+        calloutTitleCacheRef.current = {
+          key: cacheKey,
+          title: nextCalloutTitle,
+        };
+      }
+    }
     const nextCalloutSig =
       showLeaderCallout && leaderNpc ? `${leaderNpc.memberId}:${nextCalloutTitle}` : null;
 
@@ -365,19 +404,15 @@ export function NpcGroup({
       </mesh>
 
       {members.map((member, index) => {
-        const runtime = groupStateRef.current.npcs[index];
+        const binding = npcBindings[index];
         return (
           <Npc
-            key={member.id}
+            key={binding.key}
             member={member}
-            initialPosition={[...runtime.position]}
-            initialRotationY={runtime.rotationY}
-            registerGroupRef={(group) => {
-              groupRefs.current[index] = group;
-            }}
-            registerPlayRingRef={(mesh) => {
-              playRingRefs.current[index] = mesh;
-            }}
+            initialPosition={binding.initialPosition}
+            initialRotationY={binding.initialRotationY}
+            registerGroupRef={binding.registerGroupRef}
+            registerPlayRingRef={binding.registerPlayRingRef}
             actionRef={actionRefs.current[index]}
             headLookYawRef={headLookYawRefs.current[index]}
             walkSpeedScaleRef={walkSpeedScaleRefs.current[index]}

@@ -252,6 +252,14 @@ export function App() {
   // 브라우저 localStorage에 저장된 사용자 작곡 곡 목록 상태
   const [customSongs, setCustomSongs] = useState<SongConfig[]>(() => loadCustomSongs());
 
+  // 모바일·터치 기기 여부 (DPR 상한 1.5 및 후처리 경량화 판별용)
+  const isMobileDevice = useMemo(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+      return false;
+    }
+    return window.matchMedia('(max-width: 767px), (pointer: coarse)').matches;
+  }, []);
+
   // 게스트 캐릭터 외형 상태: 첫 방문이면 랜덤 생성 후 자동 저장, 재방문이면 기존 캐릭터 복원
   const [playerAppearance, setPlayerAppearance] = useState<CharacterAppearance>(() =>
     loadOrCreateGuestAppearance()
@@ -395,13 +403,14 @@ export function App() {
   /** [타이코 월드 입장] 버튼 클릭 핸들러 */
   const handleEnterWorld = useCallback(async () => {
     await audioManager.unlock();
-    for (const inst of instruments) {
-      void audioManager.preloadTaikoSounds(inst.sounds);
-    }
+    const instrumentSoundUrls = instruments.flatMap((inst) => [
+      inst.sounds.don,
+      inst.sounds.ka,
+    ]);
     const trackSoundUrls = taikoTracks.flatMap((track) =>
       track.audioFiles ? Object.values(track.audioFiles) : []
     );
-    void audioManager.preloadSoundUrls(trackSoundUrls);
+    void audioManager.preloadSoundUrls([...instrumentSoundUrls, ...trackSoundUrls]);
     setHasEntered(true);
   }, []);
 
@@ -590,10 +599,24 @@ export function App() {
   // - 합주 근처 미참가: E로 합주 참가!
   // - 일반 탐색: 북 근처 Space 연주, NPC/아지트 근처 E 정보 열기
   useEffect(() => {
-    if (!isExploring || isModalOpen) return;
+    if (!isExploring || isModalOpen || isSoundPopoverOpen) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.repeat) return;
+
+      // 버튼/입력창/링크 등에 포커스가 있을 때는 Space·E가 해당 UI 클릭/입력으로 동작하도록 가로채지 않음
+      const target = event.target;
+      if (
+        target instanceof HTMLElement &&
+        (target.isContentEditable ||
+          target.tagName === 'BUTTON' ||
+          target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.tagName === 'A')
+      ) {
+        return;
+      }
 
       if (activeJoinedEnsemble) {
         if (event.code === 'KeyE' || event.code === 'Escape') {
@@ -636,6 +659,7 @@ export function App() {
   }, [
     isExploring,
     isModalOpen,
+    isSoundPopoverOpen,
     activeJoinedEnsemble,
     nearbyEnsemble,
     nearbyInstrument,
@@ -650,10 +674,10 @@ export function App() {
 
   return (
     <>
-      {/* 3D 그래픽을 그리는 캔버스: 모바일 성능 예산에 따라 픽셀 배율(dpr)을 최대 2로 제한 */}
+      {/* 3D 그래픽을 그리는 캔버스: 모바일은 DPR 1.5 제한, EffectComposer 사용으로 기본 antialias 중복 할당 제거 */}
       <Canvas
-        dpr={[1, 2]}
-        gl={{ antialias: true, powerPreference: 'high-performance' }}
+        dpr={isMobileDevice ? [1, 1.5] : [1, 2]}
+        gl={{ antialias: false, powerPreference: 'high-performance' }}
         camera={{
           position: [spawnX, 9.6, spawnZ + 11.4],
           fov: 40,

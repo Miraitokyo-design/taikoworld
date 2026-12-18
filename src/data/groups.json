@@ -27,7 +27,7 @@
     "obiColor": "#e8b948",
     "bodyColor": "#93c572",
     "accentColor": "#4b7b43",
-    "happiTexture": "/textures/happi/happi_tsurukamekai.webp",
+    "happiTexture": "",
     "happiModelPath": "/models/characters/char_happi_turtle.glb",
     "bodyModelPath": "/models/characters/char_body_turtle.glb"
   }

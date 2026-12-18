@@ -200,6 +200,8 @@ export function SongBookModal({
 
   const timerRef = useRef<number | null>(null);
   const stepCursorRef = useRef(0);
+  // 모달 닫힘·재생 중지 이후 늦게 끝난 unlock()이 타이머를 다시 켜지 못하도록 세션 번호 추적
+  const playbackSessionRef = useRef(0);
   const mutedLayersRef = useRef<Set<string>>(mutedLayers);
   const timelineScrollRef = useRef<HTMLDivElement>(null);
   const statusTimerRef = useRef<number | null>(null);
@@ -250,6 +252,7 @@ export function SongBookModal({
 
   /** 재생 중인 악보 타이머를 안전하게 멈추는 함수 */
   const stopPlayback = useCallback(() => {
+    playbackSessionRef.current += 1;
     if (timerRef.current !== null) {
       window.clearInterval(timerRef.current);
       timerRef.current = null;
@@ -277,7 +280,9 @@ export function SongBookModal({
     if (!songAtStart || songAtStart.totalSteps <= 0) return;
 
     stopPlayback();
+    const sessionId = ++playbackSessionRef.current;
     await audioManager.unlock();
+    if (playbackSessionRef.current !== sessionId) return;
 
     const playStep = (index: number) => {
       const latestSong = activeSongRef.current;
@@ -478,26 +483,27 @@ export function SongBookModal({
       return;
     }
 
+    const targetLayer = draftSong.layers.find((layer) => layer.instrumentId === instrumentId);
+    if (!targetLayer) return;
+
     // 작곡 모드 — 1) 강약 표현 도구 선택 상태
     if (composeTool !== 'note') {
-      let previewToken = '-';
-      let previewVolume = 0.85;
+      const nextDynamics = resizeArray(targetLayer.dynamics, draftSong.totalSteps, 'normal');
+      const currentDyn = nextDynamics[stepIdx];
+      // 이미 같은 다이나믹이 찍혀 있으면 'normal'로 해제, 아니면 선택한 다이나믹 적용
+      nextDynamics[stepIdx] = currentDyn === composeTool ? 'normal' : composeTool;
+
+      const previewToken = targetLayer.steps[stepIdx] ?? '-';
+      const previewVolume =
+        (targetLayer.volume ?? 0.85) * computeStepDynamicGain(nextDynamics, stepIdx);
 
       setDraftSong((prev) => ({
         ...prev,
-        layers: prev.layers.map((layer) => {
-          if (layer.instrumentId !== instrumentId) return layer;
-          const nextDynamics = resizeArray(layer.dynamics, prev.totalSteps, 'normal');
-          const currentDyn = nextDynamics[stepIdx];
-          // 이미 같은 다이나믹이 찍혀 있으면 'normal'로 해제, 아니면 선택한 다이나믹 적용
-          nextDynamics[stepIdx] = currentDyn === composeTool ? 'normal' : composeTool;
-
-          previewToken = layer.steps[stepIdx] ?? '-';
-          previewVolume =
-            (layer.volume ?? 0.85) * computeStepDynamicGain(nextDynamics, stepIdx);
-
-          return { ...layer, dynamics: nextDynamics };
-        }),
+        layers: prev.layers.map((layer) =>
+          layer.instrumentId === instrumentId
+            ? { ...layer, dynamics: nextDynamics }
+            : layer
+        ),
       }));
 
       if (!isRestToken(previewToken)) {
@@ -512,29 +518,26 @@ export function SongBookModal({
 
     // 작곡 모드 — 2) 음표 찍기 도구 선택 상태
     const palette = trackDef?.notes ?? ['どん', 'かっ'];
-    let nextNote = '-';
-    let previewVolume = 0.85;
+    const currentToken = targetLayer.steps[stepIdx] ?? '-';
+    const currentIdx = palette.indexOf(currentToken);
+    const nextNote =
+      currentIdx === -1
+        ? palette[0]
+        : currentIdx + 1 < palette.length
+        ? palette[currentIdx + 1]
+        : '-';
+    const nextSteps = [...targetLayer.steps];
+    nextSteps[stepIdx] = nextNote;
+    const previewVolume =
+      (targetLayer.volume ?? 0.85) * computeStepDynamicGain(targetLayer.dynamics, stepIdx);
 
     setDraftSong((prev) => ({
       ...prev,
-      layers: prev.layers.map((layer) => {
-        if (layer.instrumentId !== instrumentId) return layer;
-        const currentToken = layer.steps[stepIdx] ?? '-';
-        const currentIdx = palette.indexOf(currentToken);
-        nextNote =
-          currentIdx === -1
-            ? palette[0]
-            : currentIdx + 1 < palette.length
-            ? palette[currentIdx + 1]
-            : '-';
-
-        const nextSteps = [...layer.steps];
-        nextSteps[stepIdx] = nextNote;
-        previewVolume =
-          (layer.volume ?? 0.85) * computeStepDynamicGain(layer.dynamics, stepIdx);
-
-        return { ...layer, steps: nextSteps };
-      }),
+      layers: prev.layers.map((layer) =>
+        layer.instrumentId === instrumentId
+          ? { ...layer, steps: nextSteps }
+          : layer
+      ),
     }));
 
     if (nextNote !== '-') {

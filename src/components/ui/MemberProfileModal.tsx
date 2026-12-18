@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { MemberConfig, SongConfig } from '../../types/content';
 import { useI18n } from '../../i18n/I18nContext';
 import { getTaikoGroupById } from '../../utils/characterAppearance';
+import { sanitizeIllustrationUrl } from '../../utils/memberSheetLoader';
 
 interface MemberProfileModalProps {
   /** 클릭/터치 또는 E 키로 선택된 서클 NPC 멤버 데이터 */
@@ -125,7 +126,7 @@ export function MemberAvatar({
   member: MemberConfig;
   size?: 'small' | 'large';
 }>) {
-  const src = member.illustration?.trim() ?? '';
+  const src = sanitizeIllustrationUrl(member.illustration ?? '');
   const imgRef = useRef<HTMLImageElement | null>(null);
   const [loadedSrc, setLoadedSrc] = useState<string | null>(() =>
     src && loadedIllustrationUrls.has(src) ? src : null

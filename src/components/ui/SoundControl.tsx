@@ -47,7 +47,7 @@ export function SoundControl({
   const { t } = useI18n();
   const wrapperRef = useRef<HTMLDivElement>(null);
 
-  // 팝오버 바깥을 클릭하면 자동으로 닫기
+  // 팝오버 바깥을 클릭하거나 ESC를 누르면 자동으로 닫기
   useEffect(() => {
     if (!isOpen) return;
 
@@ -61,8 +61,20 @@ export function SoundControl({
       }
     };
 
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.code === 'Escape') {
+        event.preventDefault();
+        event.stopPropagation();
+        onClose();
+      }
+    };
+
     window.addEventListener('pointerdown', handlePointerDown);
-    return () => window.removeEventListener('pointerdown', handlePointerDown);
+    window.addEventListener('keydown', handleKeyDown, true);
+    return () => {
+      window.removeEventListener('pointerdown', handlePointerDown);
+      window.removeEventListener('keydown', handleKeyDown, true);
+    };
   }, [isOpen, onClose]);
 
   const effectivePlayerOn = isPlayerSoundOn && playerVolume > 0;

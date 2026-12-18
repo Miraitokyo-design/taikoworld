@@ -44,9 +44,17 @@ export const WorldPostProcessing = memo(function WorldPostProcessing({
   const dofRef = useRef<DepthOfFieldEffect | null>(null);
   const initialFocusTarget = useMemo(() => new Vector3(0, 0.65, 5.2), []);
   const desiredFocusRef = useRef(new Vector3(0, 0.65, 5.2));
+  // 모바일·터치 기기에서는 GPU 대역폭과 프레임 유지를 위해 DepthOfField와 4x MSAA 생략
+  const isMobileGpu = useMemo(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+      return false;
+    }
+    return window.matchMedia('(max-width: 767px), (pointer: coarse)').matches;
+  }, []);
 
   // 카메라 모드(탐색 / 북 연주 / 꾸미기 / 합주 참가)에 맞춰 초점 위치와 선명 구간(focusRange)을 부드럽게 전환
   useFrame((_, rawDelta) => {
+    if (isMobileGpu) return;
     const dof = dofRef.current;
     if (!dof || !dof.target) return;
 
@@ -76,6 +84,22 @@ export const WorldPostProcessing = memo(function WorldPostProcessing({
     dof.cocMaterial.focusRange =
       curRange + (targetFocusRange - curRange) * Math.min(delta * 6, 1);
   });
+
+  if (isMobileGpu) {
+    return (
+      <EffectComposer multisampling={0}>
+        <Bloom
+          mipmapBlur
+          luminanceThreshold={0.95}
+          luminanceSmoothing={0.25}
+          intensity={0.78}
+          radius={0.62}
+        />
+        <Vignette eskil={false} offset={0.32} darkness={0.32} />
+        <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
+      </EffectComposer>
+    );
+  }
 
   return (
     <EffectComposer multisampling={4}>

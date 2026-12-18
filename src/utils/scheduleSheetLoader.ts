@@ -34,7 +34,7 @@ export function parseCsvRows(csvText: string): string[][] {
       continue;
     }
 
-    if (char === '"') {
+    if (char === '"' && currentCell.length === 0) {
       insideQuotes = true;
     } else if (char === ',') {
       currentRow.push(currentCell.trim());
@@ -79,6 +79,16 @@ export function normalizeSheetDate(rawDate: string): string | null {
   const day = Number(match[3]);
 
   if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+
+  // 2월 30일처럼 달력에 실제로 존재하지 않는 날짜가 다음 달로 넘어가지 않도록 역검증
+  const candidate = new Date(year, month - 1, day);
+  if (
+    candidate.getFullYear() !== year ||
+    candidate.getMonth() !== month - 1 ||
+    candidate.getDate() !== day
+  ) {
+    return null;
+  }
 
   const monthStr = String(month).padStart(2, '0');
   const dayStr = String(day).padStart(2, '0');

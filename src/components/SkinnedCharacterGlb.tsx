@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import type { MutableRefObject } from 'react';
 import { createPortal, useFrame } from '@react-three/fiber';
 import { useAnimations, useGLTF } from '@react-three/drei';
@@ -56,6 +56,16 @@ const CROSSFADE_SECONDS = 0.2;
 /** 단체별 하피 텍스처를 중복 로드하지 않기 위한 캐시 */
 const happiTextureLoader = new TextureLoader();
 const happiTextureCache = new Map<string, Texture>();
+
+/** useFrame 내부 배열 재할당을 피하기 위한 정적 클립 우선순위 후보 목록 */
+const CLIP_CANDIDATES_WALK = ['walk', 'Walk'];
+const CLIP_CANDIDATES_HAPPY = ['happy', 'Happy', 'idle', 'Idle'];
+const CLIP_CANDIDATES_ONEHAND = ['play_onehand', 'play_twohand', 'play', 'Play'];
+const CLIP_CANDIDATES_TWOHAND = ['play_twohand', 'play_onehand', 'play', 'Play'];
+const CLIP_CANDIDATES_READY_1 = ['ready_1', 'Ready_1', 'idle', 'Idle'];
+const CLIP_CANDIDATES_READY_2 = ['ready_2', 'Ready_2', 'idle', 'Idle'];
+const CLIP_CANDIDATES_READY_3 = ['ready_3', 'Ready_3', 'idle', 'Idle'];
+const CLIP_CANDIDATES_IDLE = ['idle', 'Idle'];
 
 /** 헤어 ID를 docs/ASSET_MODULAR_GUIDE.md 규격 GLB 경로로 변환 */
 function getHairModelUrl(hair: CharacterHairStyle): string | undefined {
@@ -366,7 +376,7 @@ export function SkinnedCharacterGlb({
   const happiGltf =
     Array.isArray(gltfResult) && gltfResult.length > 1 ? gltfResult[1] : null;
 
-  const { clonedScene, mergedAnimations } = useMemo(() => {
+  const { clonedScene, mergedAnimations, originalMaterials } = useMemo(() => {
     const baseScene = cloneSkinnedScene(bodyGltf.scene);
 
     // 아직 Blender에 'idle' / 'play' 액션이 없고 'walk'만 있을 때를 대비해 보조 클립 합성
@@ -415,8 +425,34 @@ export function SkinnedCharacterGlb({
       }
     }
 
-    return { clonedScene: baseScene, mergedAnimations: clips };
+    // 단체 전환 시 이전 그룹의 외부 텍스처가 남지 않도록 초기 원본 머티리얼을 메쉬별로 1회 백업
+    const originalMaterialMap = new Map<Mesh, Material | Material[]>();
+    baseScene.traverse((obj) => {
+      if (obj instanceof Mesh && obj.material) {
+        originalMaterialMap.set(
+          obj,
+          Array.isArray(obj.material) ? [...obj.material] : obj.material
+        );
+      }
+    });
+
+    return {
+      clonedScene: baseScene,
+      mergedAnimations: clips,
+      originalMaterials: originalMaterialMap,
+    };
   }, [bodyGltf.animations, bodyGltf.scene, happiGltf]);
+
+  // 언마운트 또는 바디·하피 교체 시 SkinnedMesh의 GPU boneTexture(Skeleton) 누수 방지
+  useEffect(() => {
+    return () => {
+      clonedScene.traverse((obj) => {
+        if (obj instanceof SkinnedMesh && obj.skeleton) {
+          obj.skeleton.dispose();
+        }
+      });
+    };
+  }, [clonedScene]);
 
   // 2) Blender Action 클립 바인딩 (walk, idle, play_onehand, play_twohand, happy, ready_1~3)
   const { actions } = useAnimations(mergedAnimations, clonedScene);
@@ -471,27 +507,21 @@ export function SkinnedCharacterGlb({
   // 5) Mat_Face(2D 캔버스 얼굴) 및 Mat_Happi(단체 공통 하피) 머티리얼 자동 바인딩
   useEffect(() => {
     const clonedMaterials: Material[] = [];
-    let cancelled = false;
 
     const applyHappiToMaterial = (mat: MeshStandardMaterial) => {
       if (hasHappiTexture && group.happiTexture) {
-        const cached = happiTextureCache.get(group.happiTexture);
-        if (cached) {
-          mat.map = cached;
-          mat.color.set('#ffffff');
-          mat.needsUpdate = true;
-        } else {
-          happiTextureLoader.load(group.happiTexture, (loadedTex) => {
-            if (cancelled) return;
-            loadedTex.colorSpace = SRGBColorSpace;
-            // glTF 표준 UV는 flipY = false
-            loadedTex.flipY = false;
-            happiTextureCache.set(group.happiTexture, loadedTex);
-            mat.map = loadedTex;
-            mat.color.set('#ffffff');
-            mat.needsUpdate = true;
-          });
+        let cached = happiTextureCache.get(group.happiTexture);
+        if (!cached) {
+          // TextureLoader.load()가 동기 반환하는 Texture 객체를 즉시 캐시에 등록해 동시 마운트 중복 업로드 차단
+          cached = happiTextureLoader.load(group.happiTexture);
+          cached.colorSpace = SRGBColorSpace;
+          // glTF 표준 UV는 flipY = false
+          cached.flipY = false;
+          happiTextureCache.set(group.happiTexture, cached);
         }
+        mat.map = cached;
+        mat.color.set('#ffffff');
+        mat.needsUpdate = true;
       } else if (mat.map) {
         // GLB 내부에 이미 베이크된 하피 텍스처(happi_tentaikomai 등)가 내장되어 있다면 지우지 않고 보존
         mat.color.set('#ffffff');
@@ -546,22 +576,26 @@ export function SkinnedCharacterGlb({
       return original;
     };
 
-    clonedScene.traverse((obj) => {
-      if (!(obj instanceof Mesh)) return;
-      if (Array.isArray(obj.material)) {
-        obj.material = obj.material.map((m) => bindMaterial(m, obj.name));
-      } else if (obj.material) {
-        obj.material = bindMaterial(obj.material, obj.name);
+    for (const [mesh, origMat] of originalMaterials.entries()) {
+      if (Array.isArray(origMat)) {
+        mesh.material = origMat.map((m) => bindMaterial(m, mesh.name));
+      } else {
+        mesh.material = bindMaterial(origMat, mesh.name);
       }
-    });
+    }
 
     return () => {
-      cancelled = true;
       for (const mat of clonedMaterials) {
         mat.dispose();
       }
     };
-  }, [clonedScene, faceTexture, group.happiColor, group.happiTexture, hasHappiTexture]);
+  }, [
+    originalMaterials,
+    faceTexture,
+    group.happiColor,
+    group.happiTexture,
+    hasHappiTexture,
+  ]);
 
   const hairUrl = getHairModelUrl(appearance.hair);
   const instrumentUrl = getInstrumentModelUrl(appearance.equippedInstrument);
@@ -597,10 +631,11 @@ export function SkinnedCharacterGlb({
       action === 'ready_2' ||
       action === 'ready_3';
 
-    // 상태가 바뀔 때만 React state를 갱신해 불필요한 리렌더 없이 6척(shaku_6) 소켓을 Hip_L ↔ Chest로 전환
-    if (nextIsPlayPose !== lastIsPlayPoseRef.current) {
-      lastIsPlayPoseRef.current = nextIsPlayPose;
-      setIsPlayPose(nextIsPlayPose);
+    // 6척(shaku_6)일 때만 상태 변화 시 React state를 갱신해 불필요한 리렌더 없이 소켓을 Hip_L ↔ Chest로 전환
+    const shouldUsePlayPose = drumPlayStyle === 'twohand' && nextIsPlayPose;
+    if (shouldUsePlayPose !== lastIsPlayPoseRef.current) {
+      lastIsPlayPoseRef.current = shouldUsePlayPose;
+      setIsPlayPose(shouldUsePlayPose);
     }
 
     // oki, shaku_2, shaku_4, paranku는 한손 연주 모션(play_onehand), shaku_6 등은 양손 연주 모션(play_twohand)
@@ -610,20 +645,20 @@ export function SkinnedCharacterGlb({
     // 상태별 우선순위 클립 탐색 (Blender 5종 클립: walk, idle, play_onehand, play_twohand, happy)
     const desiredCandidates =
       action === 'walk'
-        ? ['walk', 'Walk']
+        ? CLIP_CANDIDATES_WALK
         : action === 'happy'
-          ? ['happy', 'Happy', 'idle', 'Idle']
+          ? CLIP_CANDIDATES_HAPPY
           : action === 'play'
             ? usesOneHandMotion
-              ? ['play_onehand', 'play_twohand', 'play', 'Play']
-              : ['play_twohand', 'play_onehand', 'play', 'Play']
+              ? CLIP_CANDIDATES_ONEHAND
+              : CLIP_CANDIDATES_TWOHAND
             : action === 'ready_1'
-              ? ['ready_1', 'Ready_1', 'idle', 'Idle']
+              ? CLIP_CANDIDATES_READY_1
               : action === 'ready_2'
-                ? ['ready_2', 'Ready_2', 'idle', 'Idle']
+                ? CLIP_CANDIDATES_READY_2
                 : action === 'ready_3'
-                  ? ['ready_3', 'Ready_3', 'idle', 'Idle']
-                  : ['idle', 'Idle'];
+                  ? CLIP_CANDIDATES_READY_3
+                  : CLIP_CANDIDATES_IDLE;
 
     let nextClipName: string | null = null;
     for (const candidate of desiredCandidates) {
@@ -809,9 +844,10 @@ export function SkinnedCharacterGlb({
 
         if (!targetSocket) return null;
 
-        return createPortal(
-          <CharacterAccessoryPart key={acc.id} item={acc} />,
-          targetSocket
+        return (
+          <Fragment key={acc.id}>
+            {createPortal(<CharacterAccessoryPart item={acc} />, targetSocket)}
+          </Fragment>
         );
       })}
 

@@ -35,6 +35,26 @@ function clamp(value: number, min: number, max: number): number {
 }
 
 /**
+ * 구글 시트나 JSON에서 전달된 멤버 일러스트 URL이 안전한 경로/스킴인지 검증하는 함수
+ * - `/images/` 내부 상대 경로(상위 이동 `..`·이중 슬래시 제외) 또는 `https://` URL만 허용하고
+ *   `javascript:`, `data:image/svg+xml` 등 위험한 스킴은 빈 문자열로 차단합니다.
+ */
+export function sanitizeIllustrationUrl(rawUrl: string): string {
+  const trimmed = rawUrl.trim();
+  if (!trimmed || /[\u0000-\u001F\u007F]/.test(trimmed)) return '';
+  if (trimmed.startsWith('/images/')) {
+    if (trimmed.includes('..') || trimmed.startsWith('//')) return '';
+    return trimmed;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'https:' ? parsed.toString() : '';
+  } catch {
+    return '';
+  }
+}
+
+/**
  * 닉네임 문자열로 일관된 해시 숫자를 만드는 보조 함수
  * - 시트에서 얼굴코드를 비워 둔 멤버라도 접속할 때마다 얼굴이 바뀌지 않고
  *   항상 같은 귀여운 기본 얼굴을 유지할 수 있게 해줍니다.
@@ -535,7 +555,7 @@ export function parseMembersCsv(
     const traits = rawTraits || '북소리가 들리면 달려옴';
     const oneLiner = rawOneLiner || '같이 신나게 두드려 봐요!';
     const illustration =
-      (row[illustrationCol] ?? '').trim() ||
+      sanitizeIllustrationUrl(row[illustrationCol] ?? '') ||
       `/images/characters/m${String(rowIndex).padStart(2, '0')}.webp`;
 
     const i18nJa = {

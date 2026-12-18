@@ -303,7 +303,7 @@ export function GlbModel({ url, fallback, scale = 1, rimLight = false }: GlbMode
   }
 
   return (
-    <ModelErrorBoundary fallback={fallback}>
+    <ModelErrorBoundary key={url} fallback={fallback}>
       <Suspense fallback={fallback}>
         <LoadedGlbMesh url={url} scale={scale} rimLight={rimLight} />
       </Suspense>
@@ -346,7 +346,7 @@ export function SocketMountedGlb({
   }
 
   return (
-    <ModelErrorBoundary fallback={fallback}>
+    <ModelErrorBoundary key={`${standUrl}:${drumUrl}`} fallback={fallback}>
       <Suspense fallback={fallback}>
         <LoadedSocketMountedGlb
           standUrl={standUrl}

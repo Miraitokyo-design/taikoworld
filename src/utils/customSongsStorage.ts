@@ -5,7 +5,7 @@ const CUSTOM_SONGS_STORAGE_KEY = 'taiko_world_custom_songs_v1';
 
 /**
  * 브라우저 localStorage에서 사용자가 직접 작곡해 저장한 곡 목록을 안전하게 불러오는 함수
- * - 시크릿 모드나 저장 데이터 손상 시에도 앱이 깨지지 않도록 try/catch로 감쌉니다.
+ * - 시크릿 모드나 저장 데이터 손상 시에도 앱이 깨지지 않도록 try/catch와 스키마 검증을 함께 수행합니다.
  * @returns 저장된 사용자 작곡 곡 배열
  */
 export function loadCustomSongs(): SongConfig[] {
@@ -15,15 +15,34 @@ export function loadCustomSongs(): SongConfig[] {
     const parsed = JSON.parse(raw) as unknown;
     if (!Array.isArray(parsed)) return [];
 
-    // 최소 필수 필드(id, title, layers)를 갖춘 곡만 유효하게 통과시킴
-    return parsed.filter(
-      (item): item is SongConfig =>
-        typeof item === 'object' &&
-        item !== null &&
-        typeof (item as SongConfig).id === 'string' &&
-        typeof (item as SongConfig).title === 'string' &&
-        Array.isArray((item as SongConfig).layers)
-    );
+    // 곡 메타데이터(bpm, 마디/스텝 수)와 각 레이어 배열(steps)까지 검증해 손상 데이터로 인한 크래시 차단
+    return parsed.filter((item): item is SongConfig => {
+      if (typeof item !== 'object' || item === null) return false;
+      const song = item as Partial<SongConfig>;
+      return (
+        typeof song.id === 'string' &&
+        song.id.trim().length > 0 &&
+        typeof song.title === 'string' &&
+        typeof song.bpm === 'number' &&
+        Number.isFinite(song.bpm) &&
+        song.bpm > 0 &&
+        typeof song.stepsPerMeasure === 'number' &&
+        Number.isInteger(song.stepsPerMeasure) &&
+        song.stepsPerMeasure > 0 &&
+        typeof song.totalSteps === 'number' &&
+        Number.isInteger(song.totalSteps) &&
+        song.totalSteps > 0 &&
+        Array.isArray(song.layers) &&
+        song.layers.every(
+          (layer) =>
+            typeof layer === 'object' &&
+            layer !== null &&
+            typeof layer.instrumentId === 'string' &&
+            Array.isArray(layer.steps) &&
+            layer.steps.every((step) => typeof step === 'string')
+        )
+      );
+    });
   } catch {
     return [];
   }

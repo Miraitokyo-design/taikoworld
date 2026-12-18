@@ -26,6 +26,18 @@ export function useKeyboardInput(): MutableRefObject<Set<string>> {
   // useEffect: 컴포넌트가 화면에 올라올 때 키보드 이벤트를 등록하고, 사라질 때 정리
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
+      // 텍스트 입력칸·슬라이더 등 폼 요소에서는 방향키 커서/조절이 정상 작동하도록 가로채지 않음
+      const target = event.target;
+      if (
+        target instanceof HTMLElement &&
+        (target.isContentEditable ||
+          target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT')
+      ) {
+        return;
+      }
+
       if (!MOVEMENT_KEY_CODES.has(event.code)) return;
 
       // 방향키로 페이지가 스크롤되는 기본 동작 방지
