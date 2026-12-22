@@ -295,6 +295,7 @@ export function Scene({
         playerStateRef={playerStateRef}
         appearance={playerAppearance}
         space={space}
+        themeProps={atmosphere.seasonTheme.props}
         instruments={instruments}
         activeInstrument={activeInstrument}
         canMove={canMove}

@@ -679,7 +679,7 @@ export function App() {
         dpr={isMobileDevice ? [1, 1.5] : [1, 2]}
         gl={{ antialias: false, powerPreference: 'high-performance' }}
         camera={{
-          position: [spawnX, 9.6, spawnZ + 11.4],
+          position: [spawnX, 5.0, spawnZ + 8.5],
           fov: 40,
           near: 0.1,
           far: 140,

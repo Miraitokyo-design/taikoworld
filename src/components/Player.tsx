@@ -4,7 +4,7 @@ import { useFrame } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import { Vector3 } from 'three';
 import type { Group, Mesh } from 'three';
-import type { CharacterAppearance } from '../types/content';
+import type { CharacterAppearance, ThemePropConfig } from '../types/content';
 import type {
   GroupHideoutConfig,
   InstrumentConfig,
@@ -26,6 +26,8 @@ interface PlayerProps {
   appearance: CharacterAppearance;
   /** 경계 및 장애물 충돌 계산에 쓰이는 현재 공간 데이터 */
   space: SpaceConfig;
+  /** 활성 시즌 이벤트 소품 목록 (크리스마스 트리 원형 구역 진입 시 카메라 줌아웃용) */
+  themeProps?: ThemePropConfig[];
   /** 거리 감지에 사용하는 악기 목록 */
   instruments: InstrumentConfig[];
   /** 현재 연주 중인 악기 (탐색 모드일 때는 null) */
@@ -64,8 +66,13 @@ interface PlayerProps {
 const MOVE_SPEED = 3.8;
 /** 목적지에 도착했다고 판정할 거리 임계값 (m) */
 const ARRIVAL_THRESHOLD = 0.12;
-/** 쿼터뷰 카메라가 플레이어로부터 떨어져 있는 상대 위치 [x, y, z] (15m 하늘섬 비율에 맞춘 여유 시야) */
-const CAMERA_OFFSET = new Vector3(0, 9.6, 11.4);
+/** 쿼터뷰 카메라가 플레이어로부터 떨어져 있는 상대 위치 [x, y, z] (낮은 각도 + 캐릭터 1.5배 확대 시야) */
+const CAMERA_OFFSET = new Vector3(0, 5.0, 8.5);
+/** 클릭 가능한 지역 단체 아지트 근처에서 건물 전체가 보이도록 한 발짝 물러나며 상승하는 오프셋 */
+const HIDEOUT_CAMERA_OFFSET = new Vector3(0, 8.2, 12.2);
+/** 크리스마스 트리/이벤트 소품 원형 구역(반지름 4.25m) 안에서 트리 전체가 보이도록 물러나며 상승하는 오프셋 */
+const EVENT_PROP_CAMERA_OFFSET = new Vector3(0, 8.8, 13.0);
+const EVENT_PROP_CAMERA_RADIUS = 4.25;
 
 /**
  * 게스트 캐릭터의 이동(조이스틱 + WASD + 클릭), 2D 충돌, 악기 근접 감지, 카메라 제어를 처리하는 컴포넌트
@@ -75,6 +82,7 @@ export function Player({
   playerStateRef,
   appearance,
   space,
+  themeProps,
   instruments,
   activeInstrument,
   canMove,
@@ -409,16 +417,56 @@ export function Player({
       onNearbyHideoutChange(foundHideout);
     }
 
-    // 7) 쿼터뷰 카메라가 플레이어를 부드럽게 따라가도록 이동
-    desiredCameraPosRef.current.set(
-      px + CAMERA_OFFSET.x,
-      CAMERA_OFFSET.y,
-      pz + CAMERA_OFFSET.z
-    );
-    state.camera.position.lerp(desiredCameraPosRef.current, Math.min(delta * 5, 1));
+    // 6-3) 활성 시즌 이벤트 소품(크리스마스 트리 등)의 하단 원형 구역(반지름 4.25m) 진입 여부 확인
+    let nearbyEventProp: ThemePropConfig | null = null;
+    if (themeProps && themeProps.length > 0) {
+      for (const prop of themeProps) {
+        if (!prop.showPartyFurniture && prop.variant !== 'xmas_tree') continue;
+        const dist = getDistance2D(px, pz, prop.position[0], prop.position[2]);
+        if (dist <= EVENT_PROP_CAMERA_RADIUS) {
+          nearbyEventProp = prop;
+          break;
+        }
+      }
+    }
 
-    desiredLookAtRef.current.set(px, 0.4, pz - 0.3);
-    cameraLookAtRef.current.lerp(desiredLookAtRef.current, Math.min(delta * 6, 1));
+    // 7) 쿼터뷰 카메라: 평소에는 가까운 각도 유지, 아지트/트리 원형 구역에 들어가면 부드럽게 멀어지며 상승
+    if (nearbyEventProp) {
+      const midX = (px + nearbyEventProp.position[0]) * 0.5;
+      const midZ = (pz + nearbyEventProp.position[2]) * 0.5;
+      desiredCameraPosRef.current.set(
+        midX + EVENT_PROP_CAMERA_OFFSET.x,
+        EVENT_PROP_CAMERA_OFFSET.y,
+        midZ + EVENT_PROP_CAMERA_OFFSET.z
+      );
+      desiredLookAtRef.current.set(midX, 1.9, midZ);
+    } else if (foundHideout) {
+      const midX = (px + foundHideout.position[0]) * 0.5;
+      const midZ = (pz + foundHideout.position[2]) * 0.5;
+      desiredCameraPosRef.current.set(
+        midX + HIDEOUT_CAMERA_OFFSET.x,
+        HIDEOUT_CAMERA_OFFSET.y,
+        midZ + HIDEOUT_CAMERA_OFFSET.z
+      );
+      desiredLookAtRef.current.set(midX, 1.5, midZ);
+    } else {
+      desiredCameraPosRef.current.set(
+        px + CAMERA_OFFSET.x,
+        CAMERA_OFFSET.y,
+        pz + CAMERA_OFFSET.z
+      );
+      desiredLookAtRef.current.set(px, 0.55, pz - 0.2);
+    }
+
+    const camLerpSpeed = nearbyEventProp || foundHideout ? 3.8 : 4.6;
+    state.camera.position.lerp(
+      desiredCameraPosRef.current,
+      Math.min(delta * camLerpSpeed, 1)
+    );
+    cameraLookAtRef.current.lerp(
+      desiredLookAtRef.current,
+      Math.min(delta * (camLerpSpeed + 0.6), 1)
+    );
     state.camera.lookAt(cameraLookAtRef.current);
   });
 
