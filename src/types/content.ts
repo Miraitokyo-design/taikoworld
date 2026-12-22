@@ -147,7 +147,7 @@ export interface AccessoryCatalogItem {
 /** 슬롯별 장착 장식 ID 맵 (없거나 'none'이면 미착용) */
 export type CharacterAccessoriesConfig = Partial<Record<AccessorySlot, string>>;
 
-/** 캐릭터가 몸이나 손에 직접 장착할 수 있는 휴대형 타이코/악기 ID (받침대형 북 제외 · 추후 소형 악기 확장 예정) */
+/** 캐릭터가 몸이나 손에 직접 장착할 수 있는 휴대형 타이코/소형 악기 ID (받침대형 북 제외) */
 export type EquippedInstrumentId =
   | 'none'
   | 'shaku_2'
@@ -155,7 +155,12 @@ export type EquippedInstrumentId =
   | 'shaku_6'
   | 'oki'
   | 'paranku'
-  | 'chappa';
+  | 'chappa'
+  | 'jangara'
+  | 'fue'
+  | 'chiki'
+  | 'suzu'
+  | 'uchiwa';
 
 /**
  * 2D CanvasTexture(256x256)로 얼굴을 합성할 때 사용하는 세부 커스터마이징 설정

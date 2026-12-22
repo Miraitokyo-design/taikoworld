@@ -4,13 +4,13 @@
 > 일본어와 한국어 표현이 어색한 부분을 찾으시면 해당 키 경로를 보고 `src/locales/*.json`의 `"ja"` 또는 `"ko"` 값을 바로 고치실 수 있습니다.
 > 추후 영어를 추가할 때도 같은 블록 안에 `"en": "..."` 한 줄만 추가하면 됩니다.
 
-- **총 검수 항목 수**: 459개
+- **총 검수 항목 수**: 470개
 - **누락 번역 키**: 0건
 
 ---
 
 ## 1. UI 화면 문구 (`src/locales/ui.json`)
-입장 화면, HUD, 메뉴바, 소리 설정, 캘린더, 멤버, 연주 패드, 꾸미기, 악보/작곡기 문구 (총 **265개** 항목)
+입장 화면, HUD, 메뉴바, 소리 설정, 캘린더, 멤버, 연주 패드, 꾸미기, 악보/작곡기 문구 (총 **275개** 항목)
 
 | 키 경로 (수정 위치) | 🇯🇵 일본어 (`ja`, 기본) | 🇰🇷 한국어 (`ko`) |
 | --- | --- | --- |
@@ -220,9 +220,19 @@
 | `customizer.instruments.oki.label` | 沖 | 沖 |
 | `customizer.instruments.oki.desc` | エイサー大太鼓 · 3D対応 | 큰 어깨북 · 3D 적용 |
 | `customizer.instruments.paranku.label` | パーランクー | パーランクー |
-| `customizer.instruments.paranku.desc` | 片面手持ち太鼓 | 파란쿠 손북 |
+| `customizer.instruments.paranku.desc` | 片面手持ち太鼓 · 3D対応 | 파란쿠 손북 · 3D 적용 |
 | `customizer.instruments.chappa.label` | チャッパ | チャッパ |
-| `customizer.instruments.chappa.desc` | 手平鉦（小） | 미니 심벌즈 |
+| `customizer.instruments.chappa.desc` | 手平鉦（小） · 3D対応 | 미니 심벌즈 · 3D 적용 |
+| `customizer.instruments.jangara.label` | ジャンガラ | ジャンガラ |
+| `customizer.instruments.jangara.desc` | 両手合わせ鉦 · 3D対応 | 양손 쟝가라 · 3D 적용 |
+| `customizer.instruments.fue.label` | 篠笛 | 시노부에 (피리) |
+| `customizer.instruments.fue.desc` | 横笛 · 3D対応 | 대나무 가로 피리 · 3D 적용 |
+| `customizer.instruments.chiki.label` | チキ | チキ |
+| `customizer.instruments.chiki.desc` | 手鉦と撞木 · 3D対応 | 손징과 슈모쿠 채 · 3D 적용 |
+| `customizer.instruments.suzu.label` | 鈴 | スズ (방울) |
+| `customizer.instruments.suzu.desc` | 五色リボン鈴 · 3D対応 | 오색 리본 방울 · 3D 적용 |
+| `customizer.instruments.uchiwa.label` | うちわ太鼓 | 우치와 다이코 |
+| `customizer.instruments.uchiwa.desc` | 団扇型手太鼓 · 3D対応 | 부채형 손북 · 3D 적용 |
 | `customizer.instruments.none.label` | なし | 없음 |
 | `customizer.instruments.none.desc` | 手ぶらで散歩 | 맨손 산책 |
 | `songBook.dialogAria` | 和太鼓楽曲・パート譜・作曲 | 타이코 곡 정보 및 직접 작곡 |
@@ -365,7 +375,7 @@
 | `localGroups.group_tsurukamekai.tags[2]` | 中 · 大 · 尺 · たる | 中 · 大 · 尺 · たる |
 
 ## 3. 서클 · 배경/시즌 테마 · 악곡 · 트랙 (`src/locales/content.json`)
-서클 안내, 배경 테마 4종, 시즌 테마 7종, 수록곡 4곡, 18개 악기 트랙 설명 (총 **116개** 항목)
+서클 안내, 배경 테마 4종, 시즌 테마 7종, 수록곡 4곡, 18개 악기 트랙 설명 (총 **117개** 항목)
 
 | 키 경로 (수정 위치) | 🇯🇵 일본어 (`ja`, 기본) | 🇰🇷 한국어 (`ko`) |
 | --- | --- | --- |
@@ -406,7 +416,8 @@
 | `themes.obon.name` | お盆祭り | 오봉 축제 |
 | `themes.obon.bannerText` | お盆夏祭り 🏮 | 오봉 여름 축제 🏮 |
 | `themes.obon.bannerSubText` | 夜空の提灯の下でみんなで合奏しよう | 밤하늘 등불 아래 다 함께 합주해요 |
-| `instruments.taiko_nagado_01.name` | 大太鼓（長胴太鼓） | 오다이코 (大) |
+| `instruments.taiko_nagado_01.name` | 長胴太鼓 | 나가도타이코 (長胴) |
+| `instruments.taiko_odaiko_01.name` | 大太鼓（大） | 오오타이코 (大) |
 | `instruments.taiko_chu_01.name` | 中太鼓（中） | 추다이코 (中) |
 | `instruments.taiko_shime_01.name` | 締太鼓（締め） | 시메다이코 (締め) |
 | `instruments.taiko_hira_01.name` | 平太鼓（平） | 히라다이코 (平) |

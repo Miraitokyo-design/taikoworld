@@ -76,6 +76,11 @@ const INSTRUMENT_IDS: readonly EquippedInstrumentId[] = [
   'oki',
   'paranku',
   'chappa',
+  'jangara',
+  'fue',
+  'chiki',
+  'suzu',
+  'uchiwa',
   'none',
 ];
 

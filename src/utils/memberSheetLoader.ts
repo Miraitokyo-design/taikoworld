@@ -185,7 +185,22 @@ function resolveEquippedInstrument(rawInstrument: string): EquippedInstrumentId 
   if (normalized.includes('chappa') || normalized.includes('チャッパ') || normalized.includes('차파')) {
     return 'chappa';
   }
-  // 받침대형 타이코(締め·平·中·大·たる) 및 추후 추가 예정 소형 악기는 캐릭터 미장착('none') 처리
+  if (normalized.includes('jangara') || normalized.includes('ジャンガラ') || normalized.includes('장가라') || normalized.includes('쟝가라')) {
+    return 'jangara';
+  }
+  if (normalized.includes('fue') || normalized.includes('笛') || normalized.includes('시노부에') || normalized.includes('피리')) {
+    return 'fue';
+  }
+  if (normalized.includes('chiki') || normalized.includes('チキ') || normalized.includes('치키')) {
+    return 'chiki';
+  }
+  if (normalized.includes('suzu') || normalized.includes('鈴') || normalized.includes('스즈') || normalized.includes('방울')) {
+    return 'suzu';
+  }
+  if (normalized.includes('uchiwa') || normalized.includes('うちわ') || normalized.includes('우치와')) {
+    return 'uchiwa';
+  }
+  // 받침대형 타이코(締め·平·中·大·たる)는 캐릭터 미장착('none') 처리
   return 'none';
 }
 

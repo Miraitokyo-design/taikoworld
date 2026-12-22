@@ -36,6 +36,19 @@ MVP(1차 목표)는 가볍게 만들되, 나중에 공간·멤버·멀티플레�
   - 오디오는 첫 터치(입장 버튼) 이후 활성화, 타격음 사전 디코딩, 연타 시 겹침 재생, 연주 모드 진입 시 NPC 소리 볼륨 자동 축소(덕킹)
 - **개인정보 보호 & 이미지 규칙**: `members.json`에는 닉네임, **캐릭터 일러스트**, 가벼운 서클 프로필(타이코력, 성격, 특징 등)만 넣는다. **실명이나 실제 얼굴 사진은 절대 사용하지 않는다.**
 
+### 기술 스택별 코딩 규칙
+- **React / TypeScript**
+  - **함수형 컴포넌트 + Hooks**만 사용한다(Class 컴포넌트 금지). 새 Hook(`useState`, `useEffect` 등)을 처음 쓸 때는 **무엇이고 왜 쓰는지** 1줄로 설명한다.
+  - 파일명 규칙: 컴포넌트는 `PascalCase`(예: `TaikoPad.tsx`), 유틸·시스템 함수는 `camelCase`(예: `collision.ts`).
+  - `any` 타입 사용을 피하고, JSON 데이터를 읽을 때는 `src/types/`에 정의한 타입을 연결한다.
+- **Three.js / React Three Fiber (`@react-three/fiber`, `drei`)**
+  - 매 프레임 바뀌는 위치·회전·애니메이션은 `setState` 대신 `useFrame` 안에서 `ref`로 직접 갱신한다(모바일 프레임 저하 방지).
+  - 같은 모델·머티리얼은 재사용(인스턴싱/클론)하고, `<Canvas dpr={[1, 2]}>`로 해상도 상한을 둔다.
+  - 3D 씬 안의 UI 텍스트는 과도하게 넣지 말고 일반 HTML HUD로 분리한다.
+- **오디오 (`Howler.js` 또는 Web Audio API)**
+  - 오디오 초기화/재생 로직은 `src/systems/audioManager.ts` 한곳에 모아 관리한다.
+  - 비동기 로딩(`async/await`)에는 `try/catch`를 붙여 오디오 파일이 아직 없어도 화면이 멈추지 않게 한다.
+
 ---
 
 ## 4. AI 작업 방식 규칙

@@ -90,7 +90,8 @@
     }
   },
   "instruments": {
-    "taiko_nagado_01": { "name": { "ja": "大太鼓（長胴太鼓）", "ko": "오다이코 (大)" } },
+    "taiko_nagado_01": { "name": { "ja": "長胴太鼓", "ko": "나가도타이코 (長胴)" } },
+    "taiko_odaiko_01": { "name": { "ja": "大太鼓（大）", "ko": "오오타이코 (大)" } },
     "taiko_chu_01": { "name": { "ja": "中太鼓（中）", "ko": "추다이코 (中)" } },
     "taiko_shime_01": { "name": { "ja": "締太鼓（締め）", "ko": "시메다이코 (締め)" } },
     "taiko_hira_01": { "name": { "ja": "平太鼓（平）", "ko": "히라다이코 (平)" } },

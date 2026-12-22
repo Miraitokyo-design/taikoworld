@@ -106,6 +106,11 @@ export const EQUIPPED_INSTRUMENT_OPTIONS: readonly EquippedInstrumentId[] = [
   'oki',
   'paranku',
   'chappa',
+  'jangara',
+  'fue',
+  'chiki',
+  'suzu',
+  'uchiwa',
 ] as const;
 
 export const FACE_EYE_OPTIONS: readonly FaceEyeStyle[] = [

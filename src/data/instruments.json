@@ -1,16 +1,38 @@
 [
   {
     "id": "taiko_nagado_01",
-    "name": "타이코",
+    "name": "나가도타이코 (長胴)",
     "modelPath": "/models/instruments/inst_taiko_nagado.glb",
     "trackId": "odaiko",
     "scale": 2.1,
+    "rotationY": 0,
     "position": [
-      -6.0,
+      -9.2,
       0,
-      0.5
+      -2.2
     ],
     "interactRadius": 2.2,
+    "sounds": {
+      "don": "/audio/taiko/nagado_don.mp3",
+      "ka": "/audio/taiko/nagado_ka.mp3"
+    }
+  },
+  {
+    "id": "taiko_odaiko_01",
+    "name": "오오타이코 (大)",
+    "modelPath": "/models/instruments/inst_odaiko.glb",
+    "standModelPath": "/models/instruments/stand_odaiko.glb",
+    "drumSocketName": "Socket_Drum_Odaiko",
+    "fallbackModelPath": "/models/instruments/inst_taiko_nagado.glb",
+    "trackId": "odaiko",
+    "scale": 1.47,
+    "rotationY": 0,
+    "position": [
+      -6.2,
+      0,
+      -2.2
+    ],
+    "interactRadius": 2.0,
     "sounds": {
       "don": "/audio/taiko/nagado_don.mp3",
       "ka": "/audio/taiko/nagado_ka.mp3"
@@ -20,20 +42,43 @@
     "id": "taiko_chu_01",
     "name": "추다이코 (中)",
     "modelPath": "/models/instruments/inst_chu.glb",
+    "standModelPath": "/models/instruments/stand_chu_ashi.glb",
+    "drumSocketName": "Socket_Drum_Chu",
     "fallbackModelPath": "/models/instruments/inst_taiko_nagado.glb",
     "placeholderVariant": "nagado",
     "trackId": "chu",
     "scale": 1.45,
-    "rotationY": 0.35,
+    "rotationY": 0,
     "position": [
-      -8.4,
+      -3.4,
       0,
-      -4.0
+      -2.2
     ],
     "interactRadius": 1.9,
     "sounds": {
       "don": "/audio/taiko/chu_don.mp3",
       "ka": "/audio/taiko/chu_ka.mp3"
+    }
+  },
+  {
+    "id": "taiko_hira_01",
+    "name": "히라다이코 (平)",
+    "modelPath": "/models/instruments/inst_hira.glb",
+    "standModelPath": "/models/instruments/stand_hira.glb",
+    "drumSocketName": "Socket_Drum_Hira",
+    "placeholderVariant": "hira",
+    "trackId": "hira",
+    "scale": 1.5,
+    "rotationY": 0,
+    "position": [
+      -7.5,
+      0,
+      2.0
+    ],
+    "interactRadius": 1.9,
+    "sounds": {
+      "don": "/audio/taiko/hira_don.mp3",
+      "ka": "/audio/taiko/hira_ka.mp3"
     }
   },
   {
@@ -43,35 +88,16 @@
     "placeholderVariant": "shime",
     "trackId": "shime",
     "scale": 1.5,
-    "rotationY": 0.45,
+    "rotationY": 0,
     "position": [
-      -8.1,
+      -4.7,
       0,
-      5.0
+      2.0
     ],
     "interactRadius": 1.9,
     "sounds": {
       "don": "/audio/taiko/shime_u.mp3",
       "ka": "/audio/taiko/shime_sa.mp3"
-    }
-  },
-  {
-    "id": "taiko_hira_01",
-    "name": "히라다이코 (平)",
-    "modelPath": "/models/instruments/inst_hira.glb",
-    "placeholderVariant": "hira",
-    "trackId": "hira",
-    "scale": 1.0,
-    "rotationY": -0.55,
-    "position": [
-      -2.8,
-      0,
-      3.0
-    ],
-    "interactRadius": 1.9,
-    "sounds": {
-      "don": "/audio/taiko/hira_don.mp3",
-      "ka": "/audio/taiko/hira_ka.mp3"
     }
   },
   {
@@ -82,11 +108,11 @@
     "drumSocketName": "Socket_Drum",
     "trackId": "shaku_2",
     "scale": 1.6,
-    "rotationY": 0.24,
+    "rotationY": 0,
     "position": [
-      -9.8,
+      -8.4,
       0,
-      7.6
+      5.2
     ],
     "interactRadius": 1.55,
     "sounds": {
@@ -102,11 +128,11 @@
     "drumSocketName": "Socket_Drum",
     "trackId": "shaku_4",
     "scale": 1.6,
-    "rotationY": 0.06,
+    "rotationY": 0,
     "position": [
-      -7.5,
+      -6.2,
       0,
-      7.95
+      5.2
     ],
     "interactRadius": 1.6,
     "sounds": {
@@ -122,11 +148,11 @@
     "drumSocketName": "Socket_Drum",
     "trackId": "shaku_6",
     "scale": 1.6,
-    "rotationY": -0.22,
+    "rotationY": 0,
     "position": [
-      -5.1,
+      -4.0,
       0,
-      7.5
+      5.2
     ],
     "interactRadius": 1.65,
     "sounds": {

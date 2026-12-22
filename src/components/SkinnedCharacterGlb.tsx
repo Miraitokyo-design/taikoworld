@@ -111,6 +111,99 @@ const HIP_SHOULDER_DRUM_OFFSETS: Partial<
   shaku_2: [0, -0.11, -0.08], // 아래로 11cm + 몸통 쪽으로 8cm
 };
 
+interface HandSocketAttachment {
+  url: string;
+  position?: [number, number, number];
+  rotation: [number, number, number];
+  scale?: number;
+}
+
+/**
+ * 손악기 -> 캐릭터 손 소켓(`Socket_Hand_L`, `Socket_Hand_R`) 부착 규칙 테이블
+ * - 모든 손악기는 손잡이/고리 중심이 원점 `[0, 0, 0]`입니다.
+ * - `chappa`·`jangara`는 단품 1개 GLB를 `GlbModel` 내부 `clone()`으로 양손에 각각 부착하며,
+ *   노멀(빛 반사) 뒤집힘을 막기 위해 `scale.x = -1` 대신 `rotation`만 사용합니다.
+ * - 기본 idle 포즈 기준 소켓 로컬 축: `L/R +Y`는 몸 바깥쪽, `L +X / R -X`는 손끝 연장선, `+Z`는 몸 앞쪽
+ */
+const HAND_INSTRUMENT_CONFIGS: Partial<
+  Record<
+    EquippedInstrumentId,
+    {
+      left?: HandSocketAttachment;
+      right?: HandSocketAttachment;
+    }
+  >
+> = {
+  chappa: {
+    left: {
+      url: '/models/instruments/inst_chappa.glb',
+      position: [0.01, -0.05, 0.02], // X +1cm, Y -5cm, Z +2cm
+      rotation: [Math.PI / 6, -Math.PI / 12, -Math.PI / 6], // X +30°, Y -15°, Z -30°
+    },
+    right: {
+      url: '/models/instruments/inst_chappa.glb',
+      position: [-0.01, -0.05, 0.02], // X -1cm, Y -5cm, Z +2cm
+      rotation: [Math.PI / 6, Math.PI / 12, Math.PI / 6], // X +30°, Y +15°, Z +30°
+    },
+  },
+  jangara: {
+    left: {
+      url: '/models/instruments/inst_jangara.glb',
+      position: [0.03, -0.03, 0.03], // X +1cm, Y -5cm, Z +2cm
+      rotation: [Math.PI / 8, -Math.PI / 16, -Math.PI / 6], // X +30°, Y -15°, Z -30°
+    },
+    right: {
+      url: '/models/instruments/inst_jangara.glb',
+      position: [-0.03, -0.03, 0.03], // X -1cm, Y -5cm, Z +2cm
+      rotation: [Math.PI / 8, Math.PI / 16, Math.PI / 6], // X +30°, Y +15°, Z +30°
+    },
+  },
+  paranku: {
+    left: {
+      url: '/models/instruments/inst_paranku.glb',
+      position: [0.01, 0.01, 0.03], // 손끝 쪽 5cm + 바깥쪽 4cm + 앞쪽(+Z) 3cm
+      rotation: [Math.PI / 6, Math.PI / 9, 0], // X축 +90°, Y축 +45° 회전
+    },
+  },
+  fue: {
+    right: {
+      url: '/models/instruments/inst_fue.glb',
+      position: [-0.04, 0.01, 0.04], // 손끝 쪽 4cm + 바깥쪽 3cm + 앞쪽 4cm
+      rotation: [0, Math.PI, 0], // Y축 180° 반전
+      scale: 1.2,
+    },
+  },
+  chiki: {
+    left: {
+      url: '/models/instruments/inst_chiki.glb',
+      position: [0, 0, 0.07], // 몸 앞쪽(+Z)으로 7cm
+      rotation: [0, 0, 0],
+      scale: 1.2,
+    },
+    right: {
+      url: '/models/instruments/inst_chiki_shumoku.glb',
+      position: [0, 0, 0],
+      rotation: [0, Math.PI, 0], // Y축 180° 회전해 망치 부분이 앞으로
+      scale: 1.3,
+    },
+  },
+  suzu: {
+    right: {
+      url: '/models/instruments/inst_suzu.glb',
+      position: [0.01, 0, 0.02],
+      rotation: [Math.PI / 2, 0, 0], // X축 +90° 회전해 종(+Y)이 몸 앞쪽(+Z)으로
+      scale: 1.3,
+    },
+  },
+  uchiwa: {
+    right: {
+      url: '/models/instruments/inst_uchiwa.glb',
+      position: [0, 0, 0],
+      rotation: [Math.PI / 3, 0, 0], // X축 +60° 회전
+    },
+  },
+};
+
 /**
  * GLB에 아직 일부 클립이 빠졌을 때 T-포즈 대신 자연스러운 차렷 대기('idle')와
  * 연주('play') 클립을 Rigify 본 구조에 맞춰 자동 생성하는 보조 함수
@@ -257,34 +350,34 @@ function buildFallbackAnimationClips(
     foreL: [number, number, number, number];
     foreR: [number, number, number, number];
   }> = [
-    {
-      // ready_1: 양팔을 높게 벌려 힘차게 시작을 기다리는 기합 자세
-      name: 'ready_1',
-      missing: !hasReady1,
-      upperL: [0.36, -0.34, -0.52, 0.7],
-      upperR: [0.36, 0.34, 0.52, 0.7],
-      foreL: [0.62, -0.05, 0.04, 0.78],
-      foreR: [0.62, 0.05, -0.04, 0.78],
-    },
-    {
-      // ready_2: 양손을 가슴 앞에 단정히 모아 호흡을 맞추는 자세
-      name: 'ready_2',
-      missing: !hasReady2,
-      upperL: [0.16, -0.18, -0.86, 0.46],
-      upperR: [0.16, 0.18, 0.86, 0.46],
-      foreL: [0.78, -0.14, 0.08, 0.6],
-      foreR: [0.78, 0.14, -0.08, 0.6],
-    },
-    {
-      // ready_3: 왼팔은 내리고 오른팔을 들어 올린 비대칭 신호 대기 자세
-      name: 'ready_3',
-      missing: !hasReady3,
-      upperL: [-0.04, -0.02, -0.94, 0.34],
-      upperR: [0.42, 0.28, 0.48, 0.72],
-      foreL: [0.38, -0.02, 0.02, 0.92],
-      foreR: [0.68, 0.08, -0.05, 0.72],
-    },
-  ];
+      {
+        // ready_1: 양팔을 높게 벌려 힘차게 시작을 기다리는 기합 자세
+        name: 'ready_1',
+        missing: !hasReady1,
+        upperL: [0.36, -0.34, -0.52, 0.7],
+        upperR: [0.36, 0.34, 0.52, 0.7],
+        foreL: [0.62, -0.05, 0.04, 0.78],
+        foreR: [0.62, 0.05, -0.04, 0.78],
+      },
+      {
+        // ready_2: 양손을 가슴 앞에 단정히 모아 호흡을 맞추는 자세
+        name: 'ready_2',
+        missing: !hasReady2,
+        upperL: [0.16, -0.18, -0.86, 0.46],
+        upperR: [0.16, 0.18, 0.86, 0.46],
+        foreL: [0.78, -0.14, 0.08, 0.6],
+        foreR: [0.78, 0.14, -0.08, 0.6],
+      },
+      {
+        // ready_3: 왼팔은 내리고 오른팔을 들어 올린 비대칭 신호 대기 자세
+        name: 'ready_3',
+        missing: !hasReady3,
+        upperL: [-0.04, -0.02, -0.94, 0.34],
+        upperR: [0.42, 0.28, 0.48, 0.72],
+        foreL: [0.38, -0.02, 0.02, 0.92],
+        foreR: [0.68, 0.08, -0.05, 0.72],
+      },
+    ];
 
   for (const spec of readySpecs) {
     if (!spec.missing || bones.length === 0) continue;
@@ -618,8 +711,7 @@ export function SkinnedCharacterGlb({
   const shoulderDrumPosition: [number, number, number] = useHipOffset
     ? (HIP_SHOULDER_DRUM_OFFSETS[appearance.equippedInstrument] ?? [0, 0, 0])
     : [0, 0, 0];
-  const isDualHandInstrument = appearance.equippedInstrument === 'chappa';
-  const isLeftHandInstrument = appearance.equippedInstrument === 'paranku';
+  const handInstrumentConfig = HAND_INSTRUMENT_CONFIGS[appearance.equippedInstrument];
 
   // 6) 매 프레임 행동 상태(actionRef)에 따라 0.2초 크로스페이드 애니메이션 + 시선/어깨북 팔 간격/바치 표시 구동
   useFrame((_, rawDelta) => {
@@ -638,9 +730,15 @@ export function SkinnedCharacterGlb({
       setIsPlayPose(shouldUsePlayPose);
     }
 
-    // oki, shaku_2, shaku_4, paranku는 한손 연주 모션(play_onehand), shaku_6 등은 양손 연주 모션(play_twohand)
+    // oki, shaku_2, shaku_4 및 오른손 위주 손악기(paranku/fue/chiki/suzu/uchiwa)는 한손 연주 모션(play_onehand) 사용
+    const eq = appearance.equippedInstrument;
     const usesOneHandMotion =
-      drumPlayStyle === 'onehand' || appearance.equippedInstrument === 'paranku';
+      drumPlayStyle === 'onehand' ||
+      eq === 'paranku' ||
+      eq === 'fue' ||
+      eq === 'chiki' ||
+      eq === 'suzu' ||
+      eq === 'uchiwa';
 
     // 상태별 우선순위 클립 탐색 (Blender 5종 클립: walk, idle, play_onehand, play_twohand, happy)
     const desiredCandidates =
@@ -762,14 +860,12 @@ export function SkinnedCharacterGlb({
       );
     }
 
-    // 소켓의 북채(바치) 표시 규칙
+    // 소켓의 북채(바치) 표시 규칙 (어깨북 4종 및 paranku만 바치 사용 — 그 외 손악기는 전용 채/도구 사용)
     // - onehand(oki, shaku_2, shaku_4): 대기자세/연주 시 오른손(Socket_Hand_R)에만 바치 1개 표시
     // - paranku: 왼손에 북을 들고 있으므로 이동/대기/연주 전체에서 오른손(Socket_Hand_R)에 바치 1개 상시 표시
     // - twohand(shaku_6): 대기자세/연주 시 양손(Socket_Hand_L, Socket_Hand_R) 모두 바치 표시
-    const usesBachi =
-      appearance.equippedInstrument !== 'none' &&
-      appearance.equippedInstrument !== 'chappa';
     const isParanku = appearance.equippedInstrument === 'paranku';
+    const usesBachi = isShoulderDrum || isParanku;
     const isSingleRightHandBachi = drumPlayStyle === 'onehand' || isParanku;
     const showRightBachi = usesBachi && (nextIsPlayPose || isParanku);
     const showLeftBachi = usesBachi && nextIsPlayPose && !isSingleRightHandBachi;
@@ -861,21 +957,39 @@ export function SkinnedCharacterGlb({
           drumSocket
         )}
 
-      {/* Layer 5: 왼손 휴대 악기(パーランクー) -> Socket_Hand_L */}
+      {/* Layer 5: 손악기(챠파·쟝가라·파란쿠·시노부에·치키/슈모쿠·스즈·우치와) -> 회전으로만 방향 정렬(scale.x 반전 금지) */}
       {sockets.handL &&
-        isLeftHandInstrument &&
-        instrumentUrl &&
-        createPortal(<GlbModel url={instrumentUrl} rimLight fallback={null} />, sockets.handL)}
-
-      {/* Layer 5: 양손 금속 타악기(チャッパ) -> 양손 소켓 */}
-      {sockets.handL &&
-        isDualHandInstrument &&
-        instrumentUrl &&
-        createPortal(<GlbModel url={instrumentUrl} rimLight fallback={null} />, sockets.handL)}
+        handInstrumentConfig?.left &&
+        createPortal(
+          <group
+            position={handInstrumentConfig.left.position ?? [0, 0, 0]}
+            rotation={handInstrumentConfig.left.rotation}
+          >
+            <GlbModel
+              url={handInstrumentConfig.left.url}
+              scale={handInstrumentConfig.left.scale ?? 1}
+              rimLight
+              fallback={null}
+            />
+          </group>,
+          sockets.handL
+        )}
       {sockets.handR &&
-        isDualHandInstrument &&
-        instrumentUrl &&
-        createPortal(<GlbModel url={instrumentUrl} rimLight fallback={null} />, sockets.handR)}
+        handInstrumentConfig?.right &&
+        createPortal(
+          <group
+            position={handInstrumentConfig.right.position ?? [0, 0, 0]}
+            rotation={handInstrumentConfig.right.rotation}
+          >
+            <GlbModel
+              url={handInstrumentConfig.right.url}
+              scale={handInstrumentConfig.right.scale ?? 1}
+              rimLight
+              fallback={null}
+            />
+          </group>,
+          sockets.handR
+        )}
 
       {/* 연주 중 양손 북채(inst_bachi.glb) -> 양손 소켓에 포털 부착 */}
       {sockets.handL &&
