@@ -128,7 +128,7 @@ export interface InstrumentConfig {
   /** 전용 GLB가 아직 없을 때 대신 불러올 공유 GLB 경로 (선택) */
   fallbackModelPath?: string;
   /** GLB가 없을 때 그릴 받침대형 북 임시 메쉬 종류 */
-  placeholderVariant?: 'nagado' | 'shime' | 'hira' | 'taru';
+  placeholderVariant?: 'nagado' | 'shime' | 'hira';
   /** taikoTracks.json과 연결되는 악기 트랙 ID (연주 시 악기별 음색 구분용) */
   trackId?: TrackInstrumentId;
   /** 3D GLB 모델 표시 배율 (기본값 1, 필요 시 중앙 북 크기 보정) */

@@ -270,7 +270,6 @@ function sanitizeAppearance(raw: unknown): CharacterAppearance | null {
             rawInst === 'hira' ||
             rawInst === 'chu' ||
             rawInst === 'odaiko' ||
-            rawInst === 'taru' ||
             rawInst === 'fue' ||
             rawInst === 'jangara' ||
             rawInst === 'chiki' ||

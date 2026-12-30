@@ -270,7 +270,7 @@ export interface MemberConfig {
 
 /**
  * 악보 레이어에서 사용하는 악기 ID 타입
- * - 중복 명칭(尺5·担ぎ·エイサー) 정리 후 실제 보유 악기 15종 기준 + 추후 자유 확장 가능
+ * - 중복 명칭(尺5·担ぎ·エイサー) 정리 후 실제 보유 악기 14종 기준 + 추후 자유 확장 가능
  */
 export type TrackInstrumentId =
   | 'shaku_2'
@@ -281,7 +281,6 @@ export type TrackInstrumentId =
   | 'hira'
   | 'chu'
   | 'odaiko'
-  | 'taru'
   | 'paranku'
   | 'fue'
   | 'chappa'

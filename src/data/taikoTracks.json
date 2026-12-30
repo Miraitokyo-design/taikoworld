@@ -18,7 +18,7 @@
       "ド↑": "/audio/small/08_fue_c6.mp3",
       "レ↑": "/audio/small/09_fue_d6.mp3",
       "ミ↑": "/audio/small/10_fue_e6.mp3",
-      "ソ↑": "/audio/small/10_fue_e6.mp3"
+      "ソ↑": "/audio/small/11_fue_g6.mp3"
     }
   },
   {
@@ -132,20 +132,6 @@
     }
   },
   {
-    "id": "taru",
-    "shortName": "たる",
-    "fullName": "たる (樽太鼓 · 통북 · 鶴亀会)",
-    "category": "standing",
-    "color": "#8c6239",
-    "summary": "술통 모양(大/小)으로 건조하고 단단한 통 울림 포인트를 만들어 내는 타루 타이코 (どん·とん·かっ)",
-    "notes": ["どん", "とん", "かっ"],
-    "audioFiles": {
-      "どん": "/audio/taiko/taru_don.mp3",
-      "とん": "/audio/taiko/taru_ton.mp3",
-      "かっ": "/audio/taiko/taru_ka.mp3"
-    }
-  },
-  {
     "id": "paranku",
     "shortName": "パーランクー",
     "fullName": "パーランクー (파란쿠 손북 · 転太鼓舞)",
@@ -206,7 +192,7 @@
     "summary": "흔들어 맑고 영롱한 샤랑~ 소리로 축제 분위기를 더하는 방울 (シャン)",
     "notes": ["シャン"],
     "audioFiles": {
-      "シャン": "/audio/taiko/suzu_shan.mp3"
+      "シャン": "/audio/small/21_suzu_shan.mp3"
     }
   }
 ]

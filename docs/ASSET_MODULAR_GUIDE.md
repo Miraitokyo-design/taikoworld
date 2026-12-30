@@ -213,10 +213,9 @@ Rabbit_Control_Rig (Armature 루트)
 | ✅ 완료 | `stand_shaku_6.glb` | **尺6 据台 (桶立台 6据台)** | `26.8 KB`, `1,024 tris` (Draco L6 + WebP Q85), `Y_min = 0.0000`, 정면 `-Y`(웹 `+Z`), Drive ID: `1frufKZrFs-Gbzwf7_C6VvdlmH4Vu7tRn` · 자식 소켓 **`Socket_Drum`** 포함 |
 | ⬜ 예정 | `inst_chu.glb` | **中 (중태고 · 체험존 `taiko_chu_01`)** | 바닥 원점(`y=0`), `中足` 받침대 포함 높이 `~0.95m`. 통나무 징북 + 측면 링 고리(`カン`) |
 | ⬜ 예정 | `inst_odaiko.glb` | **大 (대태고 · 長胴太鼓)** | 바닥 원점(`y=0`), 대형 X형 받침대(`大据足` / `斜め置台`) 또는 `三宅台` 포함 높이 `~1.25m` |
-| ⬜ 예정 | `inst_taru.glb` | **たる (樽太鼓)** | 바닥 원점(`y=0`), 일본 술통(대나무 띠) 형태의 통북 + 받침대 *(현재 체험존에서는 임시 제외, 도감·악보 트랙 유지)* |
 | ⬜ 예정 | `stand_*.glb` *(선택)* | **추가 받침대 계열** | ① **저상·삼각 (`中足·大足·乙足·〆座足`)**: 앉거나 낮게 치는 받침대 / ② **三宅台**: 북을 낮게 눕혀 놓고 양쪽에서 치는 대 |
 
-> ※ **장착 vs 체험존 기준**: 캐릭터가 메거나 손에 드는 악기만 캐릭터 장착 가능(`EquippedInstrumentId`: 현재 `shaku_2`, `shaku_4`, `shaku_6`, `oki`, `paranku`, `chappa` 6종 + `none`, 추후 추가 예정)으로 제한하고, 받침대 거치형 타이코(`大`, `中`, `締め`, `平`) 4종은 왼편 **타이코 체험존(`instruments.json`)**에 배치해 직접 다가가 연주할 수 있도록 분리했습니다. (`たる`는 체험존 배치에서 임시 제외, `エイサー`는 `沖` 설명 텍스트 안에만 유지)
+> ※ **장착 vs 체험존 기준**: 캐릭터가 메거나 손에 드는 악기만 캐릭터 장착 가능(`EquippedInstrumentId`: 현재 `shaku_2`, `shaku_4`, `shaku_6`, `oki`, `paranku`, `chappa` 6종 + `none`, 추후 추가 예정)으로 제한하고, 받침대 거치형 타이코(`大`, `中`, `締め`, `平`) 4종은 왼편 **타이코 체험존(`instruments.json`)**에 배치해 직접 다가가 연주할 수 있도록 분리했습니다. (`エイサー`는 `沖` 설명 텍스트 안에만 유지)
 
 #### 3) 받침대 소켓(`Socket_Drum`) 규격 & Three.js/R3F 조립 패턴
 
@@ -295,7 +294,7 @@ Blender **Action Editor → Push Down (NLA Track)**에 아래 이름으로 등�
 | `obon` | ⬜ 예정 | `08-01 ~ 08-20` | `prop_obon_yagura.glb` | `[5.8, 0, 0.2]`, 여름 축제 목조 야구라 + 붉은 제등 |
 | `summer` | ⬜ 예정 | `07-01 ~ 07-31` | `prop_summer_decor.glb` | `[5.8, 0, 0.2]`, 해바라기 화단 · 파라솔 소품 |
 
-### 오디오 파일 경로표 (`src/data/taikoTracks.json` 15개 트랙 일치)
+### 오디오 파일 경로표 (`src/data/taikoTracks.json` 14개 트랙 일치)
 > **MP3 (128kbps, 모노 권장, 앞쪽 무음 0ms 트림)**로 저장해 `public/audio/taiko/`에 넣으면 합성음 대신 실제 녹음 소리가 즉시 재생됩니다.
 
 | 악기 (트랙 ID) | 파일 경로 (`public/audio/taiko/`) |
@@ -305,7 +304,7 @@ Blender **Action Editor → Push Down (NLA Track)**에 아래 이름으로 등�
 | **〆 · 시메다이코** (`shime`) | `shime_u.mp3`, `shime_sa.mp3` |
 | **尺 2 · 4 · 6** (`shaku_2/4/6`) | `shaku2_u.mp3`, `shaku2_sa.mp3`, `shaku2_ka.mp3` *(4·6도 동일: `shaku4_*`, `shaku6_*`)* |
 | **沖 · 오키나와 에이사 대북** (`oki`) | `oki_don.mp3`, `oki_ka.mp3` |
-| **平 / 中 / 大 / たる** | `hira_don/ka.mp3`, `chu_don/ka.mp3`, `odaiko_don/ka.mp3`, `taru_don/ton/ka.mp3` |
+| **平 / 中 / 大** | `hira_don/ka.mp3`, `chu_don/ka.mp3`, `odaiko_don/ka.mp3` |
 | **パーランクー** (`paranku`) | `paranku_ton.mp3`, `paranku_ka.mp3` |
 | **チャッパ / ジャンガラ / チキ / 鈴** | `chappa_chan/chi.mp3`, `jangara_jan/chi.mp3`, `chiki_chiki/kon.mp3`, `suzu_shan.mp3` |
 
@@ -358,6 +357,6 @@ Blender **Action Editor → Push Down (NLA Track)**에 아래 이름으로 등�
 1. ✅ **캐릭터 토끼 · 거북이 + 전용 하피 + 바치 + 모션 5종 (`char_body_rabbit.glb` `321.8KB`, `char_happi_base.glb` `27.5KB`, `char_body_turtle.glb` `277.4KB`, `char_happi_turtle.glb` `24.5KB`, `inst_bachi.glb` `7.1KB`, `hair_hachimaki.glb` `97.8KB`)** — 40본/35본 스켈레톤 이름 매칭, 6소켓(`Hip_L`/`Chest` 2-소켓 분기), 5종 클립(`walk`, `idle`, `play_onehand`, `play_twohand`, `happy`), 2D 얼굴 커스터마이징 실기 연동 완료
 2. ✅ **어깨북 · 시메 · 체험존 나가도 타이코 · 받침대 11종 (`inst_shaku_2/4/6.glb`, `stand_shaku_2/4/6.glb`, `inst_oki.glb`, `inst_shime.glb`, `stand_shime.glb`, `inst_taiko_nagado.glb`, `stand_oosueashi.glb`)** — 캐릭터 장착 어깨북, `Socket_Drum` 받침대 결합 로더(`SocketMountedGlb`), 체험존 거치형 타이코 연동 완료
 3. ⬜ **다음 추천 A — 단체 아지트 2종(`hideout_tentaikomai.glb`, `hideout_tsurukamekai.glb`) & 원형 잔디 공원(`space_park_grass.glb`)**: 광장 배경 랜드마크 완성
-4. ⬜ **다음 추천 B — 잔여 체험존/소형 악기(`chu`, `taru`, `hira`, `paranku`, `fue`, `chappa`, `jangara`, `chiki`, `suzu`, `uchiwa`) & 시즌 소품 + 추가 헤어 + 실제 녹음 MP3**
+4. ⬜ **다음 추천 B — 잔여 체험존/소형 악기(`chu`, `hira`, `paranku`, `fue`, `chappa`, `jangara`, `chiki`, `suzu`, `uchiwa`) & 시즌 소품 + 추가 헤어 + 실제 녹음 MP3**
 
 > **문제 해결 팁**: `.glb`를 넣었는데 모델이 안 보이거나 크기가 이상하면 ① `Apply Scale (Ctrl+A)` 누락, ② 원점 `(0, 0, 0)` 이탈, ③ `char_body_rabbit.glb`와 본 이름이 불일치할 가능성이 가장 높습니다.

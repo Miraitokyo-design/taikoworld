@@ -139,7 +139,7 @@ function resolveHairStyle(rawHair: string): CharacterHairStyle {
 /**
  * 시트의 장비악기 입력값(드롭다운 라벨 또는 트랙 ID)을 EquippedInstrumentId로 변환하는 함수
  * - 현재 캐릭터 장착 가능 악기: shaku_2, shaku_4, shaku_6, oki, paranku, chappa, none
- * - 받침대형 북(締め·平·中·大·たる)과 추후 추가 예정 악기는 장착 목록에서 제외되어 'none'으로 변환됩니다.
+ * - 받침대형 북(締め·平·中·大)과 추후 추가 예정 악기는 장착 목록에서 제외되어 'none'으로 변환됩니다.
  */
 function resolveEquippedInstrument(rawInstrument: string): EquippedInstrumentId {
   const normalized = rawInstrument.trim().toLowerCase().replace(/\s+/g, '');
@@ -200,7 +200,7 @@ function resolveEquippedInstrument(rawInstrument: string): EquippedInstrumentId 
   if (normalized.includes('uchiwa') || normalized.includes('うちわ') || normalized.includes('우치와')) {
     return 'uchiwa';
   }
-  // 받침대형 타이코(締め·平·中·大·たる)는 캐릭터 미장착('none') 처리
+  // 받침대형 타이코(締め·平·中·大)는 캐릭터 미장착('none') 처리
   return 'none';
 }
 

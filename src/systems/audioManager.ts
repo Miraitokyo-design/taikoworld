@@ -20,11 +20,16 @@ const AVAILABLE_AUDIO_FILES: ReadonlySet<string> = new Set([
   '/audio/taiko/shime_u.mp3',
   '/audio/taiko/shime_sa.mp3',
   '/audio/taiko/shaku2_u.mp3',
+  '/audio/taiko/shaku2_sa.mp3',
   '/audio/taiko/shaku2_ka.mp3',
   '/audio/taiko/shaku4_u.mp3',
+  '/audio/taiko/shaku4_sa.mp3',
   '/audio/taiko/shaku4_ka.mp3',
   '/audio/taiko/shaku6_u.mp3',
+  '/audio/taiko/shaku6_sa.mp3',
   '/audio/taiko/shaku6_ka.mp3',
+  '/audio/taiko/oki_don.mp3',
+  '/audio/taiko/oki_ka.mp3',
   '/audio/small/01_fue_c5.mp3',
   '/audio/small/02_fue_d5.mp3',
   '/audio/small/03_fue_e5.mp3',
@@ -35,23 +40,36 @@ const AVAILABLE_AUDIO_FILES: ReadonlySet<string> = new Set([
   '/audio/small/08_fue_c6.mp3',
   '/audio/small/09_fue_d6.mp3',
   '/audio/small/10_fue_e6.mp3',
+  '/audio/small/11_fue_g6.mp3',
   '/audio/small/11_chappa_chan.mp3',
   '/audio/small/12_chappa_chi.mp3',
   '/audio/small/13_chiki_chiki.mp3',
   '/audio/small/14_chiki_kon.mp3',
   '/audio/small/15_jangara_jan.mp3',
   '/audio/small/16_jangara_chi.mp3',
+  '/audio/small/21_suzu_shan.mp3',
 ]);
 
-/** 피리(.mp3) 평균 음량(-7 ~ -9 dB)이 북(-23 ~ -30 dB)을 덮지 않도록 낮추는 재생 배율 */
-const FUE_MP3_GAIN_SCALE = 0.48;
-/** 누락된 최고음 ソ↑(G6)을 E6(10_fue_e6.mp3)에서 +3반음 피치업해 만드는 재생 속도 배율 */
-const FUE_SO_HI_PLAYBACK_RATE = Math.pow(2, 3 / 12);
+/** 피리(.mp3) 평균 음량이 북을 덮지 않도록 낮추는 재생 배율 (기존 0.48 -> 약 0.8배 조정) */
+const FUE_MP3_GAIN_SCALE = 0.38;
+/** 오키(oki)를 제외한 나머지 타이코 북의 MP3 재생 배율 */
+const NON_OKI_TAIKO_GAIN_SCALE = 0.8;
+/** 오키 외 타이코 북 ID 목록 (소형 금속/방울 타악기 chappa·jangara·chiki·suzu는 제외) */
+const NON_OKI_TAIKO_IDS: ReadonlySet<string> = new Set([
+  'odaiko',
+  'chu',
+  'hira',
+  'shime',
+  'shaku_2',
+  'shaku_4',
+  'shaku_6',
+  'paranku',
+]);
 
 /**
  * 실제 녹음 파일별 재생 배율 보정 테이블 (목표 피크: -8.0 dB)
  * - ffmpeg volumedetect 실측 피크 기준 선형 배율: 10^((-8.0 - peakDb) / 20)
- * - ka/sa는 don/u(-1.3 ~ -5.5 dB)보다 원본 녹음 피크가 낮아(-22.9 ~ -30.9 dB) 코드에서 보정합니다.
+ * - 낮은 녹음(-22.9 ~ -30.9 dB) 증폭 + 정규화된 신규 ka/sa(-1.2 ~ -1.3 dB) 감쇠로 모든 ka/sa 피크를 -8.0 dB에 통일합니다.
  */
 const AUDIO_FILE_GAIN_BOOST: Readonly<Record<string, number>> = {
   '/audio/taiko/chu_ka.mp3': 5.56, // -22.9 dB -> -8.0 dB (+14.9 dB)
@@ -61,6 +79,10 @@ const AUDIO_FILE_GAIN_BOOST: Readonly<Record<string, number>> = {
   '/audio/taiko/shaku6_ka.mp3': 10.35, // -28.3 dB -> -8.0 dB (+20.3 dB)
   '/audio/taiko/shaku2_ka.mp3': 12.88, // -30.2 dB -> -8.0 dB (+22.2 dB)
   '/audio/taiko/shime_sa.mp3': 13.96, // -30.9 dB -> -8.0 dB (+22.9 dB)
+  '/audio/taiko/oki_ka.mp3': 0.46, // -1.2 dB -> -8.0 dB (-6.8 dB)
+  '/audio/taiko/shaku2_sa.mp3': 0.46, // -1.2 dB -> -8.0 dB (-6.8 dB)
+  '/audio/taiko/shaku4_sa.mp3': 0.46, // -1.2 dB -> -8.0 dB (-6.8 dB)
+  '/audio/taiko/shaku6_sa.mp3': 0.46, // -1.3 dB -> -8.0 dB (-6.7 dB)
 };
 
 /**
@@ -338,13 +360,9 @@ class AudioManager {
           ? hitType === 'don'
             ? 'う'
             : 'かっ'
-          : trackId === 'taru'
-            ? hitType === 'don'
-              ? 'とん'
-              : 'かっ'
-            : hitType === 'don'
-              ? 'どん'
-              : 'かっ';
+          : hitType === 'don'
+            ? 'どん'
+            : 'かっ';
 
     this.playTrackNote(trackId, note, { soundUrl, isNpc: false, volume: 1 });
   }
@@ -388,16 +406,15 @@ class AudioManager {
     if (decodedEntry) {
       const now = this.context.currentTime;
       const isFue = instrumentId === 'fue';
+      const isNonOkiTaiko = NON_OKI_TAIKO_IDS.has(instrumentId);
       const busKey: 'player' | 'npc' = isNpc ? 'npc' : 'player';
       const fileGainBoost = AUDIO_FILE_GAIN_BOOST[decodedEntry.url] ?? 1;
-      noteGain.gain.value *= isFue ? FUE_MP3_GAIN_SCALE : fileGainBoost;
+      noteGain.gain.value *= isFue
+        ? FUE_MP3_GAIN_SCALE
+        : fileGainBoost * (isNonOkiTaiko ? NON_OKI_TAIKO_GAIN_SCALE : 1);
 
       const source = this.context.createBufferSource();
       source.buffer = decodedEntry.buffer;
-      if (isFue && note === 'ソ↑') {
-        // E6 샘플을 +3반음 올려 G6(ソ↑)으로 자연스럽게 재생
-        source.playbackRate.value = FUE_SO_HI_PLAYBACK_RATE;
-      }
 
       // 피리(지속음)는 새 음이 시작될 때 같은 채널의 직전 음을 0.04초 페이드아웃해 단음으로 깔끔하게 정리
       if (isFue) {
@@ -459,7 +476,7 @@ class AudioManager {
       return;
     }
 
-    if (instrumentId === 'paranku' || instrumentId === 'taru') {
+    if (instrumentId === 'paranku') {
       this.synthesizeParanku(this.context, noteGain, note);
       return;
     }
@@ -679,7 +696,7 @@ class AudioManager {
     noise.stop(now + duration + 0.02);
   }
 
-  /** パーランクー(파란쿠 손북) · たる(통북) — 경쾌하게 통통 울리는 타격음 (とん / どん / かっ) */
+  /** パーランクー(파란쿠 손북) — 경쾌하게 통통 울리는 타격음 (とん / かっ) */
   private synthesizeParanku(ctx: AudioContext, destination: AudioNode, note: string): void {
     const now = ctx.currentTime;
 
@@ -688,12 +705,11 @@ class AudioManager {
       return;
     }
 
-    const isLow = note === 'どん';
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = 'triangle';
-    osc.frequency.setValueAtTime(isLow ? 210 : 320, now);
-    osc.frequency.exponentialRampToValueAtTime(isLow ? 102 : 165, now + 0.11);
+    osc.frequency.setValueAtTime(320, now);
+    osc.frequency.exponentialRampToValueAtTime(165, now + 0.11);
 
     gain.gain.setValueAtTime(0.001, now);
     gain.gain.linearRampToValueAtTime(0.48, now + 0.003);

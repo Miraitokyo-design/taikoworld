@@ -27,36 +27,6 @@ function PlaceholderTaikoMesh({
 }: {
   variant?: InstrumentConfig['placeholderVariant'];
 }) {
-  // 타루다이코(樽): 술통 모양 세로형 드럼 + 낮고 단단한 받침대
-  if (variant === 'taru') {
-    return (
-      <group>
-        <mesh position={[0, 0.08, 0]}>
-          <cylinderGeometry args={[0.36, 0.4, 0.14, 20]} />
-          <meshStandardMaterial color="#5b3b24" roughness={0.85} />
-        </mesh>
-        <group position={[0, 0.56, 0]} rotation={[0.18, 0, 0]}>
-          <mesh>
-            <cylinderGeometry args={[0.31, 0.34, 0.78, 22]} />
-            <meshStandardMaterial color="#8c5834" roughness={0.72} />
-          </mesh>
-          <mesh position={[0, 0.24, 0]} rotation={[Math.PI / 2, 0, 0]}>
-            <torusGeometry args={[0.325, 0.025, 8, 24]} />
-            <meshStandardMaterial color="#3f2718" roughness={0.75} />
-          </mesh>
-          <mesh position={[0, -0.22, 0]} rotation={[Math.PI / 2, 0, 0]}>
-            <torusGeometry args={[0.335, 0.025, 8, 24]} />
-            <meshStandardMaterial color="#3f2718" roughness={0.75} />
-          </mesh>
-          <mesh position={[0, 0.395, 0]}>
-            <cylinderGeometry args={[0.29, 0.29, 0.02, 22]} />
-            <meshStandardMaterial color="#f5ead4" roughness={0.8} />
-          </mesh>
-        </group>
-      </group>
-    );
-  }
-
   // 히라다이코(平): 지름은 넓고 몸통이 얇은 평평한 북 + 낮은 X자 받침대
   if (variant === 'hira') {
     return (
