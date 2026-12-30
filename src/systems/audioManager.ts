@@ -5,10 +5,63 @@ import type { InstrumentSounds } from '../types/world';
 export type TaikoHitType = 'don' | 'ka';
 
 /**
- * 실제 녹음 파일(.mp3)을 public/audio/taiko/에 배치하기 전까지
- * 존재하지 않는 URL에 대한 404 프리로드 요청을 막는 스위치
+ * 실제 녹음 파일(.mp3)이 public/audio/taiko/에 준비된 파일 목록
+ * - 아직 제작되지 않은 파일에 대한 불필요한 404 프리로드 요청을 막기 위한 화이트리스트입니다.
+ * - 새 .mp3 파일을 추가하면 이 목록에 경로를 함께 추가해 주세요.
  */
-const ENABLE_AUDIO_FILE_PRELOAD = false;
+const AVAILABLE_AUDIO_FILES: ReadonlySet<string> = new Set([
+  '/audio/taiko/nagado_don.mp3',
+  '/audio/taiko/nagado_don2.mp3',
+  '/audio/taiko/nagado_ka.mp3',
+  '/audio/taiko/chu_don.mp3',
+  '/audio/taiko/chu_ka.mp3',
+  '/audio/taiko/hira_don.mp3',
+  '/audio/taiko/hira_ka.mp3',
+  '/audio/taiko/shime_u.mp3',
+  '/audio/taiko/shime_sa.mp3',
+  '/audio/taiko/shaku2_u.mp3',
+  '/audio/taiko/shaku2_ka.mp3',
+  '/audio/taiko/shaku4_u.mp3',
+  '/audio/taiko/shaku4_ka.mp3',
+  '/audio/taiko/shaku6_u.mp3',
+  '/audio/taiko/shaku6_ka.mp3',
+  '/audio/small/01_fue_c5.mp3',
+  '/audio/small/02_fue_d5.mp3',
+  '/audio/small/03_fue_e5.mp3',
+  '/audio/small/04_fue_f5.mp3',
+  '/audio/small/05_fue_g5.mp3',
+  '/audio/small/06_fue_a5.mp3',
+  '/audio/small/07_fue_b5.mp3',
+  '/audio/small/08_fue_c6.mp3',
+  '/audio/small/09_fue_d6.mp3',
+  '/audio/small/10_fue_e6.mp3',
+  '/audio/small/11_chappa_chan.mp3',
+  '/audio/small/12_chappa_chi.mp3',
+  '/audio/small/13_chiki_chiki.mp3',
+  '/audio/small/14_chiki_kon.mp3',
+  '/audio/small/15_jangara_jan.mp3',
+  '/audio/small/16_jangara_chi.mp3',
+]);
+
+/** 피리(.mp3) 평균 음량(-7 ~ -9 dB)이 북(-23 ~ -30 dB)을 덮지 않도록 낮추는 재생 배율 */
+const FUE_MP3_GAIN_SCALE = 0.48;
+/** 누락된 최고음 ソ↑(G6)을 E6(10_fue_e6.mp3)에서 +3반음 피치업해 만드는 재생 속도 배율 */
+const FUE_SO_HI_PLAYBACK_RATE = Math.pow(2, 3 / 12);
+
+/**
+ * 실제 녹음 파일별 재생 배율 보정 테이블 (목표 피크: -8.0 dB)
+ * - ffmpeg volumedetect 실측 피크 기준 선형 배율: 10^((-8.0 - peakDb) / 20)
+ * - ka/sa는 don/u(-1.3 ~ -5.5 dB)보다 원본 녹음 피크가 낮아(-22.9 ~ -30.9 dB) 코드에서 보정합니다.
+ */
+const AUDIO_FILE_GAIN_BOOST: Readonly<Record<string, number>> = {
+  '/audio/taiko/chu_ka.mp3': 5.56, // -22.9 dB -> -8.0 dB (+14.9 dB)
+  '/audio/taiko/nagado_ka.mp3': 7.59, // -25.6 dB -> -8.0 dB (+17.6 dB)
+  '/audio/taiko/shaku4_ka.mp3': 7.94, // -26.0 dB -> -8.0 dB (+18.0 dB)
+  '/audio/taiko/hira_ka.mp3': 10.35, // -28.3 dB -> -8.0 dB (+20.3 dB)
+  '/audio/taiko/shaku6_ka.mp3': 10.35, // -28.3 dB -> -8.0 dB (+20.3 dB)
+  '/audio/taiko/shaku2_ka.mp3': 12.88, // -30.2 dB -> -8.0 dB (+22.2 dB)
+  '/audio/taiko/shime_sa.mp3': 13.96, // -30.9 dB -> -8.0 dB (+22.9 dB)
+};
 
 /**
  * 笛(시노부에 · 피리) 전체 11음계 -> 주파수(Hz) 매핑 표
@@ -53,6 +106,14 @@ class AudioManager {
   private failedUrls = new Set<string>();
   /** 타격/심벌 합성 시 매번 새 버퍼를 만들지 않고 재사용하는 공용 화이트노이즈 버퍼 */
   private sharedNoiseBuffer: AudioBuffer | null = null;
+  /** 피리 지속음(1.55초)이 빠른 악보에서 겹치지 않도록 채널별 현재 재생 음을 추적 (단음 처리) */
+  private activeFuePlayback: Record<
+    'player' | 'npc',
+    { source: AudioBufferSourceNode; gain: GainNode } | null
+  > = {
+    player: null,
+    npc: null,
+  };
 
   /**
    * 공용 0.5초 화이트노이즈 버퍼를 1회만 생성해 메모리 재할당(GC)을 줄이는 도우미 함수
@@ -105,12 +166,25 @@ class AudioManager {
 
   /**
    * 실제 녹음 파일(.mp3)이 public/audio에 존재할 경우 미리 메모리에 디코딩해 두는 함수
+   * - 단일 경로(string)와 랜덤 후보 배열(string[])을 모두 받아 중복 없이 1회만 로딩합니다.
    */
-  public async preloadSoundUrls(urls: Array<string | undefined>): Promise<void> {
-    if (!ENABLE_AUDIO_FILE_PRELOAD || !this.context) return;
+  public async preloadSoundUrls(urls: Array<string | string[] | undefined>): Promise<void> {
+    if (!this.context) return;
+
+    const flattened: string[] = [];
+    for (const entry of urls) {
+      if (!entry) continue;
+      if (Array.isArray(entry)) {
+        for (const item of entry) {
+          if (item && item.trim()) flattened.push(item);
+        }
+      } else if (entry.trim()) {
+        flattened.push(entry);
+      }
+    }
 
     const uniqueUrls = Array.from(
-      new Set(urls.filter((url): url is string => Boolean(url && url.trim())))
+      new Set(flattened.filter((url) => AVAILABLE_AUDIO_FILES.has(url)))
     );
 
     await Promise.all(
@@ -224,14 +298,35 @@ class AudioManager {
   }
 
   /**
+   * 단일 음원 또는 랜덤 후보 배열에서 디코딩 완료된 URL과 AudioBuffer 1개를 고르는 헬퍼
+   */
+  private resolveDecodedEntry(
+    soundUrl?: string | string[]
+  ): { url: string; buffer: AudioBuffer } | null {
+    if (!soundUrl) return null;
+    if (typeof soundUrl === 'string') {
+      const buffer = this.decodedBuffers.get(soundUrl);
+      return buffer ? { url: soundUrl, buffer } : null;
+    }
+
+    const candidates: Array<{ url: string; buffer: AudioBuffer }> = [];
+    for (const url of soundUrl) {
+      const buffer = this.decodedBuffers.get(url);
+      if (buffer) candidates.push({ url, buffer });
+    }
+    if (candidates.length === 0) return null;
+    return candidates[Math.floor(Math.random() * candidates.length)];
+  }
+
+  /**
    * 수동 타이코 연주 모드(돈/카) 타격음을 즉시 재생하는 함수
    * @param hitType - 'don' (면 중앙) 또는 'ka' (나무 테두리)
-   * @param soundUrl - 선택적 실제 녹음 파일 경로
+   * @param soundUrl - 선택적 실제 녹음 파일 경로 또는 랜덤 후보 배열
    * @param trackId - 체험 중인 악기 종류 (기본값: 'odaiko')
    */
   public playTaikoHit(
     hitType: TaikoHitType,
-    soundUrl?: string,
+    soundUrl?: string | string[],
     trackId: TrackInstrumentId = 'odaiko'
   ): void {
     const note =
@@ -263,7 +358,7 @@ class AudioManager {
   public playTrackNote(
     instrumentId: TrackInstrumentId,
     note: string,
-    options: { soundUrl?: string; isNpc?: boolean; volume?: number } = {}
+    options: { soundUrl?: string | string[]; isNpc?: boolean; volume?: number } = {}
   ): void {
     const { soundUrl, isNpc = false, volume = 1 } = options;
 
@@ -288,12 +383,46 @@ class AudioManager {
     noteGain.gain.value = isNpc ? clampedVolume * 0.24 : clampedVolume;
     noteGain.connect(baseBus);
 
-    // 1) 미리 디코딩된 실제 녹음 파일(.mp3)이 있으면 지연 없이 겹침 재생
-    if (soundUrl && this.decodedBuffers.has(soundUrl)) {
+    // 1) 미리 디코딩된 실제 녹음 파일(.mp3)이 있으면 지연 없이 겹침 재생 (배열이면 랜덤 선택 + 파일별 음량 보정)
+    const decodedEntry = this.resolveDecodedEntry(soundUrl);
+    if (decodedEntry) {
+      const now = this.context.currentTime;
+      const isFue = instrumentId === 'fue';
+      const busKey: 'player' | 'npc' = isNpc ? 'npc' : 'player';
+      const fileGainBoost = AUDIO_FILE_GAIN_BOOST[decodedEntry.url] ?? 1;
+      noteGain.gain.value *= isFue ? FUE_MP3_GAIN_SCALE : fileGainBoost;
+
       const source = this.context.createBufferSource();
-      source.buffer = this.decodedBuffers.get(soundUrl)!;
+      source.buffer = decodedEntry.buffer;
+      if (isFue && note === 'ソ↑') {
+        // E6 샘플을 +3반음 올려 G6(ソ↑)으로 자연스럽게 재생
+        source.playbackRate.value = FUE_SO_HI_PLAYBACK_RATE;
+      }
+
+      // 피리(지속음)는 새 음이 시작될 때 같은 채널의 직전 음을 0.04초 페이드아웃해 단음으로 깔끔하게 정리
+      if (isFue) {
+        const prev = this.activeFuePlayback[busKey];
+        if (prev) {
+          try {
+            prev.gain.gain.cancelScheduledValues(now);
+            prev.gain.gain.setValueAtTime(Math.max(0.0001, prev.gain.gain.value), now);
+            prev.gain.gain.linearRampToValueAtTime(0.0001, now + 0.04);
+            prev.source.stop(now + 0.045);
+          } catch {
+            // 이미 정지된 노드는 무시
+          }
+        }
+        this.activeFuePlayback[busKey] = { source, gain: noteGain };
+      }
+
       source.connect(noteGain);
-      source.start(this.context.currentTime);
+      source.onended = () => {
+        if (isFue && this.activeFuePlayback[busKey]?.source === source) {
+          this.activeFuePlayback[busKey] = null;
+        }
+        noteGain.disconnect();
+      };
+      source.start(now);
       return;
     }
 

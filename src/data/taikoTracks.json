@@ -8,17 +8,17 @@
     "summary": "전체 멜로디를 연주하는 대나무 피리 (전체 11음계: ド·レ·ミ·ファ·ソ·ラ·シ·ド↑·レ↑·ミ↑·ソ↑)",
     "notes": ["ド", "レ", "ミ", "ファ", "ソ", "ラ", "シ", "ド↑", "レ↑", "ミ↑", "ソ↑"],
     "audioFiles": {
-      "ド": "/audio/taiko/fue_do.mp3",
-      "レ": "/audio/taiko/fue_re.mp3",
-      "ミ": "/audio/taiko/fue_mi.mp3",
-      "ファ": "/audio/taiko/fue_fa.mp3",
-      "ソ": "/audio/taiko/fue_so.mp3",
-      "ラ": "/audio/taiko/fue_ra.mp3",
-      "シ": "/audio/taiko/fue_si.mp3",
-      "ド↑": "/audio/taiko/fue_do_hi.mp3",
-      "レ↑": "/audio/taiko/fue_re_hi.mp3",
-      "ミ↑": "/audio/taiko/fue_mi_hi.mp3",
-      "ソ↑": "/audio/taiko/fue_so_hi.mp3"
+      "ド": "/audio/small/01_fue_c5.mp3",
+      "レ": "/audio/small/02_fue_d5.mp3",
+      "ミ": "/audio/small/03_fue_e5.mp3",
+      "ファ": "/audio/small/04_fue_f5.mp3",
+      "ソ": "/audio/small/05_fue_g5.mp3",
+      "ラ": "/audio/small/06_fue_a5.mp3",
+      "シ": "/audio/small/07_fue_b5.mp3",
+      "ド↑": "/audio/small/08_fue_c6.mp3",
+      "レ↑": "/audio/small/09_fue_d6.mp3",
+      "ミ↑": "/audio/small/10_fue_e6.mp3",
+      "ソ↑": "/audio/small/10_fue_e6.mp3"
     }
   },
   {
@@ -124,8 +124,11 @@
     "summary": "大足·大据足(X형대)·三宅台에 거치하는 대형 長胴太鼓 — 가슴까지 울리는 깊은 저음 (どん·かっ)",
     "notes": ["どん", "かっ"],
     "audioFiles": {
-      "どん": "/audio/taiko/odaiko_don.mp3",
-      "かっ": "/audio/taiko/odaiko_ka.mp3"
+      "どん": [
+        "/audio/taiko/nagado_don.mp3",
+        "/audio/taiko/nagado_don2.mp3"
+      ],
+      "かっ": "/audio/taiko/nagado_ka.mp3"
     }
   },
   {
@@ -164,8 +167,8 @@
     "summary": "양손에 들고 맞부딪혀 쨍쨍~ 울리는 금속 타악기(チャン·チッ)",
     "notes": ["チャン", "チッ"],
     "audioFiles": {
-      "チャン": "/audio/taiko/chappa_chan.mp3",
-      "チッ": "/audio/taiko/chappa_chi.mp3"
+      "チャン": "/audio/small/11_chappa_chan.mp3",
+      "チッ": "/audio/small/12_chappa_chi.mp3"
     }
   },
   {
@@ -177,8 +180,8 @@
     "summary": "차파보다 크고 묵직하게 좡~ 울려 퍼지는 놋쇠 타악기 (ジャーン·チッ)",
     "notes": ["ジャーン", "チッ"],
     "audioFiles": {
-      "ジャーン": "/audio/taiko/jangara_jan.mp3",
-      "チッ": "/audio/taiko/jangara_chi.mp3"
+      "ジャーン": "/audio/small/15_jangara_jan.mp3",
+      "チッ": "/audio/small/16_jangara_chi.mp3"
     }
   },
   {
@@ -190,8 +193,8 @@
     "summary": "작은 놋쇠 징을 채로 두드려 축제 박자를 선명하게 쪼개는 타악기 (チキ·コン)",
     "notes": ["チキ", "コン"],
     "audioFiles": {
-      "チキ": "/audio/taiko/chiki_chiki.mp3",
-      "コン": "/audio/taiko/chiki_kon.mp3"
+      "チキ": "/audio/small/13_chiki_chiki.mp3",
+      "コン": "/audio/small/14_chiki_kon.mp3"
     }
   },
   {

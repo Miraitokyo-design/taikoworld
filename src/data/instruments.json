@@ -13,7 +13,10 @@
     ],
     "interactRadius": 2.2,
     "sounds": {
-      "don": "/audio/taiko/nagado_don.mp3",
+      "don": [
+        "/audio/taiko/nagado_don.mp3",
+        "/audio/taiko/nagado_don2.mp3"
+      ],
       "ka": "/audio/taiko/nagado_ka.mp3"
     }
   },
@@ -34,7 +37,10 @@
     ],
     "interactRadius": 2.0,
     "sounds": {
-      "don": "/audio/taiko/nagado_don.mp3",
+      "don": [
+        "/audio/taiko/nagado_don.mp3",
+        "/audio/taiko/nagado_don2.mp3"
+      ],
       "ka": "/audio/taiko/nagado_ka.mp3"
     }
   },

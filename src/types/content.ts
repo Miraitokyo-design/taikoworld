@@ -312,8 +312,8 @@ export interface TaikoTrackDefinition {
   summary: string;
   /** 이 악기가 악보에서 사용하는 기본 음 기호 목록 (추후 직접 작곡 시 선택 팔레트로 활용) */
   notes: string[];
-  /** 실제 음원 교체 시 음 기호별 .mp3 파일 경로 맵 (선택) */
-  audioFiles?: Record<string, string>;
+  /** 실제 음원 교체 시 음 기호별 .mp3 파일 경로(또는 랜덤 후보 배열) 맵 (선택) */
+  audioFiles?: Record<string, string | string[]>;
 }
 
 /**

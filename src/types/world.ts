@@ -102,11 +102,16 @@ export interface SpaceConfig {
 }
 
 /**
+ * 단일 음원 경로 또는 랜덤 재생용 복수 음원 경로 배열 타입
+ */
+export type SoundSource = string | string[];
+
+/**
  * 타이코 타격음(돈/카) 오디오 파일 경로 타입
  */
 export interface InstrumentSounds {
-  don: string;
-  ka: string;
+  don: SoundSource;
+  ka: SoundSource;
 }
 
 /**
